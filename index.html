@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="bg">
 <head>
@@ -30,6 +31,58 @@
 <section class="contact" id="contact"><div><p class="eyebrow">INTER DECOR · ВАРНА</p><h2>Нека обсъдим<br>Вашия проект.</h2><p>Свържете се с нас за консултация и индивидуално предложение.</p></div><div class="details"><a class="bigphone" href="tel:+359877833602">0877 833 602</a><a href="mailto:interdecorbuild@gmail.com">interdecorbuild@gmail.com</a><p>Варна и района<br>Посещения на адрес на клиента</p><a class="btn light" href="tel:+359877833602">Свържете се с нас</a></div></section>
 </main><footer><a class="brand" href="#home"><b>INTER DECOR</b><small>ИНТЕРИОРЕН ТЕКСТИЛ</small></a><span>© 2026 Inter Decor. Всички права запазени.</span></footer>
 <script>
-(async()=>{try{const r=await fetch('/api/photos');if(!r.ok)return;const d=await r.json();const items=d.photos||[];const grid=document.getElementById('gallery-grid');if(!items.length)return;grid.replaceChildren();items.forEach(p=>{const a=document.createElement('article');a.className='gallery-card';const img=document.createElement('img');img.src='/media/'+p.key;img.alt=p.title||'Проект Inter Decor';img.loading='lazy';const h=document.createElement('h3');h.textContent=p.title||'';const desc=document.createElement('p');desc.textContent=p.description||'';a.append(img,h,desc);grid.append(a);});const featured=items.find(p=>p.featured);if(featured){const art=document.getElementById('hero-art');art.classList.add('hero-photo');art.style.backgroundImage='url("/media/'+encodeURIComponent(featured.key)+'")';art.replaceChildren();}}catch(e){}})();
+(async () => {
+  const grid = document.getElementById("gallery-grid");
+  const art = document.getElementById("hero-art");
+
+  try {
+    const response = await fetch("/api/photos", { cache: "no-store" });
+    if (!response.ok) return;
+
+    const data = await response.json();
+    const items = Array.isArray(data.photos) ? data.photos : [];
+
+    if (items.length && grid) {
+      grid.replaceChildren();
+
+      items.forEach((photo) => {
+        const card = document.createElement("article");
+        card.className = "gallery-card";
+
+        const img = document.createElement("img");
+        img.src = "/media/" + photo.key;
+        img.alt = photo.title || "Проект Inter Decor";
+        img.loading = "lazy";
+
+        const title = document.createElement("h3");
+        title.textContent = photo.title || "";
+
+        const description = document.createElement("p");
+        description.textContent = photo.description || "";
+
+        card.append(img, title, description);
+        grid.append(card);
+      });
+    }
+
+    const featured = items.find(photo => photo.featured === true);
+
+    if (featured && featured.key && art) {
+      const imageUrl = "/media/" + featured.key;
+      const preload = new Image();
+
+      preload.onload = () => {
+        art.style.backgroundImage = 'url("' + imageUrl + '")';
+        art.classList.add("hero-photo");
+        art.replaceChildren();
+      };
+
+      preload.src = imageUrl;
+    }
+  } catch (error) {
+    // При проблем със снимките началната визия остава непроменена.
+  }
+})();
 </script>
-</body></html>
+</body>
+</html>
