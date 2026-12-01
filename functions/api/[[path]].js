@@ -57,7 +57,7 @@ export async function onRequest({request,env}) {
     if(!await validSession(request,env)) return json({error:"Неоторизиран достъп."},401);
     return json({ok:true},200,{"set-cookie":cookie("",0)});
   }
-  if(path==="/api/photos" && request.method==="GET") return json(await readGallery(env),200,{"cache-control":"public, max-age=60"});
+if(path==="/api/photos" && request.method==="GET") return json(await readGallery(env),200,{"cache-control":"no-store"});,200,{"cache-control":"public, max-age=60"});
   if(!await validSession(request,env)) return json({error:"Неоторизиран достъп."},401);
   if(path==="/api/photos" && request.method==="POST") {
     const form=await request.formData();
