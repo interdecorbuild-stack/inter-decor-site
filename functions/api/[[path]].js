@@ -1,99 +1,263 @@
+
 const COOKIE = "id_session";
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED = new Set(["image/jpeg","image/png","image/webp","image/avif"]);
 
 function json(data, status=200, headers={}) {
-  return new Response(JSON.stringify(data), {status, headers:{"content-type":"application/json; charset=utf-8", "cache-control":"no-store", ...headers}});
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      ...headers
+    }
+  });
 }
+
 function safeEqual(a,b) {
-  const x=new TextEncoder().encode(String(a)), y=new TextEncoder().encode(String(b));
-  let diff=x.length^y.length; const n=Math.max(x.length,y.length);
+  const x = new TextEncoder().encode(String(a));
+  const y = new TextEncoder().encode(String(b));
+  let diff = x.length ^ y.length;
+  const n = Math.max(x.length,y.length);
   for(let i=0;i<n;i++) diff |= (x[i]||0) ^ (y[i]||0);
-  return diff===0;
+  return diff === 0;
 }
-function b64u(bytes) { return btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+
+function b64u(bytes) {
+  return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+    .replace(/\+/g,"-")
+    .replace(/\//g,"_")
+    .replace(/=+$/,"");
+}
+
 async function sign(value, secret) {
-  const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
-  return b64u(await crypto.subtle.sign("HMAC",key,new TextEncoder().encode(value)));
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    {name:"HMAC",hash:"SHA-256"},
+    false,
+    ["sign"]
+  );
+  return b64u(await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(value)
+  ));
 }
+
 async function validSession(request, env) {
-  const raw=request.headers.get("Cookie")||"";
-  const token=raw.split(";").map(x=>x.trim()).find(x=>x.startsWith(COOKIE+"="))?.slice(COOKIE.length+1);
+  const raw = request.headers.get("Cookie") || "";
+  const token = raw.split(";")
+    .map(x=>x.trim())
+    .find(x=>x.startsWith(COOKIE+"="))
+    ?.slice(COOKIE.length+1);
+
   if(!token) return false;
-  const [payload,mac]=token.split(".");
-  if(!payload||!mac) return false;
-  let data; try { data=JSON.parse(atob(payload.replace(/-/g,"+").replace(/_/g,"/") + "=".repeat((4-payload.length%4)%4))); } catch { return false; }
-  if(!data.exp || data.exp<Date.now()) return false;
+
+  const [payload,mac] = token.split(".");
+  if(!payload || !mac) return false;
+
+  let data;
+  try {
+    data = JSON.parse(
+      atob(payload.replace(/-/g,"+").replace(/_/g,"/") +
+      "=".repeat((4-payload.length%4)%4))
+    );
+  } catch {
+    return false;
+  }
+
+  if(!data.exp || data.exp < Date.now()) return false;
+
   return safeEqual(await sign(payload,env.SESSION_SECRET),mac);
 }
+
 function cookie(value, maxAge) {
   return `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${maxAge}`;
 }
+
 async function readGallery(env) {
-  const obj=await env.IMAGES.get("gallery.json");
+  const obj = await env.IMAGES.get("gallery.json");
   if(!obj) return {photos:[]};
-  try { return await obj.json(); } catch { return {photos:[]}; }
-}
-async function saveGallery(env,data) {
-  await env.IMAGES.put("gallery.json",JSON.stringify(data),{httpMetadata:{contentType:"application/json"}});
-}
-function checkOrigin(request) {
-  const origin=request.headers.get("Origin");
-  if(!origin) return false;
-  try { return new URL(origin).host===new URL(request.url).host; } catch { return false; }
-}
-export async function onRequest({request,env}) {
-  if(!env.IMAGES || !env.ADMIN_PASSWORD || !env.SESSION_SECRET) return json({error:"Сайтът не е конфигуриран."},503);
-  const url=new URL(request.url), path=url.pathname.replace(/\/+$/,"")||"/";
-  if(request.method==="POST" && !checkOrigin(request)) return json({error:"Невалидна заявка."},403);
-  if(path==="/api/login" && request.method==="POST") {
-    const body=await request.json().catch(()=>({}));
-    if(!safeEqual(body.password||"",env.ADMIN_PASSWORD)) return json({error:"Грешна парола."},401);
-    const payload=b64u(new TextEncoder().encode(JSON.stringify({exp:Date.now()+8*60*60*1000})));
-    const token=payload+"."+await sign(payload,env.SESSION_SECRET);
-    return json({ok:true},200,{"set-cookie":cookie(token,8*60*60)});
+  try {
+    return await obj.json();
+  } catch {
+    return {photos:[]};
   }
-  if(path==="/api/logout" && request.method==="POST") {
-    if(!await validSession(request,env)) return json({error:"Неоторизиран достъп."},401);
+}
+
+async function saveGallery(env,data) {
+  await env.IMAGES.put(
+    "gallery.json",
+    JSON.stringify(data),
+    {httpMetadata:{contentType:"application/json"}}
+  );
+}
+
+function checkOrigin(request) {
+  const origin = request.headers.get("Origin");
+  if(!origin) return false;
+  try {
+    return new URL(origin).host === new URL(request.url).host;
+  } catch {
+    return false;
+  }
+}
+
+export async function onRequest({request,env}) {
+  if(!env.IMAGES || !env.ADMIN_PASSWORD || !env.SESSION_SECRET) {
+    return json({error:"Сайтът не е конфигуриран."},503);
+  }
+
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/,"") || "/";
+
+  if(request.method === "POST" && !checkOrigin(request)) {
+    return json({error:"Невалидна заявка."},403);
+  }
+
+  if(path === "/api/login" && request.method === "POST") {
+    const body = await request.json().catch(()=>({}));
+
+    if(!safeEqual(body.password || "",env.ADMIN_PASSWORD)) {
+      return json({error:"Грешна парола."},401);
+    }
+
+    const payload = b64u(new TextEncoder().encode(
+      JSON.stringify({exp:Date.now()+8*60*60*1000})
+    ));
+
+    const token = payload + "." + await sign(payload,env.SESSION_SECRET);
+
+    return json({ok:true},200,{
+      "set-cookie":cookie(token,8*60*60)
+    });
+  }
+
+  if(path === "/api/logout" && request.method === "POST") {
+    if(!await validSession(request,env)) {
+      return json({error:"Неоторизиран достъп."},401);
+    }
     return json({ok:true},200,{"set-cookie":cookie("",0)});
   }
-if(path==="/api/photos" && request.method==="GET") return json(await readGallery(env),200,{"cache-control":"no-store"});,200,{"cache-control":"public, max-age=60"});
-  if(!await validSession(request,env)) return json({error:"Неоторизиран достъп."},401);
-  if(path==="/api/photos" && request.method==="POST") {
-    const form=await request.formData();
-    const file=form.get("image"), title=String(form.get("title")||"").slice(0,120), description=String(form.get("description")||"").slice(0,500);
-    if(!(file instanceof File) || !ALLOWED.has(file.type) || file.size>MAX_BYTES || file.size===0) return json({error:"Използвай JPG, PNG, WEBP или AVIF до 10 MB."},400);
-    const id=crypto.randomUUID(), ext=({ "image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/avif":"avif"})[file.type], key=`projects/${id}.${ext}`;
-    await env.IMAGES.put(key,file.stream(),{httpMetadata:{contentType:file.type,cacheControl:"public, max-age=31536000, immutable"}});
-    const data=await readGallery(env);
-    data.photos.push({id,key,title,description,featured:data.photos.length===0,createdAt:Date.now()});
+
+  // Галерията винаги се зарежда с актуални данни
+  if(path === "/api/photos" && request.method === "GET") {
+    return json(await readGallery(env),200,{"cache-control":"no-store"});
+  }
+
+  if(!await validSession(request,env)) {
+    return json({error:"Неоторизиран достъп."},401);
+  }
+
+  if(path === "/api/photos" && request.method === "POST") {
+    const form = await request.formData();
+    const file = form.get("image");
+    const title = String(form.get("title") || "").slice(0,120);
+    const description = String(form.get("description") || "").slice(0,500);
+
+    if(!(file instanceof File) || !ALLOWED.has(file.type) ||
+       file.size > MAX_BYTES || file.size === 0) {
+      return json({error:"Използвай JPG, PNG, WEBP или AVIF до 10 MB."},400);
+    }
+
+    const id = crypto.randomUUID();
+    const ext = ({
+      "image/jpeg":"jpg",
+      "image/png":"png",
+      "image/webp":"webp",
+      "image/avif":"avif"
+    })[file.type];
+
+    const key = `projects/${id}.${ext}`;
+
+    await env.IMAGES.put(key,file.stream(),{
+      httpMetadata:{
+        contentType:file.type,
+        cacheControl:"public, max-age=31536000, immutable"
+      }
+    });
+
+    const data = await readGallery(env);
+
+    data.photos.push({
+      id,
+      key,
+      title,
+      description,
+      featured:data.photos.length===0,
+      createdAt:Date.now()
+    });
+
     await saveGallery(env,data);
     return json({ok:true,photos:data.photos});
   }
-  if(path==="/api/photos/update" && request.method==="POST") {
-    const body=await request.json().catch(()=>({})), data=await readGallery(env), p=data.photos.find(x=>x.id===body.id);
+
+  if(path === "/api/photos/update" && request.method === "POST") {
+    const body = await request.json().catch(()=>({}));
+    const data = await readGallery(env);
+    const p = data.photos.find(x=>x.id===body.id);
+
     if(!p) return json({error:"Снимката не е намерена."},404);
-    p.title=String(body.title||"").slice(0,120); p.description=String(body.description||"").slice(0,500);
-    await saveGallery(env,data); return json({ok:true,photos:data.photos});
+
+    p.title = String(body.title || "").slice(0,120);
+    p.description = String(body.description || "").slice(0,500);
+
+    await saveGallery(env,data);
+    return json({ok:true,photos:data.photos});
   }
-  if(path==="/api/photos/reorder" && request.method==="POST") {
-    const body=await request.json().catch(()=>({})), data=await readGallery(env);
-    if(!Array.isArray(body.ids) || body.ids.length!==data.photos.length) return json({error:"Невалиден ред."},400);
-    const map=new Map(data.photos.map(p=>[p.id,p]));
-    if(body.ids.some(id=>!map.has(id)) || new Set(body.ids).size!==data.photos.length) return json({error:"Невалиден ред."},400);
-    data.photos=body.ids.map(id=>map.get(id)); await saveGallery(env,data); return json({ok:true});
+
+  if(path === "/api/photos/reorder" && request.method === "POST") {
+    const body = await request.json().catch(()=>({}));
+    const data = await readGallery(env);
+
+    if(!Array.isArray(body.ids) || body.ids.length !== data.photos.length) {
+      return json({error:"Невалиден ред."},400);
+    }
+
+    const map = new Map(data.photos.map(p=>[p.id,p]));
+
+    if(body.ids.some(id=>!map.has(id)) ||
+       new Set(body.ids).size !== data.photos.length) {
+      return json({error:"Невалиден ред."},400);
+    }
+
+    data.photos = body.ids.map(id=>map.get(id));
+    await saveGallery(env,data);
+    return json({ok:true});
   }
-  if(path==="/api/photos/featured" && request.method==="POST") {
-    const body=await request.json().catch(()=>({})), data=await readGallery(env);
-    if(!data.photos.some(p=>p.id===body.id)) return json({error:"Снимката не е намерена."},404);
-    data.photos.forEach(p=>p.featured=p.id===body.id); await saveGallery(env,data); return json({ok:true});
+
+  if(path === "/api/photos/featured" && request.method === "POST") {
+    const body = await request.json().catch(()=>({}));
+    const data = await readGallery(env);
+
+    if(!data.photos.some(p=>p.id===body.id)) {
+      return json({error:"Снимката не е намерена."},404);
+    }
+
+    data.photos.forEach(p=>p.featured = p.id === body.id);
+
+    await saveGallery(env,data);
+    return json({ok:true});
   }
-  if(path==="/api/photos/delete" && request.method==="POST") {
-    const body=await request.json().catch(()=>({})), data=await readGallery(env), i=data.photos.findIndex(p=>p.id===body.id);
-    if(i<0) return json({error:"Снимката не е намерена."},404);
-    const [p]=data.photos.splice(i,1); await env.IMAGES.delete(p.key);
-    if(p.featured && data.photos.length) data.photos[0].featured=true;
-    await saveGallery(env,data); return json({ok:true,photos:data.photos});
+
+  if(path === "/api/photos/delete" && request.method === "POST") {
+    const body = await request.json().catch(()=>({}));
+    const data = await readGallery(env);
+    const i = data.photos.findIndex(p=>p.id===body.id);
+
+    if(i < 0) return json({error:"Снимката не е намерена."},404);
+
+    const [p] = data.photos.splice(i,1);
+    await env.IMAGES.delete(p.key);
+
+    if(p.featured && data.photos.length) {
+      data.photos[0].featured = true;
+    }
+
+    await saveGallery(env,data);
+    return json({ok:true,photos:data.photos});
   }
+
   return json({error:"Няма такава операция."},404);
 }
