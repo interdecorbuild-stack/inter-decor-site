@@ -54,6 +54,23 @@ body{background:#f4f1e9}
 .page-item small{color:#77766e}
 .page-status{font-size:12px;color:#77766e}
 .editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.visual-settings{
+  background:#faf8f3;
+  border:1px solid #dedbd2;
+  padding:20px;
+  margin:20px 0;
+  border-radius:8px
+}
+.visual-settings h3{margin-top:0}
+.hero-preview{
+  display:block;
+  width:100%;
+  max-width:480px;
+  aspect-ratio:16/9;
+  object-fit:cover;
+  border-radius:8px;
+  margin:15px 0
+}
 @media(max-width:600px){
   .admin{padding:12px;margin:15px auto}
   .panel{padding:16px}
@@ -157,10 +174,11 @@ body{background:#f4f1e9}
       <p class="section-note">
         Създавай и редактирай съдържанието на страниците.
         Черновите не са публично достъпни. Публикуваните страници
-        могат да бъдат зареждани чрез API.
+        се показват на съответния адрес в сайта.
       </p>
 
       <h3>Списък със страници</h3>
+
       <div id="pageList" class="page-list">
         Зареждане...
       </div>
@@ -206,6 +224,49 @@ body{background:#f4f1e9}
           </small>
         </label>
 
+        <!-- ВИЗУАЛНИ НАСТРОЙКИ -->
+        <div class="visual-settings">
+
+          <h3>Визуални настройки</h3>
+
+          <label class="field">
+            Тип оформление
+            <select id="pageLayout">
+              <option value="standard">Стандартна страница</option>
+              <option value="product">Продуктово представяне</option>
+              <option value="gallery">Галерия с проекти</option>
+              <option value="blog">Блог и статии</option>
+              <option value="contact">Контакти</option>
+            </select>
+            <small>
+              Избери визуалното оформление на тази страница.
+            </small>
+          </label>
+
+          <label class="field">
+            Водеща снимка
+            <select id="pageHeroImage">
+              <option value="">Без водеща снимка</option>
+            </select>
+            <small>
+              Избери снимка от галерията.
+              За нова снимка използвай „Добави снимка“ по-долу.
+            </small>
+          </label>
+
+          <img id="pageHeroPreview"
+            class="hero-preview hidden"
+            alt="Преглед на водещата снимка">
+
+          <button type="button" class="secondary" id="removeHeroBtn">
+            Премахни водещата снимка
+          </button>
+
+          <p class="section-note" id="heroNote"></p>
+
+        </div>
+
+        <!-- SEO НАСТРОЙКИ -->
         <h3>SEO настройки</h3>
 
         <label class="field">
@@ -231,7 +292,9 @@ body{background:#f4f1e9}
         <div class="editor-actions">
           <button id="savePageBtn">Запази страницата</button>
           <button class="secondary" id="clearPageBtn">Нова страница</button>
-          <button class="danger" id="deletePageBtn" disabled>Изтрий страницата</button>
+          <button class="danger" id="deletePageBtn" disabled>
+            Изтрий страницата
+          </button>
         </div>
 
         <p class="status" id="pageEditorStatus"></p>
@@ -272,6 +335,7 @@ body{background:#f4f1e9}
       <p class="muted">
         Използвай стрелките за подреждане.
         Можеш да избереш една водеща снимка за началната страница.
+        Всяка отделна страница може да има собствена водеща снимка.
       </p>
 
       <div id="photos" class="photos"></div>
@@ -286,9 +350,73 @@ const $ = id => document.getElementById(id);
 
 let photos = [];
 let pages = [];
+let galleryReady = false;
+let selectedHero = "";
 
+// ВОДЕЩА СНИМКА НА СТРАНИЦАТА
+function refreshHeroOptions() {
+  const select = $("pageHeroImage");
+
+  select.replaceChildren(
+    new Option("Без водеща снимка","")
+  );
+
+  photos.forEach((p,i)=>{
+    select.add(
+      new Option(p.title || "Снимка " + (i+1),p.key)
+    );
+  });
+
+  if(selectedHero && !photos.some(p=>p.key===selectedHero)) {
+    select.add(
+      new Option("Запазена снимка (не е в списъка)",selectedHero)
+    );
+  }
+
+  select.value = selectedHero;
+  select.disabled = !galleryReady;
+
+  $("heroNote").textContent = galleryReady
+    ? ""
+    : "Галерията още не е заредена. Съществуващият избор се запазва.";
+
+  const preview = $("pageHeroPreview");
+
+  if(selectedHero &&
+     /^projects\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(selectedHero)) {
+
+    preview.src = "/media/" + selectedHero;
+    preview.classList.remove("hidden");
+
+  } else {
+
+    preview.removeAttribute("src");
+    preview.classList.add("hidden");
+  }
+
+  $("removeHeroBtn").disabled = !selectedHero;
+}
+
+$("pageHeroImage").onchange = ()=>{
+  selectedHero = $("pageHeroImage").value;
+  refreshHeroOptions();
+};
+
+$("removeHeroBtn").onclick = ()=>{
+  selectedHero = "";
+  refreshHeroOptions();
+};
+
+$("pageHeroPreview").onerror = ()=>{
+  $("pageHeroPreview").classList.add("hidden");
+  $("heroNote").textContent =
+    "Снимката не може да бъде заредена. Избери друга снимка или премахни избора.";
+};
+
+// API КОМУНИКАЦИЯ
 async function api(url, options = {}) {
   const r = await fetch(url, options);
+
   const d = await r.json().catch(() => ({
     error:"Грешка при отговора."
   }));
@@ -332,7 +460,9 @@ async function loadHomepage() {
     $("bannerButtonText").value = d.bannerButtonText || "";
     $("bannerButtonUrl").value = d.bannerButtonUrl || "";
 
-    $("homepageStatus").textContent = "Настройките са заредени.";
+    $("homepageStatus").textContent =
+      "Настройките са заредени.";
+
     $("homepageStatus").className = "status success";
 
   } catch(e) {
@@ -383,6 +513,10 @@ function clearPageEditor() {
   $("pageSeoTitle").value = "";
   $("pageSeoDescription").value = "";
   $("pageStatus").value = "draft";
+  $("pageLayout").value = "standard";
+
+  selectedHero = "";
+  refreshHeroOptions();
 
   $("pageEditorTitle").textContent = "Нова страница";
   $("deletePageBtn").disabled = true;
@@ -401,6 +535,14 @@ function editPage(page) {
   $("pageSeoTitle").value = page.seoTitle || "";
   $("pageSeoDescription").value = page.seoDescription || "";
   $("pageStatus").value = page.status || "draft";
+  $("pageLayout").value = page.layout || "standard";
+
+  if(!$("pageLayout").value) {
+    $("pageLayout").value = "standard";
+  }
+
+  selectedHero = page.heroImage || "";
+  refreshHeroOptions();
 
   $("pageEditorTitle").textContent = "Редактиране на страница";
   $("deletePageBtn").disabled = false;
@@ -426,6 +568,14 @@ function renderPages() {
     return;
   }
 
+  const layoutNames = {
+    standard:"Стандартна страница",
+    product:"Продуктово представяне",
+    gallery:"Галерия",
+    blog:"Блог",
+    contact:"Контакти"
+  };
+
   pages.forEach(page=>{
     const item = document.createElement("div");
     item.className = "page-item";
@@ -441,18 +591,47 @@ function renderPages() {
 
     const status = document.createElement("div");
     status.className = "page-status";
+
     status.textContent = page.status === "published"
       ? "Публикувана"
       : "Чернова";
 
-    info.append(name,address,status);
+    const layout = document.createElement("div");
+    layout.className = "page-status";
+
+    layout.textContent =
+      "Оформление: " +
+      (layoutNames[page.layout] || layoutNames.standard);
+
+    info.append(name,address,status,layout);
+
+    const actions = document.createElement("div");
 
     const edit = document.createElement("button");
     edit.textContent = "Редактирай";
     edit.className = "secondary";
     edit.onclick = ()=>editPage(page);
 
-    item.append(info,edit);
+    actions.append(edit);
+
+    if(page.status === "published") {
+      const view = document.createElement("button");
+
+      view.textContent = "Преглед";
+      view.className = "secondary";
+
+      view.onclick = ()=>{
+        window.open(
+          "/" + page.slug + "/",
+          "_blank",
+          "noopener,noreferrer"
+        );
+      };
+
+      actions.append(view);
+    }
+
+    item.append(info,actions);
     list.append(item);
   });
 }
@@ -486,7 +665,9 @@ async function savePage() {
     content:$("pageContent").value,
     seoTitle:$("pageSeoTitle").value,
     seoDescription:$("pageSeoDescription").value,
-    status:$("pageStatus").value
+    status:$("pageStatus").value,
+    layout:$("pageLayout").value,
+    heroImage:selectedHero
   };
 
   $("savePageBtn").disabled = true;
@@ -497,8 +678,15 @@ async function savePage() {
 
     $("pageId").value = result.page.id;
 
-    $("pageEditorTitle").textContent = "Редактиране на страница";
+    $("pageEditorTitle").textContent =
+      "Редактиране на страница";
+
     $("deletePageBtn").disabled = false;
+
+    selectedHero = result.page.heroImage || "";
+    $("pageLayout").value = result.page.layout || "standard";
+
+    refreshHeroOptions();
 
     pages = result.pages || pages;
     renderPages();
@@ -587,15 +775,24 @@ function card(p,i) {
         description:desc.value
       });
 
+      p.title = title.value;
+      p.description = desc.value;
+
+      refreshHeroOptions();
+
       $("managerStatus").textContent =
         "Промените са запазени.";
 
+      $("managerStatus").className = "status success";
+
     } catch(e) {
       $("managerStatus").textContent = e.message;
+      $("managerStatus").className = "status";
     }
   };
 
   const feature = document.createElement("button");
+
   feature.textContent = p.featured
     ? "Водеща снимка"
     : "Избери за начална";
@@ -609,6 +806,7 @@ function card(p,i) {
 
     } catch(e) {
       $("managerStatus").textContent = e.message;
+      $("managerStatus").className = "status";
     }
   };
 
@@ -631,10 +829,16 @@ function card(p,i) {
 
     try {
       await postJson("/api/photos/delete",{id:p.id});
+
+      if(selectedHero === p.key) {
+        selectedHero = "";
+      }
+
       await load();
 
     } catch(e) {
       $("managerStatus").textContent = e.message;
+      $("managerStatus").className = "status";
     }
   };
 
@@ -647,7 +851,11 @@ function card(p,i) {
 async function load() {
   try {
     const d = await api("/api/photos");
-    photos = d.photos || [];
+
+    photos = Array.isArray(d.photos) ? d.photos : [];
+    galleryReady = true;
+
+    refreshHeroOptions();
 
     $("photos").replaceChildren();
 
@@ -662,6 +870,7 @@ async function load() {
 
   } catch(e) {
     $("managerStatus").textContent = e.message;
+    $("managerStatus").className = "status";
   }
 }
 
@@ -681,6 +890,7 @@ async function move(i,delta) {
 
   } catch(e) {
     $("managerStatus").textContent = e.message;
+    $("managerStatus").className = "status";
   }
 }
 
@@ -692,6 +902,8 @@ $("loginBtn").onclick = async () => {
     });
 
     $("password").value = "";
+    $("loginStatus").textContent = "";
+
     showManager();
 
   } catch(e) {
@@ -755,16 +967,24 @@ $("logoutBtn").onclick = async ()=>{
   try {
     await api("/api/logout",{method:"POST"});
 
+    clearPageEditor();
+
+    photos = [];
+    pages = [];
+    galleryReady = false;
+
+    refreshHeroOptions();
+
     $("manager").classList.add("hidden");
     $("login").classList.remove("hidden");
 
   } catch(e) {
     $("managerStatus").textContent = e.message;
+    $("managerStatus").className = "status";
   }
 };
 
-api("/api/photos").then(()=>{}).catch(()=>{});
+refreshHeroOptions();
 </script>
 </body>
 </html>
-
