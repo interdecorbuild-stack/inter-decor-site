@@ -58,6 +58,18 @@
   content:"";position:absolute;inset:0;
   background:linear-gradient(90deg,transparent 55%,#29292322)
 }
+
+/* ВОДЕЩА СНИМКА ОТ АДМИНИСТРАЦИЯТА */
+.hero-visual.has-photo:before{display:none}
+.hero-visual.has-photo{background:#d9d0c1}
+.hero-visual .hero-photo{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;display:block;z-index:0
+}
+.hero-visual.has-photo:after{
+  background:linear-gradient(0deg,#29292335,transparent 45%)
+}
+
 .hero-stamp{
   position:absolute;z-index:2;right:7%;bottom:8%;
   background:#fbfaf7e8;padding:22px 26px;
@@ -414,6 +426,7 @@
 <script>
 (async () => {
   const grid = document.getElementById("gallery-grid");
+  const hero = document.querySelector(".hero-visual");
 
   try {
     const response = await fetch("/api/photos", { cache: "no-store" });
@@ -422,10 +435,35 @@
     const data = await response.json();
     const items = Array.isArray(data.photos) ? data.photos : [];
 
+    // Показване на водещата снимка в началната секция.
+    if (hero && items.length) {
+      const featured = items.find(photo => photo.featured) || items[0];
+
+      if (featured && featured.key) {
+        const heroImage = document.createElement("img");
+        heroImage.className = "hero-photo";
+        heroImage.src = "/media/" + featured.key;
+        heroImage.alt = featured.title || "Водещ проект INTER DECOR";
+        heroImage.loading = "eager";
+        heroImage.fetchPriority = "high";
+
+        heroImage.addEventListener("error", () => {
+          heroImage.remove();
+          hero.classList.remove("has-photo");
+        }, { once: true });
+
+        hero.classList.add("has-photo");
+        hero.prepend(heroImage);
+      }
+    }
+
+    // Галерия с първите три проекта.
     if (items.length && grid) {
       grid.replaceChildren();
 
       items.slice(0, 3).forEach((photo) => {
+        if (!photo.key) return;
+
         const card = document.createElement("article");
         card.className = "gallery-card";
 
@@ -452,3 +490,4 @@
 
 </body>
 </html>
+
