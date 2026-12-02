@@ -1,0 +1,2488 @@
+
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const state = {
+  cms: null,
+  pages: [],
+  photos: [],
+  media: [],
+  inquiries: [],
+  backups: [],
+  homepage: {},
+  active: "dashboard",
+  pageId: "",
+  busy: false
+};
+
+const MODULES = {
+  dashboard: "Административно табло",
+  homepage: "Начална страница",
+  pages: "Страници",
+  media: "Медия библиотека",
+  banners: "Банери и слайдери",
+  projects: "Проекти",
+  blog: "Блог",
+  navigation: "Навигация",
+  design: "Дизайн",
+  seo: "SEO оптимизация",
+  inquiries: "Запитвания",
+  settings: "Настройки",
+  backups: "Резервни копия"
+};
+
+const SECTION_TYPES = {
+  hero: "Водеща секция",
+  text: "Текст",
+  image: "Снимка",
+  "image-left": "Снимка вляво и текст",
+  "image-right": "Снимка вдясно и текст",
+  gallery: "Галерия",
+  categories: "Категории",
+  banner: "Банер",
+  slider: "Слайдер",
+  video: "Видео",
+  reviews: "Отзиви",
+  prices: "Ценоразпис",
+  contact: "Контактна форма",
+  projects: "Проекти",
+  blog: "Статии",
+  divider: "Разделител",
+  spacer: "Празно пространство"
+};
+
+const FONTS = [
+  "Playfair Display",
+  "DM Sans",
+  "Cormorant Garamond",
+  "Montserrat",
+  "Lora",
+  "Inter",
+  "Arial",
+  "Georgia"
+];
+
+function uid() {
+  return crypto.randomUUID();
+}
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function node(tag, className = "", text = "") {
+  const el = document.createElement(tag);
+
+  if(className) el.className = className;
+  if(text !== "") el.textContent = text;
+
+  return el;
+}
+
+function button(text, action, style = "") {
+  const el = node(
+    "button",
+    "btn " + style,
+    text
+  );
+
+  el.type = "button";
+  el.onclick = action;
+
+  return el;
+}
+
+function panel(title) {
+  const el = node("section","panel");
+
+  if(title) {
+    el.append(node("h2","",title));
+  }
+
+  return el;
+}
+
+function empty(text) {
+  return node("div","empty-state",text);
+}
+
+function actions(...items) {
+  const el = node("div","actions");
+  el.append(...items);
+  return el;
+}
+
+function heading(title, description = "") {
+  const el = node("div","module-heading");
+
+  el.append(node("h1","",title));
+
+  if(description) {
+    el.append(node("p","",description));
+  }
+
+  return el;
+}
+
+function field(label, value, change, options = {}) {
+  const wrap = node("label","field");
+
+  wrap.append(node("span","",label));
+
+  let input;
+
+  if(options.type === "textarea") {
+
+    input = document.createElement("textarea");
+
+  } else if(options.choices) {
+
+    input = document.createElement("select");
+
+    Object.entries(options.choices).forEach(
+      ([key,title]) => {
+        input.add(new Option(title,key));
+      }
+    );
+
+  } else {
+
+    input = document.createElement("input");
+    input.type = options.type || "text";
+
+  }
+
+  if(options.maxLength) {
+    input.maxLength = options.maxLength;
+  }
+
+  if(options.min !== undefined) {
+    input.min = options.min;
+  }
+
+  if(options.max !== undefined) {
+    input.max = options.max;
+  }
+
+  if(options.placeholder) {
+    input.placeholder = options.placeholder;
+  }
+
+  input.value = value ?? "";
+
+  input.addEventListener("input",() => {
+
+    const next = options.type === "number"
+      ? Number(input.value)
+      : input.value;
+
+    change(next);
+  });
+
+  wrap.append(input);
+
+  if(options.note) {
+    wrap.append(node("small","",options.note));
+  }
+
+  return wrap;
+}
+
+function checkbox(label,value,change) {
+  const wrap = node("label","checkbox-row");
+
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.checked = Boolean(value);
+
+  input.onchange = () => change(input.checked);
+
+  wrap.append(input,node("span","",label));
+
+  return wrap;
+}
+
+function toast(message,error = false) {
+  document.querySelectorAll(".toast")
+    .forEach(el => el.remove());
+
+  const el = node(
+    "div",
+    "toast " + (error ? "error" : "success"),
+    message
+  );
+
+  el.setAttribute("role","status");
+
+  document.body.append(el);
+
+  setTimeout(() => el.remove(),4500);
+}
+
+async function api(url,options = {}) {
+
+  const response = await fetch(url,{
+    credentials:"same-origin",
+    cache:"no-store",
+    ...options
+  });
+
+  const data = await response.json().catch(
+    () => null
+  );
+
+  if(!response.ok) {
+
+    if(response.status === 401 &&
+       url !== "/api/login") {
+      showLogin();
+    }
+
+    throw new Error(
+      data?.error ||
+      "Грешка при комуникацията със сървъра."
+    );
+  }
+
+  if(data === null) {
+    throw new Error("Невалиден отговор.");
+  }
+
+  return data;
+}
+
+function post(url,data = {}) {
+  return api(url,{
+    method:"POST",
+    headers:{
+      "content-type":"application/json"
+    },
+    body:JSON.stringify(data)
+  });
+}
+
+async function run(action) {
+
+  if(state.busy) return;
+
+  state.busy = true;
+
+  try {
+    await action();
+  } catch(error) {
+    toast(error.message,true);
+  } finally {
+    state.busy = false;
+  }
+}
+
+function showLogin() {
+  $("loginScreen").classList.remove("hidden");
+  $("adminShell").classList.add("hidden");
+}
+
+function showAdmin() {
+  $("loginScreen").classList.add("hidden");
+  $("adminShell").classList.remove("hidden");
+}
+
+async function loadData() {
+
+  const [
+    cms,
+    pages,
+    photos,
+    media,
+    homepage
+  ] = await Promise.all([
+    api("/api/cms"),
+    api("/api/pages"),
+    api("/api/photos"),
+    api("/api/media"),
+    api("/api/homepage")
+  ]);
+
+  state.cms = cms;
+  state.pages = pages.pages || [];
+  state.photos = photos.photos || [];
+  state.media = media.media || [];
+  state.homepage = homepage;
+}
+
+async function saveCMS(refresh = false) {
+
+  const result = await post(
+    "/api/cms/save",
+    state.cms
+  );
+
+  state.cms = result.cms;
+
+  toast("Промените са запазени.");
+
+  if(refresh) render();
+}
+
+async function refreshCMS() {
+  state.cms = await api("/api/cms");
+}
+
+async function refreshMedia() {
+
+  const [media,photos] = await Promise.all([
+    api("/api/media"),
+    api("/api/photos")
+  ]);
+
+  state.media = media.media || [];
+  state.photos = photos.photos || [];
+}
+
+function mediaUrl(key) {
+
+  if(!/^(projects|media)\/[a-f0-9-]+\.(jpg|png|webp|avif|mp4|webm)$/i.test(key || "")) {
+    return "";
+  }
+
+  return "/media/" + key;
+}
+
+function mediaPreview(key) {
+
+  const url = mediaUrl(key);
+
+  if(!url) {
+    return empty("Няма избрана медия.");
+  }
+
+  if(/\.(mp4|webm)$/i.test(key)) {
+
+    const video = node("video","media-preview");
+
+    video.src = url;
+    video.controls = true;
+    video.preload = "metadata";
+
+    return video;
+  }
+
+  const image = node("img","media-preview");
+
+  image.src = url;
+  image.alt = "Преглед на изображението";
+  image.loading = "lazy";
+
+  return image;
+}
+
+function mediaField(label,value,change,video = false) {
+
+  const wrap = node("div");
+
+  const choices = {
+    "":"Без избран файл"
+  };
+
+  state.media.forEach(item => {
+
+    const isVideo = /\.(mp4|webm)$/i.test(
+      item.key || ""
+    );
+
+    if(isVideo === video) {
+      choices[item.key] = item.title || item.key;
+    }
+  });
+
+  if(value && !choices[value]) {
+    choices[value] = "Запазен файл";
+  }
+
+  const preview = node("div");
+
+  preview.append(mediaPreview(value));
+
+  wrap.append(
+    field(label,value,next => {
+      change(next);
+      preview.replaceChildren(
+        mediaPreview(next)
+      );
+    },{choices}),
+    preview
+  );
+
+  return wrap;
+}
+
+function moveItem(list,index,direction) {
+
+  const next = index + direction;
+
+  if(next < 0 || next >= list.length) {
+    return;
+  }
+
+  [list[index],list[next]] =
+    [list[next],list[index]];
+}
+
+function saveButton() {
+  return button(
+    "Запази промените",
+    () => run(() => saveCMS(true))
+  );
+}
+
+function moduleRoot() {
+  return $("moduleContent");
+}
+
+async function openModule(name) {
+
+  if(!MODULES[name]) return;
+
+  state.active = name;
+
+  $("topbarTitle").textContent = MODULES[name];
+
+  document.querySelectorAll("[data-module]")
+    .forEach(el => {
+
+      el.classList.toggle(
+        "active",
+        el.dataset.module === name
+      );
+    });
+
+  $("sidebar").classList.remove("open");
+
+  try {
+
+    if(name === "inquiries") {
+      const result = await api("/api/inquiries");
+      state.inquiries = result.inquiries || [];
+    }
+
+    if(name === "backups") {
+      const result = await api("/api/backups");
+      state.backups = result.backups || [];
+    }
+
+    render();
+
+    window.scrollTo({
+      top:0,
+      behavior:"smooth"
+    });
+
+  } catch(error) {
+    toast(error.message,true);
+  }
+}
+
+function render() {
+
+  const root = moduleRoot();
+
+  root.replaceChildren();
+
+  const renderers = {
+    dashboard:renderDashboard,
+    homepage:renderHomepage,
+    pages:renderPages,
+    media:renderMedia,
+    banners:renderBanners,
+    projects:() => renderEntries("projects"),
+    blog:() => renderEntries("articles"),
+    navigation:renderNavigation,
+    design:renderDesign,
+    seo:renderSEO,
+    inquiries:renderInquiries,
+    settings:renderSettings,
+    backups:renderBackups
+  };
+
+  renderers[state.active]?.(root);
+}
+
+/* АДМИНИСТРАТИВНО ТАБЛО */
+
+function renderDashboard(root) {
+
+  root.append(
+    heading(
+      "Управление на сайта",
+      "INTER DECOR — система за управление на съдържанието."
+    )
+  );
+
+  const stats = node("div","stats-grid");
+
+  [
+    ["Страници",state.pages.length,"pages"],
+    ["Медийни файлове",state.media.length,"media"],
+    ["Проекти",state.cms.projects.length,"projects"],
+    ["Статии",state.cms.articles.length,"blog"]
+  ].forEach(([title,value,module]) => {
+
+    const card = node("div","stat-card");
+
+    card.append(
+      node("div","stat-label",title),
+      node("strong","stat-value",String(value)),
+      button(
+        "Управление →",
+        () => openModule(module),
+        "secondary small"
+      )
+    );
+
+    stats.append(card);
+  });
+
+  root.append(stats);
+
+  const grid = node("div","grid-2");
+  const quick = panel("Бързи действия");
+
+  [
+    ["Редактирай началната страница","homepage"],
+    ["Качи снимка или видео","media"],
+    ["Създай страница","pages"],
+    ["Добави проект","projects"],
+    ["Напиши статия","blog"],
+    ["Промени дизайна","design"]
+  ].forEach(([title,module]) => {
+
+    const el = node(
+      "button",
+      "quick-action",
+      title + " →"
+    );
+
+    el.onclick = () => openModule(module);
+
+    quick.append(el);
+  });
+
+  const system = panel("Система");
+
+  system.append(
+    node("p","success","● CMS версия 2.0"),
+    node("p","","Cloudflare R2"),
+    node(
+      "p",
+      "muted",
+      "Ревизия: " + state.cms.revision
+    ),
+    button(
+      "Създай резервно копие",
+      () => run(createBackup)
+    )
+  );
+
+  grid.append(quick,system);
+  root.append(grid);
+}
+
+/* НАЧАЛНА СТРАНИЦА */
+
+function renderHomepage(root) {
+
+  root.append(
+    heading(
+      "Начална страница",
+      "Управление на текстове, банери и визуални секции."
+    )
+  );
+
+  const legacy = panel("Основни текстове");
+
+  const labels = {
+    title:"Основно заглавие",
+    subtitle:"Подзаглавие",
+    buttonText:"Текст на бутона",
+    buttonUrl:"Адрес на бутона",
+    bannerTitle:"Заглавие на банера",
+    bannerText:"Текст на банера",
+    bannerButtonText:"Бутон на банера",
+    bannerButtonUrl:"Адрес на бутона"
+  };
+
+  Object.entries(labels).forEach(([key,label]) => {
+
+    legacy.append(
+      field(
+        label,
+        state.homepage[key],
+        value => state.homepage[key] = value,
+        {
+          type:key === "subtitle" ||
+            key === "bannerText"
+              ? "textarea"
+              : "text"
+        }
+      )
+    );
+  });
+
+  legacy.append(
+    button(
+      "Запази основните текстове",
+      () => run(async () => {
+
+        const result = await post(
+          "/api/homepage",
+          state.homepage
+        );
+
+        state.homepage =
+          result.homepage || state.homepage;
+
+        toast("Текстовете са запазени.");
+      })
+    )
+  );
+
+  root.append(legacy);
+
+  const visual = panel("Визуални секции");
+
+  visual.append(
+    sectionEditor(state.cms.homepageSections),
+    saveButton()
+  );
+
+  root.append(visual);
+}
+
+/* ВИЗУАЛЕН РЕДАКТОР */
+
+function newSection(type) {
+
+  return {
+    id:uid(),
+    type,
+    visible:true,
+    title:"",
+    subtitle:"",
+    content:"",
+    image:"",
+    video:"",
+    videoUrl:"",
+    images:[],
+    buttonText:"",
+    buttonUrl:"",
+    background:"",
+    textColor:"",
+    alignment:"left",
+    columns:3,
+    padding:48,
+    height:400,
+    fullWidth:false,
+    autoplay:false,
+    interval:5000,
+    items:[]
+  };
+}
+
+function sectionEditor(list) {
+
+  const container = node("div");
+  const cards = node("div","section-list");
+
+  function draw() {
+
+    cards.replaceChildren();
+
+    if(!list.length) {
+      cards.append(
+        empty("Добави първата визуална секция.")
+      );
+    }
+
+    list.forEach((section,index) => {
+
+      const card = node("article","section-card");
+
+      if(!section.visible) {
+        card.classList.add("is-hidden");
+      }
+
+      const header = node("div","section-header");
+
+      header.append(
+        node(
+          "strong",
+          "",
+          (index + 1) + ". " +
+          (SECTION_TYPES[section.type] || section.type)
+        )
+      );
+
+      const body = node("div","section-body");
+
+      body.hidden = true;
+
+      header.append(
+        actions(
+          button("Редактирай",() => {
+            body.hidden = !body.hidden;
+          },"secondary small"),
+
+          button("↑",() => {
+            moveItem(list,index,-1);
+            draw();
+          },"secondary small"),
+
+          button("↓",() => {
+            moveItem(list,index,1);
+            draw();
+          },"secondary small"),
+
+          button("Копирай",() => {
+
+            const copy = clone(section);
+            copy.id = uid();
+
+            list.splice(index + 1,0,copy);
+
+            draw();
+          },"secondary small"),
+
+          button("Изтрий",() => {
+
+            if(confirm("Да изтрия ли секцията?")) {
+              list.splice(index,1);
+              draw();
+            }
+          },"danger small")
+        )
+      );
+
+      body.append(
+        checkbox(
+          "Показвай секцията в сайта",
+          section.visible,
+          value => {
+            section.visible = value;
+            card.classList.toggle(
+              "is-hidden",
+              !value
+            );
+          }
+        ),
+
+        field(
+          "Тип секция",
+          section.type,
+          value => section.type = value,
+          {choices:SECTION_TYPES}
+        ),
+
+        field(
+          "Заглавие",
+          section.title,
+          value => section.title = value
+        ),
+
+        field(
+          "Подзаглавие",
+          section.subtitle,
+          value => section.subtitle = value
+        ),
+
+        field(
+          "Съдържание",
+          section.content,
+          value => section.content = value,
+          {type:"textarea"}
+        ),
+
+        mediaField(
+          "Основна снимка",
+          section.image,
+          value => section.image = value
+        ),
+
+        mediaField(
+          "Видео файл",
+          section.video,
+          value => section.video = value,
+          true
+        ),
+
+        field(
+          "Външен адрес на видео",
+          section.videoUrl,
+          value => section.videoUrl = value
+        ),
+
+        galleryPicker(section.images),
+
+        field(
+          "Текст на бутона",
+          section.buttonText,
+          value => section.buttonText = value
+        ),
+
+        field(
+          "Адрес на бутона",
+          section.buttonUrl,
+          value => section.buttonUrl = value
+        )
+      );
+
+      const visual = node("div","visual-settings");
+
+      visual.append(
+        node("h3","","Визуални настройки"),
+
+        field(
+          "Цвят на фона",
+          section.background || "#FBFAF7",
+          value => section.background = value,
+          {type:"color"}
+        ),
+
+        field(
+          "Цвят на текста",
+          section.textColor || "#292923",
+          value => section.textColor = value,
+          {type:"color"}
+        ),
+
+        field(
+          "Подравняване",
+          section.alignment,
+          value => section.alignment = value,
+          {
+            choices:{
+              left:"Вляво",
+              center:"Центрирано",
+              right:"Вдясно"
+            }
+          }
+        ),
+
+        field(
+          "Брой колони",
+          section.columns,
+          value => section.columns = value,
+          {type:"number",min:1,max:4}
+        ),
+
+        field(
+          "Вътрешно отстояние",
+          section.padding,
+          value => section.padding = value,
+          {type:"number",min:0,max:160}
+        ),
+
+        field(
+          "Височина",
+          section.height,
+          value => section.height = value,
+          {type:"number",min:100,max:1000}
+        ),
+
+        checkbox(
+          "Пълна ширина",
+          section.fullWidth,
+          value => section.fullWidth = value
+        ),
+
+        checkbox(
+          "Автоматично възпроизвеждане",
+          section.autoplay,
+          value => section.autoplay = value
+        ),
+
+        field(
+          "Интервал на слайдера (ms)",
+          section.interval,
+          value => section.interval = value,
+          {type:"number",min:2000,max:15000}
+        )
+      );
+
+      body.append(
+        visual,
+        itemEditor(section.items)
+      );
+
+      card.append(header,body);
+      cards.append(card);
+    });
+  }
+
+  const select = document.createElement("select");
+
+  Object.entries(SECTION_TYPES).forEach(
+    ([key,title]) => {
+      select.add(new Option(title,key));
+    }
+  );
+
+  container.append(
+    cards,
+    actions(
+      select,
+      button("+ Добави секция",() => {
+
+        list.push(newSection(select.value));
+        draw();
+      })
+    )
+  );
+
+  draw();
+
+  return container;
+}
+
+function galleryPicker(images) {
+
+  const wrap = node("div","visual-settings");
+
+  wrap.append(
+    node("h3","","Снимки в галерията")
+  );
+
+  state.media.filter(item =>
+    /\.(jpg|png|webp|avif)$/i.test(item.key || "")
+  ).forEach(item => {
+
+    wrap.append(
+      checkbox(
+        item.title || item.key,
+        images.includes(item.key),
+        checked => {
+
+          const index = images.indexOf(item.key);
+
+          if(checked && index === -1) {
+            images.push(item.key);
+          }
+
+          if(!checked && index !== -1) {
+            images.splice(index,1);
+          }
+        }
+      )
+    );
+  });
+
+  return wrap;
+}
+
+function itemEditor(items) {
+
+  const wrap = node("div","visual-settings");
+
+  function draw() {
+
+    wrap.replaceChildren(
+      node("h3","","Елементи на секцията")
+    );
+
+    items.forEach((item,index) => {
+
+      const box = panel("Елемент " + (index + 1));
+
+      [
+        ["title","Заглавие"],
+        ["subtitle","Подзаглавие"],
+        ["content","Описание"],
+        ["url","Адрес"],
+        ["price","Цена"],
+        ["author","Автор"]
+      ].forEach(([key,label]) => {
+
+        box.append(
+          field(
+            label,
+            item[key],
+            value => item[key] = value,
+            {
+              type:key === "content"
+                ? "textarea"
+                : "text"
+            }
+          )
+        );
+      });
+
+      box.append(
+        mediaField(
+          "Снимка",
+          item.image,
+          value => item.image = value
+        ),
+
+        field(
+          "Оценка",
+          item.rating || 5,
+          value => item.rating = value,
+          {type:"number",min:1,max:5}
+        ),
+
+        button("Изтрий елемента",() => {
+
+          items.splice(index,1);
+          draw();
+
+        },"danger small")
+      );
+
+      wrap.append(box);
+    });
+
+    wrap.append(
+      button("+ Добави елемент",() => {
+
+        items.push({
+          id:uid(),
+          title:"",
+          subtitle:"",
+          content:"",
+          image:"",
+          url:"",
+          price:"",
+          author:"",
+          rating:5
+        });
+
+        draw();
+      },"secondary")
+    );
+  }
+
+  draw();
+
+  return wrap;
+}
+
+/* СТРАНИЦИ */
+
+function renderPages(root) {
+
+  root.append(
+    heading(
+      "Страници",
+      "Създаване, редактиране и публикуване."
+    )
+  );
+
+  const list = panel("Всички страници");
+
+  list.append(
+    button("+ Нова страница",() => {
+      state.pageId = "";
+      drawPageEditor(null);
+    })
+  );
+
+  state.pages.forEach(page => {
+
+    const row = node("div","page-item");
+    const info = node("div");
+
+    info.append(
+      node("strong","",page.title),
+      node("small","","/" + page.slug + "/"),
+      node(
+        "div",
+        "page-status",
+        page.status === "published"
+          ? "Публикувана"
+          : "Чернова"
+      )
+    );
+
+    const controls = actions(
+      button("Редактирай",() => {
+        state.pageId = page.id;
+        drawPageEditor(page);
+      },"secondary")
+    );
+
+    if(page.status === "published") {
+
+      controls.append(
+        button("Преглед",() => {
+
+          window.open(
+            "/" + page.slug + "/",
+            "_blank",
+            "noopener,noreferrer"
+          );
+
+        },"outline")
+      );
+    }
+
+    row.append(info,controls);
+    list.append(row);
+  });
+
+  const editor = node("div");
+  editor.id = "pageEditorArea";
+
+  root.append(list,editor);
+
+  function drawPageEditor(original) {
+
+    const page = original ? clone(original) : {
+      id:"",
+      title:"",
+      slug:"",
+      subtitle:"",
+      content:"",
+      seoTitle:"",
+      seoDescription:"",
+      status:"draft",
+      layout:"standard",
+      heroImage:""
+    };
+
+    editor.replaceChildren();
+
+    const box = panel(
+      page.id ? "Редактиране" : "Нова страница"
+    );
+
+    [
+      ["title","Заглавие"],
+      ["slug","Адрес на страницата"],
+      ["subtitle","Подзаглавие"],
+      ["content","Основно съдържание"],
+      ["seoTitle","SEO заглавие"],
+      ["seoDescription","SEO описание"]
+    ].forEach(([key,label]) => {
+
+      box.append(
+        field(
+          label,
+          page[key],
+          value => page[key] = value,
+          {
+            type:[
+              "subtitle",
+              "content",
+              "seoDescription"
+            ].includes(key)
+              ? "textarea"
+              : "text"
+          }
+        )
+      );
+    });
+
+    box.append(
+      field(
+        "Оформление",
+        page.layout,
+        value => page.layout = value,
+        {
+          choices:{
+            standard:"Стандартно",
+            product:"Продуктово",
+            gallery:"Галерия",
+            blog:"Блог",
+            contact:"Контакти"
+          }
+        }
+      ),
+
+      mediaField(
+        "Водеща снимка",
+        page.heroImage,
+        value => page.heroImage = value
+      ),
+
+      field(
+        "Статус",
+        page.status,
+        value => page.status = value,
+        {
+          choices:{
+            draft:"Чернова",
+            published:"Публикувана"
+          }
+        }
+      ),
+
+      button("Запази страницата",() => run(async () => {
+
+        page.slug = page.slug.trim().toLowerCase();
+
+        const result = await post(
+          "/api/pages/save",
+          page
+        );
+
+        state.pages = result.pages;
+        state.pageId = result.page.id;
+
+        toast("Страницата е запазена.");
+
+        render();
+      }))
+    );
+
+    if(page.id) {
+
+      box.append(
+        button("Изтрий страницата",() => run(async () => {
+
+          if(!confirm("Да изтрия ли страницата?")) {
+            return;
+          }
+
+          await post("/api/pages/delete",{
+            id:page.id
+          });
+
+          const result = await api("/api/pages");
+
+          state.pages = result.pages || [];
+          state.pageId = "";
+
+          await refreshCMS();
+
+          toast("Страницата е изтрита.");
+
+          render();
+
+        }),"danger")
+      );
+
+      const sections = panel("Визуални секции");
+
+      state.cms.pageSections[page.id] ??= [];
+
+      sections.append(
+        sectionEditor(
+          state.cms.pageSections[page.id]
+        ),
+        saveButton()
+      );
+
+      editor.append(box,sections);
+
+    } else {
+
+      box.append(
+        node(
+          "p",
+          "notice",
+          "Запази страницата, за да добавиш визуални секции."
+        )
+      );
+
+      editor.append(box);
+    }
+  }
+
+  drawPageEditor(
+    state.pages.find(
+      page => page.id === state.pageId
+    ) || null
+  );
+}
+
+/* МЕДИЯ БИБЛИОТЕКА */
+
+function renderMedia(root) {
+
+  root.append(
+    heading(
+      "Медия библиотека",
+      "Снимки, видео, лого и визуални материали."
+    )
+  );
+
+  const upload = panel("Качи нов файл");
+  const form = document.createElement("form");
+
+  const file = document.createElement("input");
+
+  file.type = "file";
+  file.name = "file";
+  file.required = true;
+
+  file.accept =
+    "image/jpeg,image/png,image/webp,image/avif,video/mp4,video/webm";
+
+  form.append(file);
+
+  [
+    ["title","Заглавие"],
+    ["description","Описание"],
+    ["alt","Алтернативен текст"],
+    ["category","Категория"]
+  ].forEach(([name,label]) => {
+
+    const wrap = node("label","field",label);
+    const input = document.createElement("input");
+
+    input.name = name;
+
+    wrap.append(input);
+    form.append(wrap);
+  });
+
+  const submit = node(
+    "button",
+    "btn",
+    "Качи в медия библиотеката"
+  );
+
+  submit.type = "submit";
+
+  form.append(submit);
+
+  form.onsubmit = event => {
+
+    event.preventDefault();
+
+    run(async () => {
+
+      const selected = file.files[0];
+
+      if(!selected) {
+        throw new Error("Избери файл.");
+      }
+
+      const limit = selected.type.startsWith("video/")
+        ? 50 * 1024 * 1024
+        : 10 * 1024 * 1024;
+
+      if(selected.size > limit) {
+        throw new Error("Файлът е прекалено голям.");
+      }
+
+      await api("/api/media/upload",{
+        method:"POST",
+        body:new FormData(form)
+      });
+
+      await refreshCMS();
+      await refreshMedia();
+
+      toast("Файлът е качен.");
+
+      render();
+    });
+  };
+
+  upload.append(
+    node(
+      "p",
+      "section-note",
+      "Снимки до 10 MB. Видео до 50 MB."
+    ),
+    form
+  );
+
+  root.append(upload);
+
+  const galleryUpload = panel(
+    "Добави снимка към старата галерия"
+  );
+
+  const galleryForm = document.createElement("form");
+
+  const galleryFile = document.createElement("input");
+
+  galleryFile.type = "file";
+  galleryFile.name = "image";
+  galleryFile.accept =
+    "image/jpeg,image/png,image/webp,image/avif";
+  galleryFile.required = true;
+
+  const galleryTitle = document.createElement("input");
+
+  galleryTitle.name = "title";
+  galleryTitle.placeholder = "Заглавие";
+
+  const galleryDescription =
+    document.createElement("textarea");
+
+  galleryDescription.name = "description";
+  galleryDescription.placeholder = "Описание";
+
+  const gallerySubmit = node(
+    "button",
+    "btn",
+    "Качи в галерията"
+  );
+
+  gallerySubmit.type = "submit";
+
+  galleryForm.append(
+    galleryFile,
+    galleryTitle,
+    galleryDescription,
+    gallerySubmit
+  );
+
+  galleryForm.onsubmit = event => {
+
+    event.preventDefault();
+
+    run(async () => {
+
+      await api("/api/photos",{
+        method:"POST",
+        body:new FormData(galleryForm)
+      });
+
+      await refreshMedia();
+
+      toast("Снимката е качена.");
+
+      render();
+    });
+  };
+
+  galleryUpload.append(galleryForm);
+  root.append(galleryUpload);
+
+  const grid = node("div","media-grid");
+
+  state.media.forEach(item => {
+
+    const card = node("article","media-card");
+    const draft = clone(item);
+
+    const legacy = item.source === "gallery" ||
+      item.key?.startsWith("projects/");
+
+    card.append(
+      mediaPreview(item.key),
+
+      node(
+        "p",
+        "muted",
+        legacy ? "Стара галерия" : "CMS медия"
+      ),
+
+      field(
+        "Заглавие",
+        draft.title,
+        value => draft.title = value
+      ),
+
+      field(
+        "Описание",
+        draft.description,
+        value => draft.description = value,
+        {type:"textarea"}
+      ),
+
+      field(
+        "Категория",
+        draft.category,
+        value => draft.category = value
+      )
+    );
+
+    if(!legacy) {
+
+      card.append(
+        field(
+          "ALT текст",
+          draft.alt,
+          value => draft.alt = value
+        )
+      );
+    }
+
+    card.append(
+      button("Запази",() => run(async () => {
+
+        await post(
+          legacy
+            ? "/api/photos/update"
+            : "/api/media/update",
+          draft
+        );
+
+        await refreshCMS();
+        await refreshMedia();
+
+        toast("Медията е обновена.");
+
+        render();
+      }),"secondary small")
+    );
+
+    if(legacy) {
+
+      const index = state.photos.findIndex(
+        photo => photo.id === item.id
+      );
+
+      if(index !== -1) {
+
+        card.append(
+          button(
+            state.photos[index].featured
+              ? "Водеща снимка"
+              : "Избери за начална",
+            () => run(async () => {
+
+              await post("/api/photos/featured",{
+                id:item.id
+              });
+
+              await refreshMedia();
+              render();
+
+            }),"secondary small"
+          ),
+
+          button("↑",() => run(async () => {
+
+            const list = [...state.photos];
+
+            moveItem(list,index,-1);
+
+            await post("/api/photos/reorder",{
+              ids:list.map(photo => photo.id)
+            });
+
+            await refreshMedia();
+            render();
+
+          }),"secondary small"),
+
+          button("↓",() => run(async () => {
+
+            const list = [...state.photos];
+
+            moveItem(list,index,1);
+
+            await post("/api/photos/reorder",{
+              ids:list.map(photo => photo.id)
+            });
+
+            await refreshMedia();
+            render();
+
+          }),"secondary small")
+        );
+      }
+    }
+
+    card.append(
+      button("Изтрий",() => run(async () => {
+
+        if(!confirm("Да премахна ли файла?")) {
+          return;
+        }
+
+        await post(
+          legacy
+            ? "/api/photos/delete"
+            : "/api/media/delete",
+          {id:item.id}
+        );
+
+        await refreshCMS();
+        await refreshMedia();
+
+        toast("Файлът е премахнат.");
+
+        render();
+
+      }),"danger small")
+    );
+
+    grid.append(card);
+  });
+
+  root.append(
+    state.media.length
+      ? grid
+      : empty("Няма качени файлове.")
+  );
+}
+
+/* БАНЕРИ */
+
+function renderBanners(root) {
+
+  root.append(
+    heading(
+      "Банери и слайдери",
+      "Управление на рекламните и имиджовите секции."
+    )
+  );
+
+  const list = state.cms.banners;
+
+  root.append(
+    button("+ Нов банер",() => {
+
+      list.push({
+        id:uid(),
+        title:"",
+        content:"",
+        image:"",
+        buttonText:"",
+        buttonUrl:"",
+        background:"#E7DED0",
+        textColor:"#292923",
+        visible:true,
+        status:"draft"
+      });
+
+      render();
+    })
+  );
+
+  list.forEach((item,index) => {
+
+    const box = panel(
+      item.title || "Банер " + (index + 1)
+    );
+
+    [
+      ["title","Заглавие"],
+      ["content","Текст"],
+      ["buttonText","Текст на бутона"],
+      ["buttonUrl","Адрес на бутона"]
+    ].forEach(([key,label]) => {
+
+      box.append(
+        field(
+          label,
+          item[key],
+          value => item[key] = value,
+          {
+            type:key === "content"
+              ? "textarea"
+              : "text"
+          }
+        )
+      );
+    });
+
+    box.append(
+      mediaField(
+        "Снимка",
+        item.image,
+        value => item.image = value
+      ),
+
+      field(
+        "Фон",
+        item.background || "#E7DED0",
+        value => item.background = value,
+        {type:"color"}
+      ),
+
+      field(
+        "Цвят на текста",
+        item.textColor || "#292923",
+        value => item.textColor = value,
+        {type:"color"}
+      ),
+
+      checkbox(
+        "Видим банер",
+        item.visible,
+        value => item.visible = value
+      ),
+
+      field(
+        "Статус",
+        item.status,
+        value => item.status = value,
+        {
+          choices:{
+            draft:"Чернова",
+            published:"Публикуван"
+          }
+        }
+      ),
+
+      actions(
+        button("↑",() => {
+          moveItem(list,index,-1);
+          render();
+        },"secondary"),
+
+        button("↓",() => {
+          moveItem(list,index,1);
+          render();
+        },"secondary"),
+
+        button("Изтрий",() => {
+
+          if(confirm("Да изтрия ли банера?")) {
+            list.splice(index,1);
+            render();
+          }
+
+        },"danger")
+      )
+    );
+
+    root.append(box);
+  });
+
+  root.append(saveButton());
+}
+
+/* ПРОЕКТИ И БЛОГ */
+
+function renderEntries(type) {
+
+  const root = moduleRoot();
+
+  const isBlog = type === "articles";
+
+  const list = state.cms[type];
+
+  root.append(
+    heading(
+      isBlog ? "Блог" : "Реализирани проекти",
+      isBlog
+        ? "Статии, идеи и професионални съвети."
+        : "Представяне на реализирани интериори."
+    ),
+
+    button(
+      isBlog ? "+ Нова статия" : "+ Нов проект",
+      () => {
+
+        list.push({
+          id:uid(),
+          title:"",
+          slug:"",
+          subtitle:"",
+          content:"",
+          category:"",
+          image:"",
+          images:[],
+          sections:[],
+          seoTitle:"",
+          seoDescription:"",
+          status:"draft",
+          createdAt:Date.now(),
+          updatedAt:Date.now()
+        });
+
+        render();
+      }
+    )
+  );
+
+  list.forEach((item,index) => {
+
+    const box = panel(
+      item.title || (
+        isBlog ? "Нова статия" : "Нов проект"
+      )
+    );
+
+    [
+      ["title","Заглавие"],
+      ["slug","URL адрес"],
+      ["subtitle","Подзаглавие"],
+      ["category","Категория"],
+      ["content","Съдържание"],
+      ["seoTitle","SEO заглавие"],
+      ["seoDescription","SEO описание"]
+    ].forEach(([key,label]) => {
+
+      box.append(
+        field(
+          label,
+          item[key],
+          value => {
+            item[key] = value;
+            item.updatedAt = Date.now();
+          },
+          {
+            type:[
+              "content",
+              "subtitle",
+              "seoDescription"
+            ].includes(key)
+              ? "textarea"
+              : "text"
+          }
+        )
+      );
+    });
+
+    box.append(
+      mediaField(
+        "Водеща снимка",
+        item.image,
+        value => item.image = value
+      ),
+
+      galleryPicker(item.images),
+
+      field(
+        "Статус",
+        item.status,
+        value => item.status = value,
+        {
+          choices:{
+            draft:"Чернова",
+            published:"Публикувано"
+          }
+        }
+      ),
+
+      sectionEditor(item.sections),
+
+      button("Изтрий",() => {
+
+        if(confirm("Да изтрия ли съдържанието?")) {
+          list.splice(index,1);
+          render();
+        }
+
+      },"danger")
+    );
+
+    root.append(box);
+  });
+
+  root.append(saveButton());
+}
+
+/* НАВИГАЦИЯ */
+
+function renderNavigation(root) {
+
+  root.append(
+    heading(
+      "Навигация",
+      "Главно меню, подменюта и подреждане."
+    )
+  );
+
+  function menuEditor(list,depth = 0) {
+
+    const wrap = node("div");
+
+    list.forEach((item,index) => {
+
+      const box = panel(
+        item.title || "Нов елемент"
+      );
+
+      box.append(
+        field(
+          "Име в менюто",
+          item.title,
+          value => item.title = value
+        ),
+
+        field(
+          "Адрес",
+          item.url,
+          value => item.url = value
+        ),
+
+        checkbox(
+          "Видим",
+          item.visible,
+          value => item.visible = value
+        ),
+
+        actions(
+          button("↑",() => {
+            moveItem(list,index,-1);
+            render();
+          },"secondary"),
+
+          button("↓",() => {
+            moveItem(list,index,1);
+            render();
+          },"secondary"),
+
+          button("Изтрий",() => {
+
+            if(confirm("Да премахна ли елемента?")) {
+              list.splice(index,1);
+              render();
+            }
+
+          },"danger")
+        )
+      );
+
+      if(depth === 0) {
+
+        item.children ??= [];
+
+        box.append(
+          node("h3","","Подменю"),
+          menuEditor(item.children,1)
+        );
+      }
+
+      wrap.append(box);
+    });
+
+    wrap.append(
+      button(
+        depth ? "+ Подменю" : "+ Елемент в менюто",
+        () => {
+
+          list.push({
+            id:uid(),
+            title:"Нов елемент",
+            url:"/",
+            visible:true,
+            children:[]
+          });
+
+          render();
+
+        },"secondary"
+      )
+    );
+
+    return wrap;
+  }
+
+  root.append(
+    menuEditor(state.cms.navigation),
+    saveButton()
+  );
+}
+
+/* ДИЗАЙН */
+
+function renderDesign(root) {
+
+  root.append(
+    heading(
+      "Дизайн",
+      "Цветове, типография, бутони и оформление."
+    )
+  );
+
+  const design = state.cms.design;
+
+  const colors = panel("Цветова палитра");
+  const grid = node("div","color-grid");
+
+  const labels = {
+    background:"Основен фон",
+    surface:"Вторичен фон",
+    sand:"Пясъчен тон",
+    accent:"Акцент",
+    text:"Основен текст",
+    muted:"Вторичен текст",
+    buttonText:"Текст на бутоните"
+  };
+
+  Object.entries(labels).forEach(([key,label]) => {
+
+    const card = node("div","color-card");
+
+    card.append(
+      field(
+        label,
+        design[key],
+        value => {
+          design[key] = value;
+          updatePreview();
+        },
+        {type:"color"}
+      )
+    );
+
+    grid.append(card);
+  });
+
+  colors.append(grid);
+
+  const typography = panel("Типография и оформление");
+
+  const fontChoices = Object.fromEntries(
+    FONTS.map(font => [font,font])
+  );
+
+  typography.append(
+    field(
+      "Шрифт на заглавията",
+      design.headingFont,
+      value => {
+        design.headingFont = value;
+        updatePreview();
+      },
+      {choices:fontChoices}
+    ),
+
+    field(
+      "Основен шрифт",
+      design.bodyFont,
+      value => {
+        design.bodyFont = value;
+        updatePreview();
+      },
+      {choices:fontChoices}
+    ),
+
+    field(
+      "Заобляне на бутоните",
+      design.buttonRadius,
+      value => {
+        design.buttonRadius = value;
+        updatePreview();
+      },
+      {type:"number",min:0,max:60}
+    ),
+
+    field(
+      "Заобляне на снимките",
+      design.imageRadius,
+      value => design.imageRadius = value,
+      {type:"number",min:0,max:60}
+    ),
+
+    field(
+      "Максимална ширина",
+      design.contentWidth,
+      value => design.contentWidth = value,
+      {type:"number",min:800,max:1800}
+    ),
+
+    checkbox(
+      "Анимации",
+      design.animations,
+      value => design.animations = value
+    ),
+
+    checkbox(
+      "Фиксирано горно меню",
+      design.stickyHeader,
+      value => design.stickyHeader = value
+    )
+  );
+
+  const preview = node("div","design-preview");
+
+  const title = node(
+    "h2",
+    "",
+    "Красотата е в детайла."
+  );
+
+  const description = node(
+    "p",
+    "",
+    "Индивидуални текстилни решения за Вашия дом."
+  );
+
+  const sample = button(
+    "Разгледайте нашите решения",
+    () => {}
+  );
+
+  sample.disabled = true;
+
+  preview.append(title,description,sample);
+
+  function updatePreview() {
+
+    preview.style.background = design.background;
+    preview.style.color = design.text;
+    preview.style.fontFamily = design.bodyFont;
+
+    title.style.fontFamily = design.headingFont;
+
+    description.style.color = design.muted;
+
+    sample.style.background = design.accent;
+    sample.style.color = design.buttonText;
+
+    sample.style.borderRadius =
+      design.buttonRadius + "px";
+
+    sample.style.opacity = "1";
+  }
+
+  updatePreview();
+
+  root.append(
+    colors,
+    typography,
+    preview,
+    saveButton()
+  );
+}
+
+/* SEO */
+
+function renderSEO(root) {
+
+  root.append(
+    heading(
+      "SEO оптимизация",
+      "Настройки за търсачки и анализ на посещенията."
+    )
+  );
+
+  const settings = state.cms.settings;
+
+  const box = panel("Основни SEO настройки");
+
+  [
+    ["siteTitle","Заглавие на сайта"],
+    ["siteDescription","Описание на сайта"],
+    ["analyticsId","Google Analytics ID"],
+    ["searchConsole","Search Console код"]
+  ].forEach(([key,label]) => {
+
+    box.append(
+      field(
+        label,
+        settings[key],
+        value => settings[key] = value
+      )
+    );
+  });
+
+  box.append(
+    node(
+      "p",
+      "notice",
+      "SEO настройките на отделните страници се редактират в модул Страници."
+    ),
+
+    saveButton()
+  );
+
+  root.append(box);
+}
+
+/* НАСТРОЙКИ */
+
+function renderSettings(root) {
+
+  root.append(
+    heading(
+      "Настройки",
+      "Идентичност, контакти и социални мрежи."
+    )
+  );
+
+  const settings = state.cms.settings;
+
+  const box = panel("Данни за INTER DECOR");
+
+  [
+    ["brand","Име на бранда"],
+    ["subtitle","Подзаглавие"],
+    ["phone","Телефон"],
+    ["email","Имейл"],
+    ["region","Обслужван регион"],
+    ["facebook","Facebook адрес"],
+    ["instagram","Instagram адрес"],
+    ["googleBusiness","Google Business адрес"]
+  ].forEach(([key,label]) => {
+
+    box.append(
+      field(
+        label,
+        settings[key],
+        value => settings[key] = value
+      )
+    );
+  });
+
+  box.append(
+    mediaField(
+      "Лого",
+      settings.logo,
+      value => settings.logo = value
+    ),
+
+    saveButton()
+  );
+
+  root.append(box);
+}
+
+/* КЛИЕНТСКИ ЗАПИТВАНИЯ */
+
+function renderInquiries(root) {
+
+  root.append(
+    heading(
+      "Клиентски запитвания",
+      "Получени съобщения от контактната форма."
+    )
+  );
+
+  if(!state.inquiries.length) {
+
+    root.append(
+      empty("Все още няма получени запитвания.")
+    );
+
+    return;
+  }
+
+  state.inquiries.forEach(item => {
+
+    const box = panel(
+      item.name || "Клиентско запитване"
+    );
+
+    box.append(
+      node("p","","Телефон: " + (item.phone || "")),
+      node("p","","Имейл: " + (item.email || "")),
+      node("p","",item.message || "")
+    );
+
+    const status = {
+      value:item.status || "new"
+    };
+
+    box.append(
+      field(
+        "Статус",
+        status.value,
+        value => status.value = value,
+        {
+          choices:{
+            new:"Ново",
+            read:"Прочетено",
+            answered:"Отговорено",
+            archived:"Архивирано"
+          }
+        }
+      ),
+
+      button("Запази статуса",() => run(async () => {
+
+        await post("/api/inquiries/update",{
+          id:item.id,
+          status:status.value
+        });
+
+        toast("Статусът е запазен.");
+
+        await openModule("inquiries");
+      }))
+    );
+
+    if(item.attachment || item.attachmentKey) {
+
+      const link = node(
+        "a",
+        "btn secondary",
+        "Приложен файл"
+      );
+
+      link.href =
+        "/api/inquiries/attachment?id=" +
+        encodeURIComponent(item.id);
+
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+
+      box.append(link);
+    }
+
+    box.append(
+      button("Изтрий",() => run(async () => {
+
+        if(!confirm("Да изтрия ли запитването?")) {
+          return;
+        }
+
+        await post("/api/inquiries/delete",{
+          id:item.id
+        });
+
+        await openModule("inquiries");
+
+      }),"danger")
+    );
+
+    root.append(box);
+  });
+}
+
+/* РЕЗЕРВНИ КОПИЯ */
+
+async function createBackup() {
+
+  await post("/api/backups/create");
+
+  toast("Резервното копие е създадено.");
+
+  if(state.active === "backups") {
+    await openModule("backups");
+  }
+}
+
+function renderBackups(root) {
+
+  root.append(
+    heading(
+      "Резервни копия",
+      "Архивиране на съдържанието и настройките."
+    ),
+
+    button(
+      "+ Създай резервно копие",
+      () => run(createBackup)
+    ),
+
+    node(
+      "p",
+      "notice",
+      "Архивът съдържа данните и настройките, но не включва самите снимки и видео файлове."
+    )
+  );
+
+  if(!state.backups.length) {
+
+    root.append(
+      empty("Все още няма резервни копия.")
+    );
+  }
+
+  state.backups.forEach(item => {
+
+    const row = node("div","list-item");
+
+    const date = new Date(item.createdAt);
+
+    row.append(
+      node(
+        "strong",
+        "",
+        Number.isNaN(date.getTime())
+          ? item.id
+          : date.toLocaleString("bg-BG")
+      )
+    );
+
+    const link = node(
+      "a",
+      "btn secondary",
+      "Изтегли JSON"
+    );
+
+    link.href =
+      "/api/backups/download?id=" +
+      encodeURIComponent(item.id);
+
+    link.download = "";
+
+    row.append(link);
+
+    root.append(row);
+  });
+}
+
+/* ВХОД И ИНИЦИАЛИЗАЦИЯ */
+
+async function initialize() {
+
+  $("loginForm").onsubmit = event => {
+
+    event.preventDefault();
+
+    run(async () => {
+
+      $("loginStatus").textContent = "Влизане...";
+
+      try {
+
+        await post("/api/login",{
+          password:$("password").value
+        });
+
+        $("password").value = "";
+
+        await loadData();
+
+        $("loginStatus").textContent = "";
+
+        showAdmin();
+
+        await openModule("dashboard");
+
+      } catch(error) {
+
+        $("loginStatus").textContent = error.message;
+
+        throw error;
+      }
+    });
+  };
+
+  $("logoutBtn").onclick = () => run(async () => {
+
+    await post("/api/logout");
+
+    state.cms = null;
+    state.pages = [];
+    state.media = [];
+    state.photos = [];
+    state.inquiries = [];
+    state.backups = [];
+    state.homepage = {};
+    state.pageId = "";
+
+    moduleRoot().replaceChildren();
+
+    showLogin();
+  });
+
+  $("mobileToggle").onclick = () => {
+    $("sidebar").classList.toggle("open");
+  };
+
+  document.querySelectorAll("[data-module]")
+    .forEach(el => {
+
+      el.onclick = () => {
+
+        if(!state.busy) {
+          openModule(el.dataset.module);
+        }
+      };
+    });
+
+  try {
+
+    await api("/api/session");
+
+    await loadData();
+
+    showAdmin();
+
+    await openModule("dashboard");
+
+  } catch(error) {
+
+    showLogin();
+  }
+}
+
+document.addEventListener(
+  "DOMContentLoaded",
+  initialize
+);
