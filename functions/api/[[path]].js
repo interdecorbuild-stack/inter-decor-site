@@ -3,6 +3,28 @@ const COOKIE = "id_session";
 const MAX_BYTES = 10 * 1024 * 1024;
 const ALLOWED = new Set(["image/jpeg","image/png","image/webp","image/avif"]);
 
+const HOMEPAGE_DEFAULTS = {
+  title: "Елегантност в естествени тонове",
+  subtitle: "Индивидуално изработени пердета и завеси, съобразени с интериора и характера на дома.",
+  buttonText: "Разгледайте нашите решения",
+  buttonUrl: "/curtains/",
+  bannerTitle: "Вашият дом. Вашият стил.",
+  bannerText: "Текстилни решения, създадени с внимание към всеки детайл.",
+  bannerButtonText: "Свържете се с нас",
+  bannerButtonUrl: "/contacts/"
+};
+
+const HOMEPAGE_LIMITS = {
+  title: 120,
+  subtitle: 500,
+  buttonText: 80,
+  buttonUrl: 200,
+  bannerTitle: 120,
+  bannerText: 500,
+  bannerButtonText: 80,
+  bannerButtonUrl: 200
+};
+
 function json(data, status=200, headers={}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -94,6 +116,41 @@ async function saveGallery(env,data) {
   );
 }
 
+async function readHomepage(env) {
+  const obj = await env.IMAGES.get("homepage.json");
+
+  if(!obj) return {...HOMEPAGE_DEFAULTS};
+
+  try {
+    const data = await obj.json();
+    return {...HOMEPAGE_DEFAULTS,...data};
+  } catch {
+    return {...HOMEPAGE_DEFAULTS};
+  }
+}
+
+async function saveHomepage(env,data) {
+  await env.IMAGES.put(
+    "homepage.json",
+    JSON.stringify(data),
+    {httpMetadata:{contentType:"application/json"}}
+  );
+}
+
+function safeInternalUrl(value) {
+  const url = String(value || "").trim();
+
+  if(!url.startsWith("/") || url.startsWith("//")) {
+    return false;
+  }
+
+  if(/[<>"'\\\s]/.test(url)) {
+    return false;
+  }
+
+  return true;
+}
+
 function checkOrigin(request) {
   const origin = request.headers.get("Origin");
   if(!origin) return false;
@@ -141,6 +198,11 @@ export async function onRequest({request,env}) {
     return json({ok:true},200,{"set-cookie":cookie("",0)});
   }
 
+  // Публично зареждане на настройките на началната страница
+  if(path === "/api/homepage" && request.method === "GET") {
+    return json(await readHomepage(env));
+  }
+
   // Галерията винаги се зарежда с актуални данни
   if(path === "/api/photos" && request.method === "GET") {
     return json(await readGallery(env),200,{"cache-control":"no-store"});
@@ -148,6 +210,43 @@ export async function onRequest({request,env}) {
 
   if(!await validSession(request,env)) {
     return json({error:"Неоторизиран достъп."},401);
+  }
+
+  // Запазване на настройките на началната страница
+  if(path === "/api/homepage" && request.method === "POST") {
+    const body = await request.json().catch(()=>null);
+
+    if(!body || typeof body !== "object" || Array.isArray(body)) {
+      return json({error:"Невалидни настройки."},400);
+    }
+
+    const data = await readHomepage(env);
+
+    for(const [field,limit] of Object.entries(HOMEPAGE_LIMITS)) {
+      if(!Object.prototype.hasOwnProperty.call(body,field)) continue;
+
+      if(typeof body[field] !== "string") {
+        return json({error:"Невалидна стойност за поле: "+field},400);
+      }
+
+      const value = body[field].trim();
+
+      if(value.length > limit) {
+        return json({error:"Текстът е прекалено дълъг: "+field},400);
+      }
+
+      if(
+        (field === "buttonUrl" || field === "bannerButtonUrl") &&
+        !safeInternalUrl(value)
+      ) {
+        return json({error:"Бутоните трябва да водят към вътрешна страница на сайта."},400);
+      }
+
+      data[field] = value;
+    }
+
+    await saveHomepage(env,data);
+    return json({ok:true,homepage:data});
   }
 
   if(path === "/api/photos" && request.method === "POST") {
@@ -261,3 +360,4 @@ export async function onRequest({request,env}) {
 
   return json({error:"Няма такава операция."},404);
 }
+
