@@ -12,10 +12,10 @@ body{background:#f4f1e9}
 .admin{max-width:1000px;margin:45px auto;padding:24px}
 .panel{background:#fff;padding:24px;margin:18px 0;border:1px solid #dedbd2}
 .field{display:block;margin:12px 0}
-.field input,.field textarea{
+.field input,.field textarea,.field select{
   display:block;width:100%;padding:11px;
   border:1px solid #ccc;font:inherit;
-  box-sizing:border-box
+  box-sizing:border-box;background:#fff
 }
 .field textarea{min-height:75px}
 .admin button{
@@ -43,6 +43,21 @@ body{background:#f4f1e9}
 .admin h2{margin-top:0}
 .admin h3{margin:24px 0 8px}
 .field small{display:block;color:#77766e;margin-top:5px}
+.page-list{display:grid;gap:10px;margin:16px 0}
+.page-item{
+  border:1px solid #dedbd2;padding:14px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:12px;flex-wrap:wrap
+}
+.page-item.active{border:2px solid #a99579;background:#faf8f3}
+.page-item strong{display:block}
+.page-item small{color:#77766e}
+.page-status{font-size:12px;color:#77766e}
+.editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+@media(max-width:600px){
+  .admin{padding:12px;margin:15px auto}
+  .panel{padding:16px}
+}
 </style>
 </head>
 
@@ -132,6 +147,97 @@ body{background:#f4f1e9}
       <p class="status" id="homepageStatus"></p>
     </div>
 
+    <!-- СТРАНИЦИ -->
+    <div class="panel" id="pagesPanel">
+      <div class="top">
+        <h2>Страници</h2>
+        <button id="newPageBtn">+ Нова страница</button>
+      </div>
+
+      <p class="section-note">
+        Създавай и редактирай съдържанието на страниците.
+        Черновите не са публично достъпни. Публикуваните страници
+        могат да бъдат зареждани чрез API.
+      </p>
+
+      <h3>Списък със страници</h3>
+      <div id="pageList" class="page-list">
+        Зареждане...
+      </div>
+
+      <p class="status" id="pagesListStatus"></p>
+
+      <div class="editor" id="pageEditor">
+        <hr>
+
+        <h3 id="pageEditorTitle">Нова страница</h3>
+
+        <input type="hidden" id="pageId">
+
+        <label class="field">
+          Име на страницата
+          <input id="pageTitle" maxlength="160"
+            placeholder="Например: Пердета и завеси">
+        </label>
+
+        <label class="field">
+          Адрес на страницата (URL)
+          <input id="pageSlug" maxlength="80"
+            placeholder="Например: curtains">
+          <small>
+            Използвай малки латински букви, цифри и тирета.
+            Адресът ще бъде /curtains/.
+          </small>
+        </label>
+
+        <label class="field">
+          Подзаглавие
+          <textarea id="pageSubtitle" maxlength="500"
+            placeholder="Кратко представяне на страницата"></textarea>
+        </label>
+
+        <label class="field">
+          Основно съдържание
+          <textarea id="pageContent" maxlength="20000"
+            style="min-height:220px"
+            placeholder="Въведи текста на страницата..."></textarea>
+          <small>
+            Можеш да разделяш текста на абзаци с нов ред.
+          </small>
+        </label>
+
+        <h3>SEO настройки</h3>
+
+        <label class="field">
+          SEO заглавие
+          <input id="pageSeoTitle" maxlength="160"
+            placeholder="Заглавие за Google">
+        </label>
+
+        <label class="field">
+          SEO описание
+          <textarea id="pageSeoDescription" maxlength="320"
+            placeholder="Кратко описание за резултатите в търсачките"></textarea>
+        </label>
+
+        <label class="field">
+          Статус
+          <select id="pageStatus">
+            <option value="draft">Чернова</option>
+            <option value="published">Публикувана</option>
+          </select>
+        </label>
+
+        <div class="editor-actions">
+          <button id="savePageBtn">Запази страницата</button>
+          <button class="secondary" id="clearPageBtn">Нова страница</button>
+          <button class="danger" id="deletePageBtn" disabled>Изтрий страницата</button>
+        </div>
+
+        <p class="status" id="pageEditorStatus"></p>
+      </div>
+    </div>
+
     <!-- КАЧВАНЕ НА СНИМКИ -->
     <div class="panel">
       <h2>Добави снимка</h2>
@@ -179,6 +285,7 @@ body{background:#f4f1e9}
 const $ = id => document.getElementById(id);
 
 let photos = [];
+let pages = [];
 
 async function api(url, options = {}) {
   const r = await fetch(url, options);
@@ -191,15 +298,24 @@ async function api(url, options = {}) {
   return d;
 }
 
+function postJson(url,data) {
+  return api(url,{
+    method:"POST",
+    headers:{"content-type":"application/json"},
+    body:JSON.stringify(data)
+  });
+}
+
 function showManager() {
   $("login").classList.add("hidden");
   $("manager").classList.remove("hidden");
 
   load();
   loadHomepage();
+  loadPages();
 }
 
-// ЗАРЕЖДАНЕ НА НАСТРОЙКИТЕ
+// НАСТРОЙКИ НА НАЧАЛНАТА СТРАНИЦА
 async function loadHomepage() {
   $("homepageStatus").textContent = "Зареждане...";
 
@@ -225,7 +341,6 @@ async function loadHomepage() {
   }
 }
 
-// ЗАПАЗВАНЕ НА НАСТРОЙКИТЕ
 async function saveHomepage() {
   const data = {
     title: $("homeTitle").value,
@@ -242,11 +357,7 @@ async function saveHomepage() {
   $("homepageStatus").textContent = "Запазване...";
 
   try {
-    await api("/api/homepage", {
-      method:"POST",
-      headers:{"content-type":"application/json"},
-      body:JSON.stringify(data)
-    });
+    await postJson("/api/homepage",data);
 
     $("homepageStatus").textContent =
       "Промените са запазени успешно.";
@@ -259,6 +370,188 @@ async function saveHomepage() {
 
   } finally {
     $("saveHomepage").disabled = false;
+  }
+}
+
+// УПРАВЛЕНИЕ НА СТРАНИЦИТЕ
+function clearPageEditor() {
+  $("pageId").value = "";
+  $("pageTitle").value = "";
+  $("pageSlug").value = "";
+  $("pageSubtitle").value = "";
+  $("pageContent").value = "";
+  $("pageSeoTitle").value = "";
+  $("pageSeoDescription").value = "";
+  $("pageStatus").value = "draft";
+
+  $("pageEditorTitle").textContent = "Нова страница";
+  $("deletePageBtn").disabled = true;
+  $("pageEditorStatus").textContent = "";
+
+  $("pageList").querySelectorAll(".page-item")
+    .forEach(el=>el.classList.remove("active"));
+}
+
+function editPage(page) {
+  $("pageId").value = page.id;
+  $("pageTitle").value = page.title || "";
+  $("pageSlug").value = page.slug || "";
+  $("pageSubtitle").value = page.subtitle || "";
+  $("pageContent").value = page.content || "";
+  $("pageSeoTitle").value = page.seoTitle || "";
+  $("pageSeoDescription").value = page.seoDescription || "";
+  $("pageStatus").value = page.status || "draft";
+
+  $("pageEditorTitle").textContent = "Редактиране на страница";
+  $("deletePageBtn").disabled = false;
+  $("pageEditorStatus").textContent = "";
+
+  $("pageList").querySelectorAll(".page-item")
+    .forEach(el=>el.classList.toggle(
+      "active",el.dataset.id === page.id
+    ));
+
+  $("pageEditor").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+}
+
+function renderPages() {
+  const list = $("pageList");
+  list.replaceChildren();
+
+  if(!pages.length) {
+    list.textContent = "Все още няма създадени страници.";
+    return;
+  }
+
+  pages.forEach(page=>{
+    const item = document.createElement("div");
+    item.className = "page-item";
+    item.dataset.id = page.id;
+
+    const info = document.createElement("div");
+
+    const name = document.createElement("strong");
+    name.textContent = page.title;
+
+    const address = document.createElement("small");
+    address.textContent = "/" + page.slug + "/";
+
+    const status = document.createElement("div");
+    status.className = "page-status";
+    status.textContent = page.status === "published"
+      ? "Публикувана"
+      : "Чернова";
+
+    info.append(name,address,status);
+
+    const edit = document.createElement("button");
+    edit.textContent = "Редактирай";
+    edit.className = "secondary";
+    edit.onclick = ()=>editPage(page);
+
+    item.append(info,edit);
+    list.append(item);
+  });
+}
+
+async function loadPages() {
+  $("pagesListStatus").textContent = "Зареждане...";
+
+  try {
+    const d = await api("/api/pages");
+    pages = Array.isArray(d.pages) ? d.pages : [];
+
+    renderPages();
+
+    $("pagesListStatus").textContent =
+      "Общо страници: " + pages.length;
+
+    $("pagesListStatus").className = "status success";
+
+  } catch(e) {
+    $("pagesListStatus").textContent = e.message;
+    $("pagesListStatus").className = "status";
+  }
+}
+
+async function savePage() {
+  const data = {
+    id:$("pageId").value || null,
+    title:$("pageTitle").value,
+    slug:$("pageSlug").value.trim().toLowerCase(),
+    subtitle:$("pageSubtitle").value,
+    content:$("pageContent").value,
+    seoTitle:$("pageSeoTitle").value,
+    seoDescription:$("pageSeoDescription").value,
+    status:$("pageStatus").value
+  };
+
+  $("savePageBtn").disabled = true;
+  $("pageEditorStatus").textContent = "Запазване...";
+
+  try {
+    const result = await postJson("/api/pages/save",data);
+
+    $("pageId").value = result.page.id;
+
+    $("pageEditorTitle").textContent = "Редактиране на страница";
+    $("deletePageBtn").disabled = false;
+
+    pages = result.pages || pages;
+    renderPages();
+
+    $("pageList").querySelectorAll(".page-item")
+      .forEach(el=>el.classList.toggle(
+        "active",el.dataset.id === result.page.id
+      ));
+
+    $("pageEditorStatus").textContent =
+      "Страницата е запазена успешно.";
+
+    $("pageEditorStatus").className = "status success";
+
+    $("pagesListStatus").textContent =
+      "Общо страници: " + pages.length;
+
+  } catch(e) {
+    $("pageEditorStatus").textContent = e.message;
+    $("pageEditorStatus").className = "status";
+
+  } finally {
+    $("savePageBtn").disabled = false;
+  }
+}
+
+async function deletePage() {
+  const id = $("pageId").value;
+
+  if(!id) return;
+
+  if(!confirm("Сигурен ли си, че искаш да изтриеш тази страница?")) {
+    return;
+  }
+
+  $("deletePageBtn").disabled = true;
+  $("pageEditorStatus").textContent = "Изтриване...";
+
+  try {
+    await postJson("/api/pages/delete",{id});
+
+    clearPageEditor();
+    await loadPages();
+
+    $("pageEditorStatus").textContent =
+      "Страницата е изтрита.";
+
+    $("pageEditorStatus").className = "status success";
+
+  } catch(e) {
+    $("pageEditorStatus").textContent = e.message;
+    $("pageEditorStatus").className = "status";
+    $("deletePageBtn").disabled = false;
   }
 }
 
@@ -288,14 +581,10 @@ function card(p,i) {
 
   save.onclick = async () => {
     try {
-      await api("/api/photos/update", {
-        method:"POST",
-        headers:{"content-type":"application/json"},
-        body:JSON.stringify({
-          id:p.id,
-          title:title.value,
-          description:desc.value
-        })
+      await postJson("/api/photos/update",{
+        id:p.id,
+        title:title.value,
+        description:desc.value
       });
 
       $("managerStatus").textContent =
@@ -315,12 +604,7 @@ function card(p,i) {
 
   feature.onclick = async () => {
     try {
-      await api("/api/photos/featured", {
-        method:"POST",
-        headers:{"content-type":"application/json"},
-        body:JSON.stringify({id:p.id})
-      });
-
+      await postJson("/api/photos/featured",{id:p.id});
       await load();
 
     } catch(e) {
@@ -346,12 +630,7 @@ function card(p,i) {
     if(!confirm("Да изтрия ли тази снимка?")) return;
 
     try {
-      await api("/api/photos/delete", {
-        method:"POST",
-        headers:{"content-type":"application/json"},
-        body:JSON.stringify({id:p.id})
-      });
-
+      await postJson("/api/photos/delete",{id:p.id});
       await load();
 
     } catch(e) {
@@ -368,12 +647,11 @@ function card(p,i) {
 async function load() {
   try {
     const d = await api("/api/photos");
-
     photos = d.photos || [];
 
     $("photos").replaceChildren();
 
-    photos.forEach((p,i) => {
+    photos.forEach((p,i)=>{
       $("photos").append(card(p,i));
     });
 
@@ -395,12 +673,8 @@ async function move(i,delta) {
     [next[i+delta],next[i]];
 
   try {
-    await api("/api/photos/reorder", {
-      method:"POST",
-      headers:{"content-type":"application/json"},
-      body:JSON.stringify({
-        ids:next.map(p=>p.id)
-      })
+    await postJson("/api/photos/reorder",{
+      ids:next.map(p=>p.id)
     });
 
     await load();
@@ -413,12 +687,8 @@ async function move(i,delta) {
 // ВХОД
 $("loginBtn").onclick = async () => {
   try {
-    await api("/api/login", {
-      method:"POST",
-      headers:{"content-type":"application/json"},
-      body:JSON.stringify({
-        password:$("password").value
-      })
+    await postJson("/api/login",{
+      password:$("password").value
     });
 
     $("password").value = "";
@@ -429,16 +699,30 @@ $("loginBtn").onclick = async () => {
   }
 };
 
-$("password").addEventListener("keydown",e => {
+$("password").addEventListener("keydown",e=>{
   if(e.key === "Enter") $("loginBtn").click();
 });
 
-// ЗАПАЗВАНЕ НА НАЧАЛНАТА СТРАНИЦА
+// НАЧАЛНА СТРАНИЦА
 $("saveHomepage").onclick = saveHomepage;
 $("reloadHomepage").onclick = loadHomepage;
 
+// СТРАНИЦИ
+$("newPageBtn").onclick = ()=>{
+  clearPageEditor();
+
+  $("pageEditor").scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+};
+
+$("clearPageBtn").onclick = clearPageEditor;
+$("savePageBtn").onclick = savePage;
+$("deletePageBtn").onclick = deletePage;
+
 // КАЧВАНЕ НА СНИМКИ
-$("uploadForm").onsubmit = async e => {
+$("uploadForm").onsubmit = async e=>{
   e.preventDefault();
 
   $("uploadStatus").textContent = "Качване...";
@@ -446,7 +730,7 @@ $("uploadForm").onsubmit = async e => {
   try {
     const fd = new FormData(e.target);
 
-    await api("/api/photos", {
+    await api("/api/photos",{
       method:"POST",
       body:fd
     });
@@ -456,17 +740,20 @@ $("uploadForm").onsubmit = async e => {
     $("uploadStatus").textContent =
       "Снимката е качена.";
 
+    $("uploadStatus").className = "status success";
+
     await load();
 
   } catch(err) {
     $("uploadStatus").textContent = err.message;
+    $("uploadStatus").className = "status";
   }
 };
 
 // ИЗХОД
-$("logoutBtn").onclick = async () => {
+$("logoutBtn").onclick = async ()=>{
   try {
-    await api("/api/logout", {method:"POST"});
+    await api("/api/logout",{method:"POST"});
 
     $("manager").classList.add("hidden");
     $("login").classList.remove("hidden");
@@ -480,3 +767,4 @@ api("/api/photos").then(()=>{}).catch(()=>{});
 </script>
 </body>
 </html>
+
