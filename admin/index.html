@@ -2,989 +2,348 @@
 <!doctype html>
 <html lang="bg">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Администрация | Inter Decor</title>
-<link rel="stylesheet" href="/style.css">
 
-<style>
-body{background:#f4f1e9}
-.admin{max-width:1000px;margin:45px auto;padding:24px}
-.panel{background:#fff;padding:24px;margin:18px 0;border:1px solid #dedbd2}
-.field{display:block;margin:12px 0}
-.field input,.field textarea,.field select{
-  display:block;width:100%;padding:11px;
-  border:1px solid #ccc;font:inherit;
-  box-sizing:border-box;background:#fff
-}
-.field textarea{min-height:75px}
-.admin button{
-  border:0;background:#292923;color:#fff;
-  padding:10px 15px;margin:5px;cursor:pointer
-}
-.admin button.secondary{background:#77766e}
-.admin button.danger{background:#8c3832}
-.admin button:disabled{opacity:.4;cursor:not-allowed}
-.photos{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
-  gap:16px
-}
-.photo{border:1px solid #ddd;padding:12px}
-.photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.status{color:#8c3832;min-height:24px}
-.success{color:#47734b}
-.hidden{display:none!important}
-.top{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;flex-wrap:wrap
-}
-.section-note{color:#77766e;font-size:14px;line-height:1.6}
-.admin h2{margin-top:0}
-.admin h3{margin:24px 0 8px}
-.field small{display:block;color:#77766e;margin-top:5px}
-.page-list{display:grid;gap:10px;margin:16px 0}
-.page-item{
-  border:1px solid #dedbd2;padding:14px;
-  display:flex;justify-content:space-between;
-  align-items:center;gap:12px;flex-wrap:wrap
-}
-.page-item.active{border:2px solid #a99579;background:#faf8f3}
-.page-item strong{display:block}
-.page-item small{color:#77766e}
-.page-status{font-size:12px;color:#77766e}
-.editor-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
-.visual-settings{
-  background:#faf8f3;
-  border:1px solid #dedbd2;
-  padding:20px;
-  margin:20px 0;
-  border-radius:8px
-}
-.visual-settings h3{margin-top:0}
-.hero-preview{
-  display:block;
-  width:100%;
-  max-width:480px;
-  aspect-ratio:16/9;
-  object-fit:cover;
-  border-radius:8px;
-  margin:15px 0
-}
-@media(max-width:600px){
-  .admin{padding:12px;margin:15px auto}
-  .panel{padding:16px}
-}
-</style>
+  <meta charset="utf-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+
+  <meta name="robots"
+        content="noindex,nofollow">
+
+  <title>Администрация | INTER DECOR CMS 2.0</title>
+
+  <link rel="stylesheet" href="/admin/admin.css">
+
+  <script src="/admin/admin.js" defer></script>
+
 </head>
 
 <body>
-<main class="admin">
 
-  <div class="top">
-    <div>
-      <p class="eyebrow">INTER DECOR</p>
+  <!-- ЕКРАН ЗА ВХОД -->
+
+  <section id="loginScreen" class="login-screen">
+
+    <div class="login-card">
+
+      <div class="brand">
+        <strong>INTER DECOR</strong>
+        <small>ИНТЕРИОРЕН ТЕКСТИЛ</small>
+      </div>
+
+      <p class="eyebrow">CMS 2.0</p>
+
       <h1>Администрация</h1>
-    </div>
-    <a href="/">Към сайта</a>
-  </div>
-
-  <section id="login" class="panel">
-    <h2>Вход</h2>
-    <label class="field">
-      Парола
-      <input id="password" type="password" autocomplete="current-password">
-    </label>
-    <button id="loginBtn">Вход</button>
-    <p class="status" id="loginStatus"></p>
-  </section>
-
-  <section id="manager" class="hidden">
-
-    <!-- НАЧАЛНА СТРАНИЦА -->
-    <div class="panel">
-      <div class="top">
-        <h2>Начална страница</h2>
-        <button class="secondary" id="logoutBtn">Изход</button>
-      </div>
-
-      <p class="section-note">
-        Оттук можеш да променяш основните текстове и бутоните,
-        които се показват на началната страница.
-      </p>
-
-      <h3>Основна секция</h3>
-
-      <label class="field">
-        Основно заглавие
-        <input id="homeTitle" maxlength="120">
-      </label>
-
-      <label class="field">
-        Подзаглавие
-        <textarea id="homeSubtitle" maxlength="500"></textarea>
-      </label>
-
-      <label class="field">
-        Текст на бутона
-        <input id="homeButtonText" maxlength="80">
-      </label>
-
-      <label class="field">
-        Адрес на бутона
-        <input id="homeButtonUrl" maxlength="200" placeholder="/curtains/">
-        <small>Например: /curtains/ или /contacts/</small>
-      </label>
-
-      <h3>Банер на началната страница</h3>
-
-      <label class="field">
-        Заглавие на банера
-        <input id="bannerTitle" maxlength="120">
-      </label>
-
-      <label class="field">
-        Текст на банера
-        <textarea id="bannerText" maxlength="500"></textarea>
-      </label>
-
-      <label class="field">
-        Текст на бутона
-        <input id="bannerButtonText" maxlength="80">
-      </label>
-
-      <label class="field">
-        Адрес на бутона
-        <input id="bannerButtonUrl" maxlength="200" placeholder="/contacts/">
-      </label>
-
-      <button id="saveHomepage">Запази промените</button>
-      <button class="secondary" id="reloadHomepage">Зареди отново</button>
-
-      <p class="status" id="homepageStatus"></p>
-    </div>
-
-    <!-- СТРАНИЦИ -->
-    <div class="panel" id="pagesPanel">
-      <div class="top">
-        <h2>Страници</h2>
-        <button id="newPageBtn">+ Нова страница</button>
-      </div>
-
-      <p class="section-note">
-        Създавай и редактирай съдържанието на страниците.
-        Черновите не са публично достъпни. Публикуваните страници
-        се показват на съответния адрес в сайта.
-      </p>
-
-      <h3>Списък със страници</h3>
-
-      <div id="pageList" class="page-list">
-        Зареждане...
-      </div>
-
-      <p class="status" id="pagesListStatus"></p>
-
-      <div class="editor" id="pageEditor">
-        <hr>
-
-        <h3 id="pageEditorTitle">Нова страница</h3>
-
-        <input type="hidden" id="pageId">
-
-        <label class="field">
-          Име на страницата
-          <input id="pageTitle" maxlength="160"
-            placeholder="Например: Пердета и завеси">
-        </label>
-
-        <label class="field">
-          Адрес на страницата (URL)
-          <input id="pageSlug" maxlength="80"
-            placeholder="Например: curtains">
-          <small>
-            Използвай малки латински букви, цифри и тирета.
-            Адресът ще бъде /curtains/.
-          </small>
-        </label>
-
-        <label class="field">
-          Подзаглавие
-          <textarea id="pageSubtitle" maxlength="500"
-            placeholder="Кратко представяне на страницата"></textarea>
-        </label>
-
-        <label class="field">
-          Основно съдържание
-          <textarea id="pageContent" maxlength="20000"
-            style="min-height:220px"
-            placeholder="Въведи текста на страницата..."></textarea>
-          <small>
-            Можеш да разделяш текста на абзаци с нов ред.
-          </small>
-        </label>
-
-        <!-- ВИЗУАЛНИ НАСТРОЙКИ -->
-        <div class="visual-settings">
-
-          <h3>Визуални настройки</h3>
-
-          <label class="field">
-            Тип оформление
-            <select id="pageLayout">
-              <option value="standard">Стандартна страница</option>
-              <option value="product">Продуктово представяне</option>
-              <option value="gallery">Галерия с проекти</option>
-              <option value="blog">Блог и статии</option>
-              <option value="contact">Контакти</option>
-            </select>
-            <small>
-              Избери визуалното оформление на тази страница.
-            </small>
-          </label>
-
-          <label class="field">
-            Водеща снимка
-            <select id="pageHeroImage">
-              <option value="">Без водеща снимка</option>
-            </select>
-            <small>
-              Избери снимка от галерията.
-              За нова снимка използвай „Добави снимка“ по-долу.
-            </small>
-          </label>
-
-          <img id="pageHeroPreview"
-            class="hero-preview hidden"
-            alt="Преглед на водещата снимка">
-
-          <button type="button" class="secondary" id="removeHeroBtn">
-            Премахни водещата снимка
-          </button>
-
-          <p class="section-note" id="heroNote"></p>
-
-        </div>
-
-        <!-- SEO НАСТРОЙКИ -->
-        <h3>SEO настройки</h3>
-
-        <label class="field">
-          SEO заглавие
-          <input id="pageSeoTitle" maxlength="160"
-            placeholder="Заглавие за Google">
-        </label>
-
-        <label class="field">
-          SEO описание
-          <textarea id="pageSeoDescription" maxlength="320"
-            placeholder="Кратко описание за резултатите в търсачките"></textarea>
-        </label>
-
-        <label class="field">
-          Статус
-          <select id="pageStatus">
-            <option value="draft">Чернова</option>
-            <option value="published">Публикувана</option>
-          </select>
-        </label>
-
-        <div class="editor-actions">
-          <button id="savePageBtn">Запази страницата</button>
-          <button class="secondary" id="clearPageBtn">Нова страница</button>
-          <button class="danger" id="deletePageBtn" disabled>
-            Изтрий страницата
-          </button>
-        </div>
-
-        <p class="status" id="pageEditorStatus"></p>
-      </div>
-    </div>
-
-    <!-- КАЧВАНЕ НА СНИМКИ -->
-    <div class="panel">
-      <h2>Добави снимка</h2>
-
-      <form id="uploadForm">
-        <label class="field">
-          Снимка (JPG, PNG, WEBP или AVIF; до 10 MB)
-          <input id="image" name="image" type="file"
-            accept="image/jpeg,image/png,image/webp,image/avif" required>
-        </label>
-
-        <label class="field">
-          Заглавие
-          <input id="title" name="title" maxlength="120">
-        </label>
-
-        <label class="field">
-          Описание
-          <textarea id="description" name="description" maxlength="500"></textarea>
-        </label>
-
-        <button>Качи снимката</button>
-      </form>
-
-      <p class="status" id="uploadStatus"></p>
-    </div>
-
-    <!-- ГАЛЕРИЯ -->
-    <div class="panel">
-      <h2>Снимки в сайта</h2>
 
       <p class="muted">
-        Използвай стрелките за подреждане.
-        Можеш да избереш една водеща снимка за началната страница.
-        Всяка отделна страница може да има собствена водеща снимка.
+        Влез в системата за управление
+        на съдържанието на INTER DECOR.
       </p>
 
-      <div id="photos" class="photos"></div>
-      <p class="status" id="managerStatus"></p>
+      <form id="loginForm">
+
+        <label class="field">
+
+          Парола
+
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Въведи паролата"
+            required
+          >
+
+        </label>
+
+        <button type="submit" class="btn full">
+          Вход в администрацията
+        </button>
+
+        <p id="loginStatus"
+           class="status"
+           role="status"></p>
+
+      </form>
+
+      <a href="/" class="btn outline full">
+        ← Обратно към сайта
+      </a>
+
     </div>
 
   </section>
-</main>
-
-<script>
-const $ = id => document.getElementById(id);
 
-let photos = [];
-let pages = [];
-let galleryReady = false;
-let selectedHero = "";
-
-// ВОДЕЩА СНИМКА НА СТРАНИЦАТА
-function refreshHeroOptions() {
-  const select = $("pageHeroImage");
-
-  select.replaceChildren(
-    new Option("Без водеща снимка","")
-  );
-
-  photos.forEach((p,i)=>{
-    select.add(
-      new Option(p.title || "Снимка " + (i+1),p.key)
-    );
-  });
 
-  if(selectedHero && !photos.some(p=>p.key===selectedHero)) {
-    select.add(
-      new Option("Запазена снимка (не е в списъка)",selectedHero)
-    );
-  }
-
-  select.value = selectedHero;
-  select.disabled = !galleryReady;
-
-  $("heroNote").textContent = galleryReady
-    ? ""
-    : "Галерията още не е заредена. Съществуващият избор се запазва.";
-
-  const preview = $("pageHeroPreview");
-
-  if(selectedHero &&
-     /^projects\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(selectedHero)) {
-
-    preview.src = "/media/" + selectedHero;
-    preview.classList.remove("hidden");
-
-  } else {
-
-    preview.removeAttribute("src");
-    preview.classList.add("hidden");
-  }
-
-  $("removeHeroBtn").disabled = !selectedHero;
-}
-
-$("pageHeroImage").onchange = ()=>{
-  selectedHero = $("pageHeroImage").value;
-  refreshHeroOptions();
-};
-
-$("removeHeroBtn").onclick = ()=>{
-  selectedHero = "";
-  refreshHeroOptions();
-};
-
-$("pageHeroPreview").onerror = ()=>{
-  $("pageHeroPreview").classList.add("hidden");
-  $("heroNote").textContent =
-    "Снимката не може да бъде заредена. Избери друга снимка или премахни избора.";
-};
-
-// API КОМУНИКАЦИЯ
-async function api(url, options = {}) {
-  const r = await fetch(url, options);
-
-  const d = await r.json().catch(() => ({
-    error:"Грешка при отговора."
-  }));
-
-  if(!r.ok) throw Error(d.error || "Възникна грешка.");
-
-  return d;
-}
-
-function postJson(url,data) {
-  return api(url,{
-    method:"POST",
-    headers:{"content-type":"application/json"},
-    body:JSON.stringify(data)
-  });
-}
-
-function showManager() {
-  $("login").classList.add("hidden");
-  $("manager").classList.remove("hidden");
-
-  load();
-  loadHomepage();
-  loadPages();
-}
-
-// НАСТРОЙКИ НА НАЧАЛНАТА СТРАНИЦА
-async function loadHomepage() {
-  $("homepageStatus").textContent = "Зареждане...";
-
-  try {
-    const d = await api("/api/homepage");
-
-    $("homeTitle").value = d.title || "";
-    $("homeSubtitle").value = d.subtitle || "";
-    $("homeButtonText").value = d.buttonText || "";
-    $("homeButtonUrl").value = d.buttonUrl || "";
-
-    $("bannerTitle").value = d.bannerTitle || "";
-    $("bannerText").value = d.bannerText || "";
-    $("bannerButtonText").value = d.bannerButtonText || "";
-    $("bannerButtonUrl").value = d.bannerButtonUrl || "";
-
-    $("homepageStatus").textContent =
-      "Настройките са заредени.";
-
-    $("homepageStatus").className = "status success";
-
-  } catch(e) {
-    $("homepageStatus").textContent = e.message;
-    $("homepageStatus").className = "status";
-  }
-}
-
-async function saveHomepage() {
-  const data = {
-    title: $("homeTitle").value,
-    subtitle: $("homeSubtitle").value,
-    buttonText: $("homeButtonText").value,
-    buttonUrl: $("homeButtonUrl").value,
-    bannerTitle: $("bannerTitle").value,
-    bannerText: $("bannerText").value,
-    bannerButtonText: $("bannerButtonText").value,
-    bannerButtonUrl: $("bannerButtonUrl").value
-  };
-
-  $("saveHomepage").disabled = true;
-  $("homepageStatus").textContent = "Запазване...";
-
-  try {
-    await postJson("/api/homepage",data);
-
-    $("homepageStatus").textContent =
-      "Промените са запазени успешно.";
-
-    $("homepageStatus").className = "status success";
-
-  } catch(e) {
-    $("homepageStatus").textContent = e.message;
-    $("homepageStatus").className = "status";
-
-  } finally {
-    $("saveHomepage").disabled = false;
-  }
-}
-
-// УПРАВЛЕНИЕ НА СТРАНИЦИТЕ
-function clearPageEditor() {
-  $("pageId").value = "";
-  $("pageTitle").value = "";
-  $("pageSlug").value = "";
-  $("pageSubtitle").value = "";
-  $("pageContent").value = "";
-  $("pageSeoTitle").value = "";
-  $("pageSeoDescription").value = "";
-  $("pageStatus").value = "draft";
-  $("pageLayout").value = "standard";
-
-  selectedHero = "";
-  refreshHeroOptions();
-
-  $("pageEditorTitle").textContent = "Нова страница";
-  $("deletePageBtn").disabled = true;
-  $("pageEditorStatus").textContent = "";
-
-  $("pageList").querySelectorAll(".page-item")
-    .forEach(el=>el.classList.remove("active"));
-}
-
-function editPage(page) {
-  $("pageId").value = page.id;
-  $("pageTitle").value = page.title || "";
-  $("pageSlug").value = page.slug || "";
-  $("pageSubtitle").value = page.subtitle || "";
-  $("pageContent").value = page.content || "";
-  $("pageSeoTitle").value = page.seoTitle || "";
-  $("pageSeoDescription").value = page.seoDescription || "";
-  $("pageStatus").value = page.status || "draft";
-  $("pageLayout").value = page.layout || "standard";
-
-  if(!$("pageLayout").value) {
-    $("pageLayout").value = "standard";
-  }
-
-  selectedHero = page.heroImage || "";
-  refreshHeroOptions();
-
-  $("pageEditorTitle").textContent = "Редактиране на страница";
-  $("deletePageBtn").disabled = false;
-  $("pageEditorStatus").textContent = "";
-
-  $("pageList").querySelectorAll(".page-item")
-    .forEach(el=>el.classList.toggle(
-      "active",el.dataset.id === page.id
-    ));
-
-  $("pageEditor").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
-}
-
-function renderPages() {
-  const list = $("pageList");
-  list.replaceChildren();
-
-  if(!pages.length) {
-    list.textContent = "Все още няма създадени страници.";
-    return;
-  }
-
-  const layoutNames = {
-    standard:"Стандартна страница",
-    product:"Продуктово представяне",
-    gallery:"Галерия",
-    blog:"Блог",
-    contact:"Контакти"
-  };
-
-  pages.forEach(page=>{
-    const item = document.createElement("div");
-    item.className = "page-item";
-    item.dataset.id = page.id;
-
-    const info = document.createElement("div");
-
-    const name = document.createElement("strong");
-    name.textContent = page.title;
-
-    const address = document.createElement("small");
-    address.textContent = "/" + page.slug + "/";
-
-    const status = document.createElement("div");
-    status.className = "page-status";
-
-    status.textContent = page.status === "published"
-      ? "Публикувана"
-      : "Чернова";
-
-    const layout = document.createElement("div");
-    layout.className = "page-status";
-
-    layout.textContent =
-      "Оформление: " +
-      (layoutNames[page.layout] || layoutNames.standard);
-
-    info.append(name,address,status,layout);
-
-    const actions = document.createElement("div");
-
-    const edit = document.createElement("button");
-    edit.textContent = "Редактирай";
-    edit.className = "secondary";
-    edit.onclick = ()=>editPage(page);
-
-    actions.append(edit);
-
-    if(page.status === "published") {
-      const view = document.createElement("button");
-
-      view.textContent = "Преглед";
-      view.className = "secondary";
-
-      view.onclick = ()=>{
-        window.open(
-          "/" + page.slug + "/",
-          "_blank",
-          "noopener,noreferrer"
-        );
-      };
-
-      actions.append(view);
-    }
-
-    item.append(info,actions);
-    list.append(item);
-  });
-}
-
-async function loadPages() {
-  $("pagesListStatus").textContent = "Зареждане...";
-
-  try {
-    const d = await api("/api/pages");
-    pages = Array.isArray(d.pages) ? d.pages : [];
-
-    renderPages();
-
-    $("pagesListStatus").textContent =
-      "Общо страници: " + pages.length;
-
-    $("pagesListStatus").className = "status success";
-
-  } catch(e) {
-    $("pagesListStatus").textContent = e.message;
-    $("pagesListStatus").className = "status";
-  }
-}
-
-async function savePage() {
-  const data = {
-    id:$("pageId").value || null,
-    title:$("pageTitle").value,
-    slug:$("pageSlug").value.trim().toLowerCase(),
-    subtitle:$("pageSubtitle").value,
-    content:$("pageContent").value,
-    seoTitle:$("pageSeoTitle").value,
-    seoDescription:$("pageSeoDescription").value,
-    status:$("pageStatus").value,
-    layout:$("pageLayout").value,
-    heroImage:selectedHero
-  };
-
-  $("savePageBtn").disabled = true;
-  $("pageEditorStatus").textContent = "Запазване...";
-
-  try {
-    const result = await postJson("/api/pages/save",data);
-
-    $("pageId").value = result.page.id;
-
-    $("pageEditorTitle").textContent =
-      "Редактиране на страница";
-
-    $("deletePageBtn").disabled = false;
-
-    selectedHero = result.page.heroImage || "";
-    $("pageLayout").value = result.page.layout || "standard";
-
-    refreshHeroOptions();
-
-    pages = result.pages || pages;
-    renderPages();
-
-    $("pageList").querySelectorAll(".page-item")
-      .forEach(el=>el.classList.toggle(
-        "active",el.dataset.id === result.page.id
-      ));
-
-    $("pageEditorStatus").textContent =
-      "Страницата е запазена успешно.";
-
-    $("pageEditorStatus").className = "status success";
-
-    $("pagesListStatus").textContent =
-      "Общо страници: " + pages.length;
-
-  } catch(e) {
-    $("pageEditorStatus").textContent = e.message;
-    $("pageEditorStatus").className = "status";
-
-  } finally {
-    $("savePageBtn").disabled = false;
-  }
-}
-
-async function deletePage() {
-  const id = $("pageId").value;
-
-  if(!id) return;
-
-  if(!confirm("Сигурен ли си, че искаш да изтриеш тази страница?")) {
-    return;
-  }
-
-  $("deletePageBtn").disabled = true;
-  $("pageEditorStatus").textContent = "Изтриване...";
-
-  try {
-    await postJson("/api/pages/delete",{id});
-
-    clearPageEditor();
-    await loadPages();
-
-    $("pageEditorStatus").textContent =
-      "Страницата е изтрита.";
-
-    $("pageEditorStatus").className = "status success";
-
-  } catch(e) {
-    $("pageEditorStatus").textContent = e.message;
-    $("pageEditorStatus").className = "status";
-    $("deletePageBtn").disabled = false;
-  }
-}
-
-// КАРТИЧКА НА СНИМКА
-function card(p,i) {
-  const el = document.createElement("article");
-  el.className = "photo";
-
-  const img = document.createElement("img");
-  img.src = "/media/" + p.key;
-  img.alt = p.title || "Проект";
-
-  const title = document.createElement("input");
-  title.value = p.title || "";
-  title.placeholder = "Заглавие";
-  title.maxLength = 120;
-  title.className = "field";
-
-  const desc = document.createElement("textarea");
-  desc.value = p.description || "";
-  desc.placeholder = "Описание";
-  desc.maxLength = 500;
-  desc.className = "field";
+  <!-- АДМИНИСТРАТИВЕН ПАНЕЛ -->
 
-  const save = document.createElement("button");
-  save.textContent = "Запази текста";
-
-  save.onclick = async () => {
-    try {
-      await postJson("/api/photos/update",{
-        id:p.id,
-        title:title.value,
-        description:desc.value
-      });
-
-      p.title = title.value;
-      p.description = desc.value;
-
-      refreshHeroOptions();
-
-      $("managerStatus").textContent =
-        "Промените са запазени.";
-
-      $("managerStatus").className = "status success";
-
-    } catch(e) {
-      $("managerStatus").textContent = e.message;
-      $("managerStatus").className = "status";
-    }
-  };
-
-  const feature = document.createElement("button");
-
-  feature.textContent = p.featured
-    ? "Водеща снимка"
-    : "Избери за начална";
-
-  feature.className = "secondary";
-
-  feature.onclick = async () => {
-    try {
-      await postJson("/api/photos/featured",{id:p.id});
-      await load();
-
-    } catch(e) {
-      $("managerStatus").textContent = e.message;
-      $("managerStatus").className = "status";
-    }
-  };
-
-  const up = document.createElement("button");
-  up.textContent = "↑";
-  up.disabled = i === 0;
-  up.onclick = () => move(i,-1);
-
-  const down = document.createElement("button");
-  down.textContent = "↓";
-  down.disabled = i === photos.length-1;
-  down.onclick = () => move(i,1);
-
-  const del = document.createElement("button");
-  del.textContent = "Изтрий";
-  del.className = "danger";
-
-  del.onclick = async () => {
-    if(!confirm("Да изтрия ли тази снимка?")) return;
-
-    try {
-      await postJson("/api/photos/delete",{id:p.id});
-
-      if(selectedHero === p.key) {
-        selectedHero = "";
-      }
-
-      await load();
-
-    } catch(e) {
-      $("managerStatus").textContent = e.message;
-      $("managerStatus").className = "status";
-    }
-  };
-
-  el.append(img,title,desc,save,feature,up,down,del);
-
-  return el;
-}
-
-// ЗАРЕЖДАНЕ НА ГАЛЕРИЯТА
-async function load() {
-  try {
-    const d = await api("/api/photos");
-
-    photos = Array.isArray(d.photos) ? d.photos : [];
-    galleryReady = true;
+  <div id="adminShell"
+       class="admin-shell hidden">
 
-    refreshHeroOptions();
+    <!-- СТРАНИЧНО МЕНЮ -->
 
-    $("photos").replaceChildren();
+    <aside id="sidebar" class="sidebar">
 
-    photos.forEach((p,i)=>{
-      $("photos").append(card(p,i));
-    });
+      <div class="brand">
 
-    if(!photos.length) {
-      $("photos").textContent =
-        "Все още няма качени снимки.";
-    }
+        <strong>INTER DECOR</strong>
 
-  } catch(e) {
-    $("managerStatus").textContent = e.message;
-    $("managerStatus").className = "status";
-  }
-}
+        <small>ИНТЕРИОРЕН ТЕКСТИЛ</small>
 
-// ПОДРЕЖДАНЕ НА СНИМКИТЕ
-async function move(i,delta) {
-  const next = [...photos];
+        <small>CMS 2.0</small>
 
-  [next[i],next[i+delta]] =
-    [next[i+delta],next[i]];
+      </div>
 
-  try {
-    await postJson("/api/photos/reorder",{
-      ids:next.map(p=>p.id)
-    });
+      <nav class="sidebar-nav"
+           aria-label="Административно меню">
 
-    await load();
+        <div class="nav-label">
+          Общ преглед
+        </div>
 
-  } catch(e) {
-    $("managerStatus").textContent = e.message;
-    $("managerStatus").className = "status";
-  }
-}
+        <button type="button"
+                class="nav-item active"
+                data-module="dashboard">
 
-// ВХОД
-$("loginBtn").onclick = async () => {
-  try {
-    await postJson("/api/login",{
-      password:$("password").value
-    });
+          <span class="nav-icon">▦</span>
+          Табло
 
-    $("password").value = "";
-    $("loginStatus").textContent = "";
+        </button>
 
-    showManager();
 
-  } catch(e) {
-    $("loginStatus").textContent = e.message;
-  }
-};
+        <div class="nav-label">
+          Съдържание
+        </div>
 
-$("password").addEventListener("keydown",e=>{
-  if(e.key === "Enter") $("loginBtn").click();
-});
+        <button type="button"
+                class="nav-item"
+                data-module="homepage">
 
-// НАЧАЛНА СТРАНИЦА
-$("saveHomepage").onclick = saveHomepage;
-$("reloadHomepage").onclick = loadHomepage;
+          <span class="nav-icon">⌂</span>
+          Начална страница
 
-// СТРАНИЦИ
-$("newPageBtn").onclick = ()=>{
-  clearPageEditor();
+        </button>
 
-  $("pageEditor").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
-};
+        <button type="button"
+                class="nav-item"
+                data-module="pages">
 
-$("clearPageBtn").onclick = clearPageEditor;
-$("savePageBtn").onclick = savePage;
-$("deletePageBtn").onclick = deletePage;
+          <span class="nav-icon">▤</span>
+          Страници
 
-// КАЧВАНЕ НА СНИМКИ
-$("uploadForm").onsubmit = async e=>{
-  e.preventDefault();
+        </button>
 
-  $("uploadStatus").textContent = "Качване...";
+        <button type="button"
+                class="nav-item"
+                data-module="media">
 
-  try {
-    const fd = new FormData(e.target);
+          <span class="nav-icon">▧</span>
+          Медия библиотека
 
-    await api("/api/photos",{
-      method:"POST",
-      body:fd
-    });
+        </button>
 
-    e.target.reset();
+        <button type="button"
+                class="nav-item"
+                data-module="banners">
 
-    $("uploadStatus").textContent =
-      "Снимката е качена.";
+          <span class="nav-icon">▭</span>
+          Банери и слайдери
 
-    $("uploadStatus").className = "status success";
+        </button>
 
-    await load();
+        <button type="button"
+                class="nav-item"
+                data-module="projects">
 
-  } catch(err) {
-    $("uploadStatus").textContent = err.message;
-    $("uploadStatus").className = "status";
-  }
-};
+          <span class="nav-icon">◇</span>
+          Проекти
 
-// ИЗХОД
-$("logoutBtn").onclick = async ()=>{
-  try {
-    await api("/api/logout",{method:"POST"});
+        </button>
 
-    clearPageEditor();
+        <button type="button"
+                class="nav-item"
+                data-module="blog">
 
-    photos = [];
-    pages = [];
-    galleryReady = false;
+          <span class="nav-icon">✎</span>
+          Блог
 
-    refreshHeroOptions();
+        </button>
 
-    $("manager").classList.add("hidden");
-    $("login").classList.remove("hidden");
 
-  } catch(e) {
-    $("managerStatus").textContent = e.message;
-    $("managerStatus").className = "status";
-  }
-};
+        <div class="nav-label">
+          Външен вид
+        </div>
 
-refreshHeroOptions();
-</script>
+        <button type="button"
+                class="nav-item"
+                data-module="navigation">
+
+          <span class="nav-icon">☰</span>
+          Навигация
+
+        </button>
+
+        <button type="button"
+                class="nav-item"
+                data-module="design">
+
+          <span class="nav-icon">◈</span>
+          Дизайн
+
+        </button>
+
+
+        <div class="nav-label">
+          Маркетинг и клиенти
+        </div>
+
+        <button type="button"
+                class="nav-item"
+                data-module="seo">
+
+          <span class="nav-icon">◎</span>
+          SEO оптимизация
+
+        </button>
+
+        <button type="button"
+                class="nav-item"
+                data-module="inquiries">
+
+          <span class="nav-icon">✉</span>
+          Запитвания
+
+        </button>
+
+
+        <div class="nav-label">
+          Система
+        </div>
+
+        <button type="button"
+                class="nav-item"
+                data-module="settings">
+
+          <span class="nav-icon">⚙</span>
+          Настройки
+
+        </button>
+
+        <button type="button"
+                class="nav-item"
+                data-module="backups">
+
+          <span class="nav-icon">↻</span>
+          Резервни копия
+
+        </button>
+
+      </nav>
+
+
+      <div class="sidebar-footer">
+
+        <strong>INTER DECOR CMS</strong>
+
+        <p>
+          Версия 2.0<br>
+          Система за управление на съдържанието
+        </p>
+
+        <a href="/"
+           target="_blank"
+           rel="noopener noreferrer">
+
+          Посети сайта ↗
+
+        </a>
+
+      </div>
+
+    </aside>
+
+
+    <!-- РАБОТНА ОБЛАСТ -->
+
+    <div class="workspace">
+
+      <header class="topbar">
+
+        <div class="topbar-actions">
+
+          <button type="button"
+                  id="mobileToggle"
+                  class="btn secondary mobile-toggle"
+                  aria-label="Отвори менюто">
+
+            ☰
+
+          </button>
+
+          <span id="topbarTitle"
+                class="topbar-title">
+
+            Административно табло
+
+          </span>
+
+        </div>
+
+
+        <div class="topbar-actions">
+
+          <a href="/"
+             target="_blank"
+             rel="noopener noreferrer"
+             class="btn outline">
+
+            Към сайта ↗
+
+          </a>
+
+          <button type="button"
+                  id="logoutBtn"
+                  class="btn secondary">
+
+            Изход
+
+          </button>
+
+        </div>
+
+      </header>
+
+
+      <!-- ДИНАМИЧНО СЪДЪРЖАНИЕ -->
+
+      <main class="content"
+            id="moduleContent">
+
+        <section class="panel">
+
+          <p>Зареждане на администрацията...</p>
+
+        </section>
+
+      </main>
+
+    </div>
+
+  </div>
+
+
+  <noscript>
+
+    <div class="panel">
+
+      За работа с администрацията
+      е необходимо JavaScript да бъде активиран.
+
+    </div>
+
+  </noscript>
+
 </body>
 </html>
