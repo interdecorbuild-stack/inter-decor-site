@@ -1,0 +1,141 @@
+
+/* INTER DECOR – светъл премиум дизайн */
+
+/* Основни цветове */
+:root {
+  --ink: #292923;
+  --muted: #777064;
+  --cream: #F7F4ED;
+  --paper: #FBFAF7;
+  --sand: #E7DED0;
+  --accent: #A99579;
+  --accent-dark: #89775F;
+  --line: #DED3C2;
+}
+
+/* Основни бутони */
+.btn,
+.header-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--accent) !important;
+  color: #fff !important;
+  border: 1px solid var(--accent) !important;
+  border-radius: 40px !important;
+  padding: 14px 27px !important;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  transition: all .3s ease;
+  text-align: center;
+}
+
+.btn:hover,
+.header-action:hover {
+  background: var(--accent-dark) !important;
+  border-color: var(--accent-dark) !important;
+  transform: translateY(-2px);
+  box-shadow: 0 7px 18px #89775F30;
+}
+
+/* Вторични бутони */
+.outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  color: #665B4C !important;
+  border: 1px solid var(--accent) !important;
+  border-radius: 40px !important;
+  padding: 14px 27px !important;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .07em;
+  transition: all .3s ease;
+}
+
+.outline-btn:hover {
+  background: var(--accent) !important;
+  color: #fff !important;
+  transform: translateY(-2px);
+}
+
+/* Текстови връзки */
+.text-link {
+  color: #82715B;
+  border-bottom-color: #B9A58B;
+  transition: all .3s ease;
+}
+
+.text-link:hover {
+  color: var(--accent-dark);
+  letter-spacing: .1em;
+}
+
+/* Светла информационна секция */
+.banner-strip {
+  background: #E8E1D6 !important;
+  color: var(--ink) !important;
+}
+
+.banner-strip .section-topline {
+  color: #927D62;
+}
+
+.banner-strip p:not(.section-topline) {
+  color: #70685D !important;
+}
+
+/* Светъл футър */
+.site-footer {
+  background: #F4F1E9 !important;
+  color: var(--ink) !important;
+  border-top: 1px solid var(--line);
+}
+
+.site-footer small,
+.site-footer nav a {
+  color: #777064 !important;
+}
+
+.site-footer nav a:hover {
+  color: var(--accent-dark) !important;
+}
+
+/* По-меки категорийни блокове */
+.category-image {
+  transition: transform .4s ease, filter .4s ease;
+}
+
+.category-card:hover .category-image {
+  filter: brightness(1.05);
+  transform: translateY(-5px);
+}
+
+/* По-елегантна навигация */
+.site-nav a {
+  transition: color .25s ease;
+}
+
+.site-nav a:hover {
+  color: var(--accent-dark);
+}
+
+/* По-меки цветове в контактната секция */
+.home-contact {
+  background: #E8E1D6;
+}
+
+.home-contact p {
+  color: #70685D;
+}
+
+/* Мобилни устройства */
+@media(max-width:600px) {
+  .btn,
+  .header-action,
+  .outline-btn {
+    padding: 12px 20px !important;
+  }
+}
