@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="/style.css">
 
 <style>
-/* НОВА НАЧАЛНА СТРАНИЦА */
+/* НАЧАЛНА СТРАНИЦА */
 .site-header{
   position:sticky;top:0;z-index:20;
   background:rgba(251,250,247,.96);
@@ -212,6 +212,7 @@
 .site-footer small{color:#bcb6aa;font-size:10px}
 .site-footer nav{display:flex;gap:18px;flex-wrap:wrap}
 .site-footer nav a{font-size:11px;color:#d1ccc2}
+
 @media(max-width:900px){
   .site-nav{gap:12px}
   .hero-new{grid-template-columns:1fr}
@@ -285,16 +286,20 @@
 <section class="hero-new">
   <div class="hero-copy">
     <p class="eyebrow">ИНТЕРИОРЕН ТЕКСТИЛ · ВАРНА</p>
-    <h1>Красотата е в <em>детайла.</em></h1>
-    <p>
+
+    <h1 id="home-title">Красотата е в <em>детайла.</em></h1>
+
+    <p id="home-subtitle">
       Пердета и завеси по индивидуален проект.
       Внимателно подбрани материи, прецизна изработка
       и решения, съобразени с характера на Вашия дом.
     </p>
+
     <div>
-      <a class="btn" href="/curtains/">РАЗГЛЕДАЙТЕ ПЕРДЕТАТА</a>
+      <a class="btn" id="home-button" href="/curtains/">РАЗГЛЕДАЙТЕ ПЕРДЕТАТА</a>
       <a class="text-link" href="/projects/">НАШИТЕ ПРОЕКТИ →</a>
     </div>
+
     <p class="note">Работим във Варна и района. Консултациите и вземането на размери се извършват на адрес на клиента.</p>
   </div>
 
@@ -358,10 +363,10 @@
 <section class="banner-strip">
   <div>
     <p class="section-topline">ИНДИВИДУАЛЕН ПОДХОД</p>
-    <h2>Вашият дом. Вашият стил.</h2>
-    <p>Помагаме Ви да изберете подходящия текстил и решение според интериора, светлината и усещането, което искате да създадете.</p>
+    <h2 id="banner-title">Вашият дом. Вашият стил.</h2>
+    <p id="banner-text">Помагаме Ви да изберете подходящия текстил и решение според интериора, светлината и усещането, което искате да създадете.</p>
   </div>
-  <a class="outline-btn" href="/services/">КАК РАБОТИМ →</a>
+  <a class="outline-btn" id="banner-button" href="/services/">КАК РАБОТИМ →</a>
 </section>
 
 <section class="feature-row">
@@ -425,22 +430,106 @@
 
 <script>
 (async () => {
+
+  // ЗАРЕЖДАНЕ НА ТЕКСТОВЕТЕ ОТ АДМИНИСТРАЦИЯТА
+  try {
+    const response = await fetch("/api/homepage", {
+      cache: "no-store"
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+
+      const title = document.getElementById("home-title");
+
+      if (title && typeof data.title === "string" && data.title.trim()) {
+        if (data.title.trim() === "Красотата е в детайла.") {
+          title.replaceChildren(
+            document.createTextNode("Красотата е в "),
+            Object.assign(document.createElement("em"), {
+              textContent: "детайла."
+            })
+          );
+        } else {
+          title.textContent = data.title;
+        }
+      }
+
+      const subtitle = document.getElementById("home-subtitle");
+
+      if (subtitle && typeof data.subtitle === "string" && data.subtitle.trim()) {
+        subtitle.textContent = data.subtitle;
+      }
+
+      const homeButton = document.getElementById("home-button");
+
+      if (homeButton) {
+        if (typeof data.buttonText === "string" && data.buttonText.trim()) {
+          homeButton.textContent = data.buttonText;
+        }
+
+        if (
+          typeof data.buttonUrl === "string" &&
+          data.buttonUrl.startsWith("/") &&
+          !data.buttonUrl.startsWith("//")
+        ) {
+          homeButton.href = data.buttonUrl;
+        }
+      }
+
+      const bannerTitle = document.getElementById("banner-title");
+
+      if (bannerTitle && typeof data.bannerTitle === "string" && data.bannerTitle.trim()) {
+        bannerTitle.textContent = data.bannerTitle;
+      }
+
+      const bannerText = document.getElementById("banner-text");
+
+      if (bannerText && typeof data.bannerText === "string" && data.bannerText.trim()) {
+        bannerText.textContent = data.bannerText;
+      }
+
+      const bannerButton = document.getElementById("banner-button");
+
+      if (bannerButton) {
+        if (typeof data.bannerButtonText === "string" && data.bannerButtonText.trim()) {
+          bannerButton.textContent = data.bannerButtonText;
+        }
+
+        if (
+          typeof data.bannerButtonUrl === "string" &&
+          data.bannerButtonUrl.startsWith("/") &&
+          !data.bannerButtonUrl.startsWith("//")
+        ) {
+          bannerButton.href = data.bannerButtonUrl;
+        }
+      }
+    }
+  } catch (error) {
+    // При проблем с API се запазват оригиналните текстове.
+  }
+
+  // ЗАРЕЖДАНЕ НА СНИМКИТЕ ОТ АДМИНИСТРАЦИЯТА
   const grid = document.getElementById("gallery-grid");
   const hero = document.querySelector(".hero-visual");
 
   try {
-    const response = await fetch("/api/photos", { cache: "no-store" });
+    const response = await fetch("/api/photos", {
+      cache: "no-store"
+    });
+
     if (!response.ok) return;
 
     const data = await response.json();
     const items = Array.isArray(data.photos) ? data.photos : [];
 
-    // Показване на водещата снимка в началната секция.
+    // Водеща снимка
     if (hero && items.length) {
       const featured = items.find(photo => photo.featured) || items[0];
 
       if (featured && featured.key) {
         const heroImage = document.createElement("img");
+
         heroImage.className = "hero-photo";
         heroImage.src = "/media/" + featured.key;
         heroImage.alt = featured.title || "Водещ проект INTER DECOR";
@@ -457,11 +546,11 @@
       }
     }
 
-    // Галерия с първите три проекта.
+    // Галерия с първите три проекта
     if (items.length && grid) {
       grid.replaceChildren();
 
-      items.slice(0, 3).forEach((photo) => {
+      items.slice(0, 3).forEach(photo => {
         if (!photo.key) return;
 
         const card = document.createElement("article");
@@ -485,9 +574,11 @@
   } catch (error) {
     // При проблем със снимките началната страница остава достъпна.
   }
+
 })();
 </script>
 
 </body>
 </html>
+
 
