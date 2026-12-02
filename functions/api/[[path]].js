@@ -34,6 +34,14 @@ const PAGE_LIMITS = {
   seoDescription: 320
 };
 
+const PAGE_LAYOUTS = new Set([
+  "standard",
+  "product",
+  "gallery",
+  "blog",
+  "contact"
+]);
+
 const RESERVED_SLUGS = new Set([
   "api",
   "admin",
@@ -177,7 +185,19 @@ async function readPages(env) {
       return {pages:[]};
     }
 
-    return data;
+    return {
+      ...data,
+      pages: data.pages.map(page => ({
+        ...page,
+        layout: PAGE_LAYOUTS.has(page.layout)
+          ? page.layout
+          : "standard",
+        heroImage: typeof page.heroImage === "string"
+          ? page.heroImage
+          : ""
+      }))
+    };
+
   } catch {
     return {pages:[]};
   }
@@ -332,7 +352,7 @@ export async function onRequest({request,env}) {
     return json({ok:true,homepage:data});
   }
 
-  // СПИСЪК НА ВСИЧКИ СТРАНИЦИ ЗА АДМИНИСТРАЦИЯТА
+  // СПИСЪК НА ВСИЧКИ СТРАНИЦИ
   if(path === "/api/pages" && request.method === "GET") {
     const data = await readPages(env);
     return json(data);
@@ -390,9 +410,48 @@ export async function onRequest({request,env}) {
       return json({error:"Вече има страница с този адрес."},409);
     }
 
+    // НОВИ ВИЗУАЛНИ НАСТРОЙКИ
+    const previous = existingIndex >= 0
+      ? data.pages[existingIndex]
+      : {};
+
+    const layout = body.layout ?? previous.layout ?? "standard";
+
+    let heroImage = body.heroImage ?? previous.heroImage ?? "";
+
+    if(!PAGE_LAYOUTS.has(layout)) {
+      return json({error:"Невалидно оформление."},400);
+    }
+
+    if(typeof heroImage !== "string") {
+      return json({error:"Невалидна водеща снимка."},400);
+    }
+
+    if(heroImage) {
+      const gallery = await readGallery(env);
+
+      const imageExists = gallery.photos.some(
+        p => p.key === heroImage
+      );
+
+      if(!imageExists) {
+        if(body.heroImage === undefined) {
+          heroImage = "";
+        } else {
+          return json({
+            error:"Избраната снимка не съществува."
+          },400);
+        }
+      }
+    }
+
+    page.layout = layout;
+    page.heroImage = heroImage;
+
     const now = Date.now();
 
     const savedPage = {
+      ...previous,
       id: existingIndex >= 0 ? id : crypto.randomUUID(),
       ...page,
       status:body.status,
@@ -522,7 +581,7 @@ export async function onRequest({request,env}) {
     return json({ok:true});
   }
 
-  // ИЗБОР НА ВОДЕЩА СНИМКА
+  // ИЗБОР НА ВОДЕЩА СНИМКА ЗА НАЧАЛНАТА СТРАНИЦА
   if(path === "/api/photos/featured" && request.method === "POST") {
     const body = await request.json().catch(()=>({}));
     const data = await readGallery(env);
@@ -545,6 +604,23 @@ export async function onRequest({request,env}) {
 
     if(i < 0) return json({error:"Снимката не е намерена."},404);
 
+    const photo = data.photos[i];
+
+    // ПРОВЕРКА ДАЛИ СНИМКАТА СЕ ИЗПОЛЗВА В СТРАНИЦА
+    const pagesData = await readPages(env);
+
+    const usedInPages = pagesData.pages.filter(
+      page => page.heroImage === photo.key
+    );
+
+    if(usedInPages.length > 0) {
+      return json({
+        error:"Снимката се използва като водеща в следните страници: " +
+          usedInPages.map(page => page.title).join(", ") +
+          ". Първо премахни снимката от съответните страници."
+      },409);
+    }
+
     const [p] = data.photos.splice(i,1);
     await env.IMAGES.delete(p.key);
 
@@ -558,4 +634,3 @@ export async function onRequest({request,env}) {
 
   return json({error:"Няма такава операция."},404);
 }
-
