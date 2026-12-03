@@ -723,6 +723,140 @@
 })();
 </script>
 
+
+<!-- INTER DECOR CMS - ПРОДУКТОВИ КАТЕГОРИИ -->
+
+<style>
+.category-image.has-photo::before {
+  display: none !important;
+}
+
+.category-image.has-photo {
+  background: #d8cbb8;
+}
+
+.category-image .category-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  z-index: 0;
+}
+
+.category-image.has-photo::after {
+  z-index: 1;
+  background: linear-gradient(
+    0deg,
+    rgba(41,41,35,.65),
+    transparent 65%
+  );
+}
+
+.category-image .category-label {
+  z-index: 2;
+}
+</style>
+
+<script>
+(async function loadProductCategories() {
+
+  try {
+
+    const response = await fetch("/api/site", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    const categories = Array.isArray(data.categories)
+      ? data.categories
+      : [];
+
+    const allowed = [
+      "curtains",
+      "fabrics",
+      "blinds",
+      "cornices"
+    ];
+
+    categories.forEach(category => {
+
+      if (!allowed.includes(category.slug)) return;
+
+      const card = document.querySelector(
+        '.category-card[href="/' + category.slug + '/"]'
+      );
+
+      if (!card) return;
+
+      const visual = card.querySelector(".category-image");
+      const label = card.querySelector(".category-label");
+      const description = card.querySelector(".category-info p");
+
+      if (
+        label &&
+        typeof category.title === "string" &&
+        category.title.trim()
+      ) {
+        label.textContent = category.title;
+      }
+
+      if (
+        description &&
+        typeof category.description === "string" &&
+        category.description.trim()
+      ) {
+        description.textContent = category.description;
+      }
+
+      if (
+        !visual ||
+        typeof category.image !== "string" ||
+        !category.image.trim()
+      ) return;
+
+      const key = category.image.replace(/^\/media\//, "");
+
+      if (
+        !/^(projects|media)\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(key)
+      ) return;
+
+      const image = document.createElement("img");
+
+      image.className = "category-photo";
+      image.alt = category.title || "INTER DECOR";
+      image.decoding = "async";
+
+      image.addEventListener("load", () => {
+
+        visual.prepend(image);
+        visual.classList.add("has-photo");
+
+      }, { once: true });
+
+      image.src = "/media/" + key;
+
+    });
+
+  } catch (error) {
+
+    console.warn(
+      "INTER DECOR: Categories unavailable",
+      error
+    );
+
+  }
+
+})();
+</script>
+
+<!-- КРАЙ НА ПРОДУКТОВИТЕ КАТЕГОРИИ -->
+
 </body>
 </html>
 
