@@ -2597,3 +2597,644 @@ document.addEventListener(
   "DOMContentLoaded",
   initialize
 );
+
+
+/* INTER DECOR – COMPACT MEDIA EDITOR */
+
+(function upgradeMediaEditor() {
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    .id-media-field {
+      padding:14px;
+      margin:12px 0;
+      border:1px solid #E5DBCB;
+      border-radius:10px;
+      background:#FFFFFF;
+    }
+
+    .id-media-label {
+      display:block;
+      font-size:13px;
+      font-weight:600;
+      margin-bottom:12px;
+    }
+
+    .id-media-current {
+      display:flex;
+      align-items:center;
+      gap:14px;
+      margin-bottom:10px;
+    }
+
+    .id-media-current img,
+    .id-media-current video {
+      width:110px;
+      height:85px;
+      object-fit:cover;
+      border-radius:6px;
+    }
+
+    .id-media-current span {
+      font-size:12px;
+      color:#776C5E;
+      overflow-wrap:anywhere;
+    }
+
+    .id-media-dialog {
+      width:min(1000px,94vw);
+      max-height:90vh;
+      padding:22px;
+      border:1px solid #E5DBCB;
+      border-radius:16px;
+      background:#FFFFFF;
+      color:#51483D;
+      overflow:auto;
+      box-shadow:0 20px 80px #00000030;
+    }
+
+    .id-media-dialog::backdrop {
+      background:rgba(30,25,20,.60);
+    }
+
+    .id-media-toolbar {
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+      margin-bottom:16px;
+    }
+
+    .id-media-toolbar input,
+    .id-media-toolbar select {
+      flex:1;
+      min-width:150px;
+      padding:12px;
+      border:1px solid #E5DBCB;
+      border-radius:8px;
+      background:#FFFFFF;
+    }
+
+    .id-media-grid {
+      display:grid;
+      grid-template-columns:repeat(
+        auto-fill,minmax(145px,1fr)
+      );
+      gap:12px;
+      max-height:55vh;
+      overflow:auto;
+      padding:5px;
+    }
+
+    .id-media-tile {
+      display:flex;
+      flex-direction:column;
+      width:100%;
+      padding:7px;
+      border:2px solid #E5DBCB;
+      border-radius:9px;
+      background:#FFFFFF;
+      color:#51483D;
+      cursor:pointer;
+      text-align:left;
+      overflow:hidden;
+    }
+
+    .id-media-tile:hover {
+      border-color:#B39A70;
+      background:#F7F4ED;
+    }
+
+    .id-media-tile.selected {
+      border-color:#657461;
+      background:#E2E9DF;
+    }
+
+    .id-media-tile img {
+      display:block;
+      width:100%;
+      height:125px;
+      object-fit:cover;
+      border-radius:5px;
+    }
+
+    .id-media-tile span {
+      display:block;
+      width:100%;
+      font-size:11px;
+      margin-top:7px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+
+    .id-media-footer {
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-wrap:wrap;
+      gap:12px;
+      padding-top:16px;
+      margin-top:12px;
+      border-top:1px solid #E5DBCB;
+    }
+
+    .id-selected-gallery {
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin:12px 0;
+    }
+
+    .id-selected-gallery img {
+      width:76px;
+      height:76px;
+      object-fit:cover;
+      border-radius:6px;
+    }
+
+    .section-body[hidden] {
+      display:none !important;
+    }
+
+    @media(max-width:600px) {
+      .id-media-dialog {
+        padding:14px;
+      }
+
+      .id-media-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+      }
+
+      .id-media-tile img {
+        height:105px;
+      }
+    }
+  `;
+
+  document.head.append(style);
+
+  function mediaName(key) {
+
+    const item = state.media.find(
+      file => file.key === key
+    );
+
+    return item?.title || key || "";
+  }
+
+  function openMediaLibrary({
+    selected = [],
+    multiple = false,
+    video = false,
+    onSelect
+  }) {
+
+    const dialog = node(
+      "dialog",
+      "id-media-dialog"
+    );
+
+    const chosen = new Set(selected);
+
+    const files = state.media.filter(item => {
+
+      const key = item.key || "";
+
+      if(!mediaUrl(key)) return false;
+
+      return video
+        ? /\.(mp4|webm)$/i.test(key)
+        : /\.(jpg|png|webp|avif)$/i.test(key);
+    });
+
+    const header = actions(
+      node(
+        "h2",
+        "",
+        video ? "Избери видео" : "Медийна библиотека"
+      ),
+
+      button(
+        "Затвори ✕",
+        () => dialog.close(),
+        "secondary"
+      )
+    );
+
+    const toolbar = node(
+      "div",
+      "id-media-toolbar"
+    );
+
+    const search = document.createElement("input");
+
+    search.type = "search";
+    search.placeholder = "Търси по заглавие или категория...";
+
+    const category = document.createElement("select");
+
+    category.add(
+      new Option("Всички категории","")
+    );
+
+    const categories = [
+      ...new Set(
+        files.map(item =>
+          String(item.category || "").trim()
+        ).filter(Boolean)
+      )
+    ].sort((a,b) => a.localeCompare(b,"bg"));
+
+    categories.forEach(name => {
+      category.add(new Option(name,name));
+    });
+
+    toolbar.append(search,category);
+
+    const grid = node("div","id-media-grid");
+
+    const counter = node("span");
+
+    function updateCounter() {
+      counter.textContent =
+        "Избрани файлове: " + chosen.size;
+    }
+
+    function drawLibrary() {
+
+      grid.replaceChildren();
+
+      const query = search.value
+        .trim()
+        .toLocaleLowerCase("bg");
+
+      const filtered = files.filter(item => {
+
+        const text = [
+          item.title,
+          item.description,
+          item.category,
+          item.key
+        ].join(" ").toLocaleLowerCase("bg");
+
+        return (
+          text.includes(query) &&
+          (
+            !category.value ||
+            String(item.category || "").trim()
+              === category.value
+          )
+        );
+      });
+
+      if(!filtered.length) {
+
+        grid.append(
+          empty("Няма намерени файлове.")
+        );
+
+        return;
+      }
+
+      filtered.forEach(item => {
+
+        const tile = node(
+          "button",
+          "id-media-tile"
+        );
+
+        tile.type = "button";
+
+        tile.classList.toggle(
+          "selected",
+          chosen.has(item.key)
+        );
+
+        tile.setAttribute(
+          "aria-pressed",
+          String(chosen.has(item.key))
+        );
+
+        if(video) {
+
+          tile.append(
+            node("strong","","▶ Видео")
+          );
+
+        } else {
+
+          const img = document.createElement("img");
+
+          img.src = mediaUrl(item.key);
+          img.alt = item.title || "Снимка";
+          img.loading = "lazy";
+
+          tile.append(img);
+        }
+
+        const label = node(
+          "span",
+          "",
+          item.title || item.key
+        );
+
+        label.title = item.title || item.key;
+
+        tile.append(label);
+
+        tile.onclick = () => {
+
+          if(!multiple) {
+
+            onSelect(item.key);
+            dialog.close();
+            return;
+          }
+
+          if(chosen.has(item.key)) {
+
+            chosen.delete(item.key);
+
+          } else {
+
+            chosen.add(item.key);
+          }
+
+          tile.classList.toggle(
+            "selected",
+            chosen.has(item.key)
+          );
+
+          tile.setAttribute(
+            "aria-pressed",
+            String(chosen.has(item.key))
+          );
+
+          updateCounter();
+        };
+
+        grid.append(tile);
+      });
+    }
+
+    search.oninput = drawLibrary;
+    category.onchange = drawLibrary;
+
+    const footer = node(
+      "div",
+      "id-media-footer"
+    );
+
+    footer.append(counter);
+
+    if(multiple) {
+
+      footer.append(
+
+        button(
+          "Премахни избора",
+          () => {
+            chosen.clear();
+            drawLibrary();
+            updateCounter();
+          },
+          "secondary"
+        ),
+
+        button(
+          "Потвърди избраните снимки",
+          () => {
+            onSelect([...chosen]);
+            dialog.close();
+          }
+        )
+      );
+
+    } else {
+
+      footer.append(
+        node(
+          "span",
+          "",
+          "Натисни върху желания файл."
+        )
+      );
+    }
+
+    dialog.append(
+      header,
+      toolbar,
+      grid,
+      footer
+    );
+
+    dialog.addEventListener(
+      "close",
+      () => dialog.remove(),
+      {once:true}
+    );
+
+    document.body.append(dialog);
+
+    drawLibrary();
+    updateCounter();
+
+    dialog.showModal();
+  }
+
+  /* НОВ КОМПАКТЕН ИЗБОР НА СНИМКА */
+
+  mediaField = function(
+    label,
+    value,
+    change,
+    video = false
+  ) {
+
+    let current = value || "";
+
+    const wrap = node(
+      "div",
+      "id-media-field"
+    );
+
+    const preview = node(
+      "div",
+      "id-media-current"
+    );
+
+    function drawPreview() {
+
+      preview.replaceChildren();
+
+      if(current && mediaUrl(current)) {
+
+        preview.append(
+          mediaPreview(current),
+
+          node(
+            "span",
+            "",
+            mediaName(current)
+          )
+        );
+
+      } else {
+
+        preview.append(
+          node(
+            "span",
+            "",
+            video
+              ? "Няма избрано видео."
+              : "Няма избрана снимка."
+          )
+        );
+      }
+    }
+
+    function setValue(next) {
+
+      current = next;
+      change(next);
+      drawPreview();
+    }
+
+    wrap.append(
+
+      node(
+        "strong",
+        "id-media-label",
+        label
+      ),
+
+      preview,
+
+      actions(
+
+        button(
+          video ? "Избери видео" : "Избери снимка",
+          () => openMediaLibrary({
+            selected:current ? [current] : [],
+            video,
+            onSelect:setValue
+          }),
+          "secondary"
+        ),
+
+        button(
+          "Премахни избора",
+          () => setValue(""),
+          "outline small"
+        )
+      )
+    );
+
+    drawPreview();
+
+    return wrap;
+  };
+
+  /* НОВ КОМПАКТЕН ИЗБОР НА ГАЛЕРИЯ */
+
+  galleryPicker = function(images) {
+
+    const wrap = node(
+      "div",
+      "id-media-field"
+    );
+
+    const preview = node(
+      "div",
+      "id-selected-gallery"
+    );
+
+    const counter = node("p","muted");
+
+    function drawSelected() {
+
+      preview.replaceChildren();
+
+      counter.textContent =
+        "Избрани снимки: " + images.length;
+
+      images.forEach(key => {
+
+        const url = mediaUrl(key);
+
+        if(!url) return;
+
+        const img = document.createElement("img");
+
+        img.src = url;
+        img.alt = mediaName(key);
+        img.title = mediaName(key);
+        img.loading = "lazy";
+
+        preview.append(img);
+      });
+    }
+
+    wrap.append(
+
+      node(
+        "strong",
+        "id-media-label",
+        "Снимки в галерията"
+      ),
+
+      counter,
+      preview,
+
+      actions(
+
+        button(
+          "Избери снимки за галерията",
+          () => openMediaLibrary({
+            selected:[...images],
+            multiple:true,
+
+            onSelect:next => {
+
+              images.splice(
+                0,
+                images.length,
+                ...next
+              );
+
+              drawSelected();
+            }
+          }),
+          "secondary"
+        ),
+
+        button(
+          "Изчисти избора",
+          () => {
+
+            if(!images.length) return;
+
+            if(confirm(
+              "Да премахна ли всички снимки от тази галерия?"
+            )) {
+
+              images.splice(0,images.length);
+              drawSelected();
+            }
+          },
+          "outline small"
+        )
+      )
+    );
+
+    drawSelected();
+
+    return wrap;
+  };
+
+})();
+
+/* END – COMPACT MEDIA EDITOR */
+
