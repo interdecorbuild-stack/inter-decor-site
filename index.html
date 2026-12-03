@@ -1000,6 +1000,155 @@
 
 <!-- КРАЙ НА ДИНАМИЧНАТА БЛОГ СЕКЦИЯ -->
 
+
+<!-- INTER DECOR CMS - ДИНАМИЧЕН БАНЕР -->
+
+<style>
+.banner-strip.has-banner-photo {
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  min-height: 450px;
+  padding: 75px 8%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.banner-strip.has-banner-photo h2,
+.banner-strip.has-banner-photo p,
+.banner-strip.has-banner-photo .section-topline {
+  color: #FFFFFF !important;
+}
+
+.banner-strip.has-banner-photo .outline-btn {
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+  background: rgba(255,255,255,.12) !important;
+  backdrop-filter: blur(5px);
+}
+
+.banner-strip.has-banner-photo .outline-btn:hover {
+  background: #FFFFFF !important;
+  color: #51483D !important;
+}
+
+@media (max-width: 600px) {
+  .banner-strip.has-banner-photo {
+    min-height: 350px;
+    padding: 55px 7%;
+  }
+}
+</style>
+
+<script>
+(async function loadHomepageBanner() {
+
+  try {
+
+    const response = await fetch("/api/site", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    const sections = Array.isArray(data.homepageSections)
+      ? data.homepageSections
+      : [];
+
+    const section = sections.find(item =>
+      item.id === "8c9251db-58c9-4f83-8003-a8567aa6cbcf"
+    );
+
+    if (!section) return;
+
+    const banner = document.querySelector(".banner-strip");
+
+    if (!banner) return;
+
+    const title = banner.querySelector("h2");
+    const subtitle = banner.querySelector(".section-topline");
+    const content = banner.querySelector("#banner-text");
+    const button = banner.querySelector("#banner-button");
+
+    if (title && section.title) {
+      title.textContent = section.title;
+    }
+
+    if (subtitle && section.subtitle) {
+      subtitle.textContent = section.subtitle;
+    }
+
+    if (content && section.content) {
+      content.textContent = section.content;
+    }
+
+    if (button && section.buttonText) {
+      button.textContent = section.buttonText;
+    }
+
+    if (
+      button &&
+      typeof section.buttonUrl === "string" &&
+      section.buttonUrl.startsWith("/") &&
+      !section.buttonUrl.startsWith("//")
+    ) {
+      button.href = section.buttonUrl;
+    }
+
+    if (/^#[0-9a-f]{6}$/i.test(section.background)) {
+
+      banner.style.setProperty(
+        "background-color",
+        section.background,
+        "important"
+      );
+
+    }
+
+    if (section.image) {
+
+      const key = section.image.replace(/^\/media\//, "");
+
+      if (
+        /^(projects|media)\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(key)
+      ) {
+
+        const image = new Image();
+
+        image.onload = function() {
+
+          banner.classList.add("has-banner-photo");
+
+          banner.style.setProperty(
+            "background-image",
+            'linear-gradient(rgba(25,25,20,.48), rgba(25,25,20,.48)), url("/media/' + key + '")',
+            "important"
+          );
+
+        };
+
+        image.src = "/media/" + key;
+
+      }
+
+    }
+
+  } catch (error) {
+
+    console.warn("INTER DECOR: Banner unavailable", error);
+
+  }
+
+})();
+</script>
+
+<!-- КРАЙ НА ДИНАМИЧНИЯ БАНЕР -->
+
 </body>
 </html>
 
