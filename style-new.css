@@ -241,3 +241,125 @@ body {
     padding: 12px 20px !important;
   }
 }
+
+
+
+/* INTER DECOR – НАСИТЕНИ ИНТЕРИОРНИ АКЦЕНТИ */
+
+:root {
+  --olive: #657461;
+  --blue: #607D8B;
+  --terracotta: #B77F65;
+  --champagne: #F1E9DC;
+}
+
+/* Чисто бял основен фон */
+html,
+body,
+main,
+.site-header,
+.hero-new,
+.hero-copy,
+.section-wrap,
+.site-footer {
+  background: #FFFFFF !important;
+}
+
+/* Индивидуални цветове на продуктовите категории */
+.category-card[href="/curtains/"] {
+  background: #F1E9DC;
+}
+
+.category-card[href="/fabrics/"] {
+  background: #E5D6C1;
+}
+
+.category-card[href="/blinds/"] {
+  background: #DFE5DC;
+}
+
+.category-card[href="/cornices/"] {
+  background: #DFE5EB;
+}
+
+.category-card .category-info {
+  background: transparent !important;
+  padding: 20px 16px;
+}
+
+/* Маслинено зелен основен банер */
+.banner-strip {
+  background: var(--olive) !important;
+  color: #FFFFFF !important;
+}
+
+.banner-strip h2,
+.banner-strip .section-topline,
+.banner-strip p:not(.section-topline) {
+  color: #FFFFFF !important;
+}
+
+.banner-strip .outline-btn {
+  color: #FFFFFF !important;
+  border-color: #FFFFFF !important;
+}
+
+.banner-strip .outline-btn:hover {
+  background: #FFFFFF !important;
+  color: var(--olive) !important;
+}
+
+/* Секция за индивидуалната изработка */
+.feature-row,
+.feature-copy {
+  background: var(--champagne) !important;
+  color: var(--ink);
+}
+
+/* Реализирани проекти */
+.project-grid .gallery-card {
+  background: var(--champagne) !important;
+}
+
+/* Опушено синя блог секция */
+.blog-teaser {
+  background: var(--blue) !important;
+  color: #FFFFFF !important;
+}
+
+.blog-teaser h2,
+.blog-teaser p,
+.blog-teaser .section-topline {
+  color: #FFFFFF !important;
+}
+
+.blog-teaser .btn {
+  background: #FFFFFF !important;
+  color: #405763 !important;
+  border-color: #FFFFFF !important;
+}
+
+/* Контактна секция в теракота */
+.home-contact {
+  background: var(--terracotta) !important;
+  color: #29231B !important;
+}
+
+.home-contact h2,
+.home-contact p,
+.home-contact .section-topline {
+  color: #29231B !important;
+}
+
+.home-contact .btn {
+  background: #FFFFFF !important;
+  color: #79513D !important;
+  border-color: #FFFFFF !important;
+}
+
+/* Ефекти на светлите бутони */
+.blog-teaser .btn:hover,
+.home-contact .btn:hover {
+  background: #F1E9DC !important;
+  border-color: #F1E9DC !important;
+}
