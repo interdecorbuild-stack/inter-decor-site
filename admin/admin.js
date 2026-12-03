@@ -647,6 +647,117 @@ function renderHomepage(root) {
   );
 
   root.append(legacy);
+  
+  /* ПРОДУКТОВИ КАТЕГОРИИ */
+
+  const categoryPanel = panel("Продуктови категории");
+
+  categoryPanel.append(
+    node(
+      "p",
+      "section-note",
+      "Избери снимки и редактирай съдържанието на четирите продуктови категории."
+    )
+  );
+
+  const categoryDefaults = [
+    {
+      slug:"curtains",
+      title:"Пердета и завеси",
+      description:"Индивидуална изработка и завършена визия за прозореца."
+    },
+    {
+      slug:"fabrics",
+      title:"Платове и десени",
+      description:"Разнообразие от материи, цветове и текстури."
+    },
+    {
+      slug:"blinds",
+      title:"Щори",
+      description:"Функционални решения за светлина и уединение."
+    },
+    {
+      slug:"cornices",
+      title:"Корнизи и аксесоари",
+      description:"Системи за окачване и внимателно подбрани детайли."
+    }
+  ];
+
+  const categoryDrafts = categoryDefaults.map(defaults => {
+
+    const existing = state.cms.categories.find(
+      item => item.slug === defaults.slug
+    );
+
+    return existing ? clone(existing) : {
+      id:uid(),
+      slug:defaults.slug,
+      title:defaults.title,
+      description:defaults.description,
+      image:""
+    };
+
+  });
+
+  const categoryGrid = node("div","grid-2");
+
+  categoryDrafts.forEach((category,index) => {
+
+    const card = panel(categoryDefaults[index].title);
+
+    card.append(
+      field(
+        "Заглавие",
+        category.title,
+        value => category.title = value
+      ),
+
+      field(
+        "Описание",
+        category.description,
+        value => category.description = value,
+        {type:"textarea"}
+      ),
+
+      mediaField(
+        "Снимка на категорията",
+        category.image,
+        value => category.image = value
+      )
+    );
+
+    categoryGrid.append(card);
+
+  });
+
+  categoryPanel.append(
+    categoryGrid,
+
+    button(
+      "Запази продуктовите категории",
+      () => run(async () => {
+
+        const slugs = categoryDrafts.map(
+          item => item.slug
+        );
+
+        state.cms.categories = [
+          ...state.cms.categories.filter(
+            item => !slugs.includes(item.slug)
+          ),
+          ...clone(categoryDrafts)
+        ];
+
+        await saveCMS(true);
+
+      })
+    )
+  );
+
+  root.append(categoryPanel);
+
+  /* КРАЙ НА ПРОДУКТОВИТЕ КАТЕГОРИИ */
+
 
   const visual = panel("Визуални секции");
 
