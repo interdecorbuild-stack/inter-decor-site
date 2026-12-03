@@ -857,6 +857,149 @@
 
 <!-- КРАЙ НА ПРОДУКТОВИТЕ КАТЕГОРИИ -->
 
+
+<!-- INTER DECOR CMS - ДИНАМИЧНА БЛОГ СЕКЦИЯ -->
+
+<style>
+.blog-art.has-photo {
+  background: none;
+}
+
+.blog-art.has-photo::before,
+.blog-art.has-photo::after {
+  display: none !important;
+}
+
+.blog-art .blog-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+</style>
+
+<script>
+(async function loadBlogSection() {
+
+  try {
+
+    const response = await fetch("/api/site", {
+      cache: "no-store"
+    });
+
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    const sections = Array.isArray(data.homepageSections)
+      ? data.homepageSections
+      : [];
+
+    const section = sections.find(item =>
+      item.id === "c4eb68f5-40db-4985-93db-eadba61a553d"
+    );
+
+    if (!section) return;
+
+    const blog = document.querySelector(".blog-teaser");
+
+    if (!blog) return;
+
+    const art = blog.querySelector(".blog-art");
+    const title = blog.querySelector("h2");
+    const subtitle = blog.querySelector(".section-topline");
+    const content = blog.querySelector("p:not(.section-topline)");
+    const button = blog.querySelector(".btn");
+
+    if (title && section.title) {
+      title.textContent = section.title;
+    }
+
+    if (subtitle && section.subtitle) {
+      subtitle.textContent = section.subtitle;
+    }
+
+    if (content && section.content) {
+      content.textContent = section.content;
+    }
+
+    if (button && section.buttonText) {
+      button.textContent = section.buttonText;
+    }
+
+    if (
+      button &&
+      typeof section.buttonUrl === "string" &&
+      section.buttonUrl.startsWith("/") &&
+      !section.buttonUrl.startsWith("//")
+    ) {
+      button.href = section.buttonUrl;
+    }
+
+    if (/^#[0-9a-f]{6}$/i.test(section.background)) {
+      blog.style.setProperty(
+        "background",
+        section.background,
+        "important"
+      );
+    }
+
+    if (/^#[0-9a-f]{6}$/i.test(section.textColor)) {
+
+      [title, subtitle, content].forEach(element => {
+
+        if (element) {
+          element.style.setProperty(
+            "color",
+            section.textColor,
+            "important"
+          );
+        }
+
+      });
+
+    }
+
+    if (art && section.image) {
+
+      const key = section.image.replace(/^\/media\//, "");
+
+      if (
+        /^(projects|media)\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(key)
+      ) {
+
+        const image = document.createElement("img");
+
+        image.className = "blog-photo";
+        image.alt = section.title || "Интериорен текстил INTER DECOR";
+
+        image.addEventListener("load", () => {
+
+          art.replaceChildren(image);
+          art.classList.add("has-photo");
+
+        }, { once: true });
+
+        image.src = "/media/" + key;
+
+      }
+
+    }
+
+  } catch (error) {
+
+    console.warn("INTER DECOR: Blog section unavailable", error);
+
+  }
+
+})();
+</script>
+
+<!-- КРАЙ НА ДИНАМИЧНАТА БЛОГ СЕКЦИЯ -->
+
 </body>
 </html>
 
