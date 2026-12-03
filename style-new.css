@@ -4,7 +4,7 @@
 /* Основна цветова палитра */
 :root {
   --ink: #51483D;
-  --muted: #776C5E;
+  --muted: #776C5E; 
   --cream: #F1E9DC;
   --paper: #FFFFFF;
   --sand: #D8C6A8;
@@ -370,3 +370,74 @@ main,
 .home-contact .section-topline {
   color: #FFFFFF !important;
 }
+/* INTER DECOR – PREMIUM CONTACT DESIGN */
+
+.id-contact-side {
+  background:#99634F !important;
+  color:#FFFFFF !important;
+}
+
+.id-contact-side h2,
+.id-contact-side p,
+.id-contact-side .cms-eyebrow {
+  color:#FFFFFF !important;
+}
+
+.id-contact-side .id-contact-icon {
+  color:#EAD9BA !important;
+}
+
+.id-contact-side hr {
+  border-top:1px solid #D8C6A8 !important;
+}
+
+.id-contact-side .id-social-link {
+  color:#FFFFFF !important;
+  border:1px solid #FFFFFF !important;
+  border-radius:40px !important;
+  background:transparent !important;
+}
+
+.id-contact-side .id-social-link:hover {
+  background:#FFFFFF !important;
+  color:#51483D !important;
+}
+
+.id-contact-form input:not([type="checkbox"]),
+.id-contact-form textarea {
+  border:1px solid #D8C6A8 !important;
+  border-radius:10px !important;
+  background:#FFFFFF !important;
+  padding:15px 18px !important;
+}
+
+.id-contact-submit {
+  background:#B39A70 !important;
+  color:#29231B !important;
+  border-radius:40px !important;
+  padding:17px 32px !important;
+}
+
+.id-contact-submit:hover {
+  background:#8D7550 !important;
+  color:#FFFFFF !important;
+}
+
+.id-contact-card {
+  border-radius:8px !important;
+  border-color:#E5DBCB !important;
+}
+
+.id-contact-card .id-contact-icon {
+  color:#B39A70 !important;
+}
+
+.id-contact-form h2 {
+  font-weight:500 !important;
+}
+
+.id-contact-layout {
+  scroll-margin-top:190px !important;
+}
+
+/* END – PREMIUM CONTACT DESIGN */
