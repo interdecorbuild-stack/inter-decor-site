@@ -1092,7 +1092,80 @@ export async function onRequest(context) {
   ) {
     return context.next();
   }
+  /* INTER DECOR – INDIVIDUAL PROJECT ROUTES */
 
+  const projectMatch = path.match(
+    /^\/projects\/([a-z0-9-]+)$/
+  );
+
+  if (projectMatch) {
+
+    const projectHeaders = {
+      "content-type":"text/html; charset=utf-8",
+      "cache-control":"no-store",
+      "x-content-type-options":"nosniff"
+    };
+
+    try {
+
+      const cms = await readCMS(env);
+
+      const project = publishedInteriorProjects(cms)
+        .find(item => item.slug === projectMatch[1]);
+
+      if (!project) {
+
+        return new Response(`
+          <!doctype html>
+          <html lang="bg">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport"
+              content="width=device-width,initial-scale=1">
+            <meta name="robots" content="noindex">
+            <title>Проектът не е намерен</title>
+            <link rel="stylesheet" href="/style.css">
+          </head>
+          <body style="text-align:center;padding:80px 20px">
+            <h1>Проектът не е намерен</h1>
+            <p>Възможно е да не е публикуван.</p>
+            <a href="/projects/">
+              Всички реализирани проекти
+            </a>
+          </body>
+          </html>
+        `,{
+          status:404,
+          headers:projectHeaders
+        });
+
+      }
+
+      return new Response(
+        interiorProjectDetailHtml(project,cms),
+        {
+          status:200,
+          headers:projectHeaders
+        }
+      );
+
+    } catch(error) {
+
+      console.error("INTER DECOR project error",error);
+
+      return new Response(
+        "Проектът временно не е достъпен.",
+        {
+          status:503,
+          headers:projectHeaders
+        }
+      );
+
+    }
+
+  }
+
+  /* END – INDIVIDUAL PROJECT ROUTES */
   const slug = path.slice(1);
 
   if (
@@ -2110,3 +2183,525 @@ pageHtml = function(page, cms, sections) {
 };
 
 /* END – CONTACT PAGE */
+/* INTER DECOR – PREMIUM PROJECTS */
+
+const previousProjectsPageHtml = pageHtml;
+
+const projectsStyles = `
+<style>
+
+.id-projects-hero {
+  background:#70434C;
+  color:#FFFFFF;
+  text-align:center;
+  padding:85px 6%;
+}
+
+.id-projects-hero .cms-eyebrow {
+  color:#D8C6A8;
+}
+
+.id-projects-hero h1 {
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(38px,6vw,72px);
+  font-weight:500;
+  color:#FFFFFF;
+  line-height:1.2;
+  margin:15px 0 22px;
+}
+
+.id-projects-hero p {
+  color:#FFFFFF;
+  font-size:18px;
+  max-width:800px;
+  margin:0 auto;
+  line-height:1.8;
+}
+
+.id-projects-intro {
+  max-width:900px;
+  margin:auto;
+  padding:55px 6% 20px;
+  text-align:center;
+  color:#51483D;
+  line-height:1.9;
+}
+
+.id-projects-list {
+  max-width:1500px;
+  margin:0 auto;
+  padding:45px 6% 90px;
+}
+
+.id-projects-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:32px;
+}
+
+.id-project-card {
+  display:block;
+  min-width:0;
+  background:#FFFFFF;
+  border:1px solid #E5DBCB;
+  border-radius:8px;
+  overflow:hidden;
+  color:#51483D;
+  text-decoration:none;
+  transition:transform .3s ease,
+             box-shadow .3s ease,
+             border-color .3s ease;
+}
+
+.id-project-card:hover {
+  transform:translateY(-5px);
+  border-color:#B39A70;
+  box-shadow:0 12px 30px rgba(81,72,61,.10);
+}
+
+.id-project-card:focus-visible {
+  outline:3px solid #70434C;
+  outline-offset:4px;
+}
+
+.id-project-photo {
+  aspect-ratio:4/3;
+  overflow:hidden;
+  background:#F1E9DC;
+}
+
+.id-project-photo img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transition:transform .5s ease;
+}
+
+.id-project-card:hover .id-project-photo img {
+  transform:scale(1.05);
+}
+
+.id-project-placeholder {
+  height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:#776C5E;
+  font-size:13px;
+}
+
+.id-project-copy {
+  padding:26px;
+}
+
+.id-project-category {
+  color:#70434C;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  margin-bottom:13px;
+}
+
+.id-project-copy h2 {
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:26px;
+  font-weight:500;
+  line-height:1.35;
+  color:#51483D;
+  margin:0 0 14px;
+}
+
+.id-project-copy p {
+  font-size:14px;
+  color:#776C5E;
+  line-height:1.8;
+  margin:0;
+}
+
+.id-project-line {
+  width:40px;
+  height:2px;
+  background:#D8C6A8;
+  margin:20px 0;
+}
+
+.id-projects-empty {
+  text-align:center;
+  padding:50px 20px;
+  background:#F7F4ED;
+  color:#776C5E;
+}
+
+.id-project-detail {
+  max-width:1320px;
+  margin:auto;
+  padding:50px 6%;
+}
+
+.id-project-detail-cover {
+  max-width:1440px;
+  margin:0 auto;
+  padding:45px 6% 0;
+}
+
+.id-project-detail-cover img {
+  display:block;
+  width:100%;
+  max-height:750px;
+  object-fit:contain;
+  border-radius:6px;
+}
+
+.id-project-description {
+  max-width:850px;
+  margin:auto;
+  font-size:17px;
+  line-height:1.9;
+  color:#51483D;
+}
+
+.id-project-detail-gallery {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:25px;
+  margin-top:40px;
+}
+
+.id-project-detail-gallery a {
+  display:block;
+  overflow:hidden;
+  border-radius:6px;
+}
+
+.id-project-detail-gallery img {
+  display:block;
+  width:100%;
+  height:auto;
+}
+
+.id-project-back {
+  max-width:1320px;
+  margin:0 auto;
+  padding:30px 6% 60px;
+  color:#70434C;
+  font-size:14px;
+}
+
+.id-project-back a:hover {
+  text-decoration:underline;
+}
+
+@media(max-width:1000px) {
+
+  .id-projects-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:22px;
+  }
+
+}
+
+@media(max-width:650px) {
+
+  .id-projects-hero {
+    padding:55px 6%;
+  }
+
+  .id-projects-grid,
+  .id-project-detail-gallery {
+    grid-template-columns:1fr;
+  }
+
+  .id-projects-list {
+    padding:30px 5% 50px;
+  }
+
+  .id-project-copy {
+    padding:22px;
+  }
+
+  .id-project-copy h2 {
+    font-size:24px;
+  }
+
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+  .id-project-card,
+  .id-project-photo img {
+    transition:none;
+  }
+
+  .id-project-card:hover,
+  .id-project-card:hover .id-project-photo img {
+    transform:none;
+  }
+
+}
+
+</style>
+`;
+
+function publishedInteriorProjects(cms) {
+
+  return (Array.isArray(cms.projects)
+    ? cms.projects
+    : [])
+    .filter(project =>
+      project &&
+      project.status === "published" &&
+      /^[a-z0-9-]+$/.test(project.slug || "")
+    );
+
+}
+
+function interiorProjectCard(project) {
+
+  const cover = project.image ||
+    (Array.isArray(project.images)
+      ? project.images.find(key => mediaUrl(key))
+      : "");
+
+  const photo = image(cover, project.title);
+
+  const rawDescription = String(
+    project.subtitle || project.content || ""
+  ).trim();
+
+  const description = rawDescription.length > 200
+    ? rawDescription.slice(0,197).trimEnd() + "..."
+    : rawDescription;
+
+  return `
+    <a class="id-project-card"
+       href="/projects/${e(project.slug)}/">
+
+      <div class="id-project-photo">
+
+        ${photo || `
+          <div class="id-project-placeholder">
+            INTER DECOR
+          </div>
+        `}
+
+      </div>
+
+      <div class="id-project-copy">
+
+        ${project.category ? `
+          <div class="id-project-category">
+            ${e(project.category)}
+          </div>
+        ` : ""}
+
+        <h2>${e(project.title)}</h2>
+
+        <div class="id-project-line"></div>
+
+        <p>${e(description)}</p>
+
+      </div>
+
+    </a>
+  `;
+
+}
+
+function interiorProjectsHero(title, subtitle) {
+
+  return `
+    <section class="id-projects-hero">
+
+      <div class="cms-eyebrow">
+        INTER DECOR · ПОРТФОЛИО
+      </div>
+
+      <h1>${e(title)}</h1>
+
+      ${subtitle ? `<p>${e(subtitle)}</p>` : ""}
+
+    </section>
+  `;
+
+}
+
+pageHtml = function(page, cms, sections) {
+
+  if (page.slug !== "projects") {
+
+    return previousProjectsPageHtml(
+      page, cms, sections
+    );
+
+  }
+
+  const html = previousProjectsPageHtml(
+    page, cms, []
+  );
+
+  const projects = publishedInteriorProjects(cms);
+
+  const content = `
+
+    <main class="cms-main">
+
+      ${interiorProjectsHero(
+        page.title || "Реализирани проекти",
+        page.subtitle
+      )}
+
+      ${page.content ? `
+        <div class="id-projects-intro">
+          ${renderContent(page.content)}
+        </div>
+      ` : ""}
+
+      <section class="id-projects-list">
+
+        ${projects.length ? `
+          <div class="id-projects-grid">
+            ${projects.map(interiorProjectCard).join("")}
+          </div>
+        ` : `
+          <div class="id-projects-empty">
+            Скоро ще Ви представим нашите
+            реализирани интериорни проекти.
+          </div>
+        `}
+
+      </section>
+
+      ${(Array.isArray(sections) ? sections : [])
+        .map(s => renderSection(s,cms))
+        .join("")}
+
+    </main>
+  `;
+
+  return html
+    .replace("</head>", () =>
+      projectsStyles + "</head>"
+    )
+    .replace(
+      /<main class="cms-main">[\s\S]*?<\/main>/,
+      () => content
+    )
+    .replace(
+      /<section class="cms-contact">[\s\S]*?<\/section>/,
+      ""
+    );
+
+};
+
+function interiorProjectDetailHtml(project,cms) {
+
+  const page = {
+    title:project.title,
+    slug:"projects",
+    subtitle:project.subtitle,
+    content:"",
+    layout:"gallery",
+    heroImage:"",
+    seoTitle:project.seoTitle || project.title,
+    seoDescription:project.seoDescription ||
+      project.subtitle || project.title
+  };
+
+  const html = previousProjectsPageHtml(
+    page,cms,[]
+  );
+
+  const cover = image(
+    project.image,
+    project.title,
+    true
+  );
+
+  const gallery = Array.isArray(project.images)
+    ? project.images.filter(key =>
+        key !== project.image && mediaUrl(key)
+      )
+    : [];
+
+  const sections = Array.isArray(project.sections)
+    ? project.sections
+    : [];
+
+  const content = `
+
+    <main class="cms-main">
+
+      ${interiorProjectsHero(
+        project.title,
+        project.subtitle
+      )}
+
+      ${cover ? `
+        <div class="id-project-detail-cover">
+          ${cover}
+        </div>
+      ` : ""}
+
+      <section class="id-project-detail">
+
+        <div class="id-project-description">
+
+          ${project.category ? `
+            <div class="id-project-category">
+              ${e(project.category)}
+            </div>
+          ` : ""}
+
+          ${renderContent(project.content)}
+
+        </div>
+
+        ${gallery.length ? `
+          <div class="id-project-detail-gallery">
+            ${renderGallery(gallery,project.title)}
+          </div>
+        ` : ""}
+
+      </section>
+
+      ${sections.map(s =>
+        renderSection(s,cms)
+      ).join("")}
+
+      <div class="id-project-back">
+        <a href="/projects/">
+          ← Всички реализирани проекти
+        </a>
+      </div>
+
+    </main>
+  `;
+
+  return html
+    .replace("</head>", () =>
+      projectsStyles + "</head>"
+    )
+    .replace(
+      /<div class="cms-breadcrumb">[\s\S]*?<\/div>/,
+      () => `
+        <div class="cms-breadcrumb">
+          <a href="/">Начало</a> /
+          <a href="/projects/">Проекти</a> /
+          ${e(project.title)}
+        </div>
+      `
+    )
+    .replace(
+      /<main class="cms-main">[\s\S]*?<\/main>/,
+      () => content
+    )
+    .replace(
+      /<section class="cms-contact">[\s\S]*?<\/section>/,
+      ""
+    );
+
+}
+
+/* END – PREMIUM PROJECTS */
