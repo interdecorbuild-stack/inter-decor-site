@@ -1377,3 +1377,736 @@ renderSection = function(s, cms) {
 };
 
 /* END – WORK PROCESS ICONS */
+
+/* INTER DECOR – CONTACT PAGE */
+
+const originalPageHtml = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+
+  const html = originalPageHtml(page, cms, sections);
+
+  if (page.slug !== "contacts") return html;
+
+  const settings = cms.settings || {};
+
+  const phone = e(settings.phone || "0877833602");
+  const phoneHref = e(
+    String(settings.phone || "0877833602")
+      .replace(/[^\d+]/g, "")
+  );
+
+  const email = e(
+    settings.email || "interdecorbuild@gmail.com"
+  );
+
+  const region = e(settings.region || "Варна и региона");
+  const facebook = safeUrl(settings.facebook);
+
+  const contactStyles = `
+    <style>
+
+      .id-contact-hero {
+        background:#365B64;
+        color:#FFFFFF;
+        text-align:center;
+        padding:85px 6%;
+      }
+
+      .id-contact-hero .cms-eyebrow {
+        color:#D8C6A8;
+      }
+
+      .id-contact-hero h1 {
+        font-family:'Playfair Display',Georgia,serif;
+        font-size:clamp(42px,6vw,72px);
+        font-weight:500;
+        margin:15px 0;
+        color:#FFFFFF;
+      }
+
+      .id-contact-hero p {
+        font-size:19px;
+        color:#FFFFFF;
+        margin:15px auto;
+        max-width:750px;
+      }
+
+      .id-contact-details {
+        max-width:1320px;
+        margin:auto;
+        padding:65px 6%;
+        display:grid;
+        grid-template-columns:repeat(3,minmax(0,1fr));
+        gap:25px;
+      }
+
+      .id-contact-card {
+        text-align:center;
+        padding:30px 15px;
+        border:1px solid #E5DBCB;
+        background:#FFFFFF;
+        overflow-wrap:anywhere;
+        transition:transform .25s,border-color .25s;
+      }
+
+      .id-contact-card:hover {
+        transform:translateY(-4px);
+        border-color:#B39A70;
+      }
+
+      .id-contact-icon {
+        width:48px;
+        height:48px;
+        margin:0 auto 20px;
+        color:#B39A70;
+      }
+
+      .id-contact-card h3 {
+        font-family:'Playfair Display',Georgia,serif;
+        font-size:24px;
+        font-weight:500;
+        margin:0 0 12px;
+      }
+
+      .id-contact-card a:hover {
+        color:#8D7550;
+        text-decoration:underline;
+      }
+
+      .id-contact-description {
+        max-width:850px;
+        margin:0 auto;
+        padding:0 6% 45px;
+        text-align:center;
+        line-height:1.9;
+      }
+
+      .id-contact-layout {
+        max-width:1320px;
+        margin:0 auto;
+        padding:20px 6% 85px;
+        display:grid;
+        grid-template-columns:1.3fr 1fr;
+        gap:45px;
+        align-items:stretch;
+        scroll-margin-top:150px;
+      }
+
+      .id-contact-form h2,
+      .id-contact-side h2 {
+        font-family:'Playfair Display',Georgia,serif;
+        font-size:clamp(28px,4vw,42px);
+        font-weight:500;
+        line-height:1.3;
+        margin:0 0 22px;
+      }
+
+      .id-contact-form p {
+        line-height:1.8;
+      }
+
+      .id-contact-form label {
+        display:block;
+        margin:17px 0;
+        font-size:13px;
+        font-weight:600;
+      }
+
+      .id-contact-form input:not([type="checkbox"]),
+      .id-contact-form textarea {
+        display:block;
+        width:100%;
+        box-sizing:border-box;
+        padding:14px 16px;
+        margin-top:7px;
+        border:1px solid #D8C6A8;
+        border-radius:5px;
+        background:#FFFFFF;
+        color:#51483D;
+        font:inherit;
+        font-weight:400;
+      }
+
+      .id-contact-form input:focus,
+      .id-contact-form textarea:focus {
+        outline:2px solid #365B64;
+        outline-offset:2px;
+      }
+
+      .id-contact-form textarea {
+        min-height:150px;
+        resize:vertical;
+      }
+
+      .id-contact-form input[type="file"] {
+        font-size:12px;
+        padding:12px;
+      }
+
+      .id-contact-form .id-consent {
+        display:flex;
+        align-items:flex-start;
+        gap:10px;
+        font-weight:400;
+        font-size:12px;
+        line-height:1.7;
+      }
+
+      .id-consent input {
+        flex-shrink:0;
+        margin-top:4px;
+        accent-color:#365B64;
+      }
+
+      .id-contact-submit {
+        border:0;
+        border-radius:40px;
+        padding:17px 30px;
+        background:#365B64;
+        color:#FFFFFF;
+        font:inherit;
+        font-size:12px;
+        font-weight:700;
+        letter-spacing:.08em;
+        cursor:pointer;
+        transition:background .2s;
+      }
+
+      .id-contact-submit:hover {
+        background:#29464D;
+      }
+
+      .id-contact-submit:disabled {
+        opacity:.55;
+        cursor:wait;
+      }
+
+      .id-contact-side {
+        background:#B77F65;
+        color:#29231B;
+        padding:55px 10%;
+        display:flex;
+        flex-direction:column;
+        justify-content:center;
+      }
+
+      .id-contact-side h2,
+      .id-contact-side p {
+        color:inherit;
+      }
+
+      .id-contact-side p {
+        font-size:16px;
+        line-height:1.9;
+      }
+
+      .id-contact-side .id-contact-icon {
+        width:60px;
+        height:60px;
+        color:#29231B;
+        margin:0 0 25px;
+      }
+
+      .id-contact-side hr {
+        border:0;
+        border-top:1px solid #29231B66;
+        width:100%;
+        margin:30px 0;
+      }
+
+      .id-social-link {
+        display:inline-flex;
+        align-items:center;
+        justify-content:center;
+        border:1px solid #29231B;
+        border-radius:40px;
+        padding:14px 22px;
+        color:#29231B;
+        font-size:13px;
+        transition:background .2s,color .2s;
+      }
+
+      .id-social-link:hover {
+        background:#FFFFFF;
+        color:#51483D;
+      }
+
+      .id-contact-status {
+        margin-top:18px;
+        font-size:14px;
+        line-height:1.7;
+      }
+
+      .id-contact-status.success {
+        color:#456345;
+      }
+
+      .id-contact-status.error {
+        color:#A13C35;
+      }
+
+      .id-contact-note {
+        font-size:12px;
+        color:#776C5E;
+      }
+
+      @media(max-width:850px) {
+
+        .id-contact-layout {
+          grid-template-columns:1fr;
+          gap:35px;
+        }
+
+        .id-contact-details {
+          gap:12px;
+        }
+
+      }
+
+      @media(max-width:650px) {
+
+        .id-contact-hero {
+          padding:55px 6%;
+        }
+
+        .id-contact-details {
+          grid-template-columns:1fr;
+          padding:35px 6%;
+        }
+
+        .id-contact-layout {
+          padding:20px 6% 45px;
+        }
+
+        .id-contact-side {
+          padding:40px 8%;
+        }
+
+        .id-contact-submit {
+          width:100%;
+        }
+
+      }
+
+      @media(prefers-reduced-motion:reduce) {
+        .id-contact-card,
+        .id-contact-submit,
+        .id-social-link {
+          transition:none;
+        }
+
+        .id-contact-card:hover {
+          transform:none;
+        }
+      }
+
+    </style>
+  `;
+
+  const icon = path => `
+    <svg class="id-contact-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.3"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true">
+      ${path}
+    </svg>
+  `;
+
+  const phoneIcon = icon(`
+    <path d="M22 16.9v3a2 2 0 0 1-2.2 2
+      18 18 0 0 1-7.9-2.8
+      18 18 0 0 1-5.5-5.5
+      18 18 0 0 1-2.8-8
+      A2 2 0 0 1 5.6 3.4h3
+      a2 2 0 0 1 2 1.7l.5 3
+      a2 2 0 0 1-.6 2.1l-1.3 1.3
+      a14 14 0 0 0 5.5 5.5l1.3-1.3
+      a2 2 0 0 1 2.1-.6l2.2.5
+      a2 2 0 0 1 1.7 1.3z"/>
+  `);
+
+  const mailIcon = icon(`
+    <rect x="2" y="4" width="20" height="16" rx="2"/>
+    <path d="m2 6 10 7L22 6"/>
+  `);
+
+  const locationIcon = icon(`
+    <path d="M20 10c0 6-8 12-8 12S4 16 4 10
+      a8 8 0 1 1 16 0z"/>
+    <circle cx="12" cy="10" r="3"/>
+  `);
+
+  const homeIcon = icon(`
+    <path d="m3 10 9-7 9 7"/>
+    <path d="M5 9v12h14V9"/>
+    <path d="M9 21v-8h6v8"/>
+  `);
+
+  const contactContent = `
+
+    <main class="cms-main">
+
+      <section class="id-contact-hero">
+
+        <div class="cms-eyebrow">
+          INTER DECOR · ИНТЕРИОРЕН ТЕКСТИЛ
+        </div>
+
+        <h1>${e(page.title || "Контакти")}</h1>
+
+        <p>${e(page.subtitle ||
+          "Нека създадем нещо красиво заедно.")}</p>
+
+        <a class="cms-btn" href="#contact-form">
+          СВЪРЖЕТЕ СЕ С НАС
+        </a>
+
+      </section>
+
+      <section class="id-contact-details">
+
+        <article class="id-contact-card">
+
+          ${phoneIcon}
+
+          <h3>Телефон</h3>
+
+          <a href="tel:${phoneHref}">
+            ${phone}
+          </a>
+
+        </article>
+
+        <article class="id-contact-card">
+
+          ${mailIcon}
+
+          <h3>Имейл</h3>
+
+          <a href="mailto:${email}">
+            ${email}
+          </a>
+
+        </article>
+
+        <article class="id-contact-card">
+
+          ${locationIcon}
+
+          <h3>Обслужван район</h3>
+
+          <p>${region}</p>
+
+        </article>
+
+      </section>
+
+      ${page.content ? `
+        <div class="id-contact-description">
+          ${renderContent(page.content)}
+        </div>
+      ` : ""}
+
+      <section class="id-contact-layout" id="contact-form">
+
+        <div class="id-contact-form">
+
+          <div class="cms-eyebrow">
+            ИНДИВИДУАЛЕН ПОДХОД
+          </div>
+
+          <h2>Разкажете ни за Вашия проект</h2>
+
+          <p>
+            Изпратете запитване за пердета,
+            завеси, щори или корнизи.
+            Ще се свържем с Вас за уточняване
+            на подробностите.
+          </p>
+
+          <form id="id-inquiry-form"
+            method="post"
+            action="/api/inquiry"
+            enctype="multipart/form-data">
+
+            <label>
+              Вашето име *
+              <input type="text"
+                name="name"
+                autocomplete="name"
+                maxlength="120"
+                required>
+            </label>
+
+            <label>
+              Телефон
+              <input type="tel"
+                name="phone"
+                autocomplete="tel"
+                maxlength="40">
+            </label>
+
+            <label>
+              Имейл
+              <input type="email"
+                name="email"
+                autocomplete="email"
+                maxlength="200">
+            </label>
+
+            <label>
+              Вашето запитване *
+              <textarea name="message"
+                maxlength="3000"
+                required
+                placeholder="Разкажете ни какво търсите..."></textarea>
+            </label>
+
+            <label>
+              Прикачете снимка
+              <input type="file"
+                name="attachment"
+                accept="image/jpeg,image/png,image/webp,image/avif">
+            </label>
+
+            <p class="id-contact-note">
+              Незадължително. JPG, PNG, WEBP или AVIF.
+              Максимален размер 10 MB.
+            </p>
+
+            <div hidden>
+              <input type="text"
+                name="website"
+                tabindex="-1"
+                autocomplete="off">
+            </div>
+
+            <label class="id-consent">
+
+              <input type="checkbox"
+                name="consent"
+                value="yes"
+                required>
+
+              <span>
+                Съгласен/на съм предоставените от мен
+                лични данни да бъдат обработени
+                за целите на настоящото запитване
+                и обратната връзка с мен.
+              </span>
+
+            </label>
+
+            <button type="submit"
+              class="id-contact-submit">
+              ИЗПРАТЕТЕ ЗАПИТВАНЕ
+            </button>
+
+            <div id="id-contact-status"
+              class="id-contact-status"
+              role="status"
+              aria-live="polite"></div>
+
+          </form>
+
+        </div>
+
+        <aside class="id-contact-side">
+
+          ${homeIcon}
+
+          <h2>Ние идваме при Вас.</h2>
+
+          <p>
+            Вярваме, че най-добрите текстилни решения
+            се създават на място, в естествената
+            атмосфера на Вашия интериор.
+          </p>
+
+          <p>
+            Предлагаме индивидуална консултация,
+            избор на материи и прецизно вземане
+            на размери във Вашия дом или офис.
+          </p>
+
+          <hr>
+
+          <div class="cms-eyebrow">
+            ВАРНА И РЕГИОНА
+          </div>
+
+          <p>
+            Посещения на място
+            след предварителна уговорка.
+          </p>
+
+          ${facebook ? `
+            <a class="id-social-link"
+              href="${e(facebook)}"
+              target="_blank"
+              rel="noopener noreferrer">
+              INTER DECOR във Facebook
+            </a>
+          ` : ""}
+
+        </aside>
+
+      </section>
+
+      ${(Array.isArray(sections) ? sections : [])
+        .map(s => renderSection(s, cms))
+        .join("")}
+
+    </main>
+
+    <script>
+
+      (function(){
+
+        const form =
+          document.getElementById("id-inquiry-form");
+
+        const status =
+          document.getElementById("id-contact-status");
+
+        if (!form || !status) return;
+
+        const submit =
+          form.querySelector('button[type="submit"]');
+
+        function showMessage(message, type) {
+
+          status.textContent = message;
+          status.className =
+            "id-contact-status " + type;
+
+        }
+
+        form.addEventListener("submit", async function(event){
+
+          event.preventDefault();
+
+          if (submit.disabled) return;
+
+          const phone = form.elements.phone.value.trim();
+          const email = form.elements.email.value.trim();
+
+          if (!phone && !email) {
+
+            showMessage(
+              "Моля, въведете телефон или имейл за обратна връзка.",
+              "error"
+            );
+
+            form.elements.phone.focus();
+
+            return;
+          }
+
+          const file =
+            form.elements.attachment.files[0];
+
+          if (file && file.size > 10 * 1024 * 1024) {
+
+            showMessage(
+              "Снимката трябва да бъде до 10 MB.",
+              "error"
+            );
+
+            return;
+          }
+
+          const allowed = [
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+            "image/avif"
+          ];
+
+          if (file && !allowed.includes(file.type)) {
+
+            showMessage(
+              "Моля, изберете снимка във формат JPG, PNG, WEBP или AVIF.",
+              "error"
+            );
+
+            return;
+          }
+
+          submit.disabled = true;
+          submit.textContent = "ИЗПРАЩАНЕ...";
+
+          showMessage("", "");
+
+          try {
+
+            const data = new FormData(form);
+
+            if (!file) {
+              data.delete("attachment");
+            }
+
+            const response = await fetch("/api/inquiry", {
+              method:"POST",
+              body:data
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || result.ok !== true) {
+
+              throw new Error(
+                "Запитването не беше потвърдено."
+              );
+
+            }
+
+            form.reset();
+
+            showMessage(
+              "Благодарим Ви! Вашето запитване е изпратено успешно.",
+              "success"
+            );
+
+          } catch(error) {
+
+            showMessage(
+              "Не получихме потвърждение за изпращането. Моля, свържете се с нас по телефон или опитайте отново.",
+              "error"
+            );
+
+          } finally {
+
+            submit.disabled = false;
+            submit.textContent = "ИЗПРАТЕТЕ ЗАПИТВАНЕ";
+
+          }
+
+        });
+
+      })();
+
+    </script>
+  `;
+
+  return html
+    .replace("</head>", () =>
+      contactStyles + "</head>"
+    )
+    .replace(
+      /<main class="cms-main">[\s\S]*?<\/main>/,
+      () => contactContent
+    )
+    .replace(
+      /<section class="cms-contact">[\s\S]*?<\/section>/,
+      ""
+    );
+
+};
+
+/* END – CONTACT PAGE */
