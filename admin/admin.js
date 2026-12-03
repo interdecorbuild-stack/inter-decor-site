@@ -3993,3 +3993,37 @@ document.addEventListener(
 })();
 
 /* END – SMART SECTION EDITOR */
+
+/* INTER DECOR – AUTO SCROLL TO PAGE EDITOR */
+
+document.addEventListener("click", function(event) {
+
+  const btn = event.target.closest("button");
+
+  if (!btn) return;
+
+  if (!btn.closest(".page-item")) return;
+
+  if (btn.textContent.trim() !== "Редактирай") return;
+
+  requestAnimationFrame(() => {
+
+    const editor = document.getElementById(
+      "pageEditorArea"
+    );
+
+    if (!editor) return;
+
+    editor.style.scrollMarginTop = "110px";
+
+    editor.scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+
+  });
+
+});
+
+/* END – AUTO SCROLL TO PAGE EDITOR */
+
