@@ -1163,3 +1163,217 @@ export async function onRequest(context) {
     );
   }
 }
+
+/* INTER DECOR – WORK PROCESS ICONS */
+
+const originalRenderSection = renderSection;
+
+renderSection = function(s, cms) {
+
+  const isWorkProcess =
+    s &&
+    s.type === "text" &&
+    String(s.subtitle || "").trim().toUpperCase() ===
+      "КАК РАБОТИМ";
+
+  if (!isWorkProcess) {
+    return originalRenderSection(s, cms);
+  }
+
+  if (s.visible === false) return "";
+
+  const items = Array.isArray(s.items) ? s.items : [];
+
+  return `
+    <style>
+
+      .id-process {
+        background:#FFFFFF;
+        color:#51483D;
+        text-align:center;
+        padding:75px 6%;
+      }
+
+      .id-process-inner {
+        max-width:1320px;
+        margin:0 auto;
+      }
+
+      .id-process .cms-eyebrow {
+        color:#8D7550;
+        letter-spacing:.20em;
+      }
+
+      .id-process h2 {
+        font-size:clamp(28px,4vw,46px);
+        margin-bottom:18px;
+      }
+
+      .id-process-intro {
+        max-width:750px;
+        margin:0 auto;
+        line-height:1.8;
+      }
+
+      .id-process-grid {
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:35px;
+        margin-top:45px;
+      }
+
+      .id-process-item {
+        background:transparent;
+        padding:10px 5px;
+        text-align:center;
+        position:relative;
+      }
+
+      .id-process-icon {
+        width:180px;
+        height:180px;
+        max-width:100%;
+        margin:0 auto 20px;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+      }
+
+      .id-process-icon img {
+        display:block;
+        width:100%;
+        height:100%;
+        object-fit:contain;
+        background:transparent;
+        transition:transform .35s ease;
+      }
+
+      .id-process-item:hover .id-process-icon img {
+        transform:translateY(-5px);
+      }
+
+      .id-process-number {
+        display:block;
+        color:#8D7550;
+        font-size:13px;
+        font-weight:600;
+        letter-spacing:.18em;
+        margin-bottom:12px;
+      }
+
+      .id-process-item h3 {
+        font-size:23px;
+        line-height:1.3;
+        margin:0 0 14px;
+        color:inherit;
+      }
+
+      .id-process-item p {
+        font-size:14px;
+        line-height:1.8;
+        margin:0 0 10px;
+        color:inherit;
+      }
+
+      .id-process-line {
+        width:36px;
+        height:2px;
+        background:#B39A70;
+        margin:16px auto;
+      }
+
+      @media(max-width:1000px) {
+
+        .id-process-grid {
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          gap:35px 20px;
+        }
+
+      }
+
+      @media(max-width:650px) {
+
+        .id-process {
+          padding:45px 5%;
+        }
+
+        .id-process-grid {
+          gap:28px 14px;
+          margin-top:30px;
+        }
+
+        .id-process-icon {
+          width:135px;
+          height:135px;
+        }
+
+        .id-process-item h3 {
+          font-size:19px;
+        }
+
+        .id-process-item p {
+          font-size:13px;
+        }
+
+      }
+
+      @media(prefers-reduced-motion:reduce) {
+        .id-process-icon img {
+          transition:none;
+        }
+        .id-process-item:hover .id-process-icon img {
+          transform:none;
+        }
+      }
+
+    </style>
+
+    <section class="cms-section id-process ${
+      s.fullWidth ? "cms-full" : "cms-contained"
+    }" style="${e(sectionStyle(s))}">
+
+      <div class="id-process-inner">
+
+        ${sectionHeading(s)}
+
+        <div class="id-process-intro">
+          ${renderContent(s.content)}
+        </div>
+
+        <div class="id-process-grid">
+
+          ${items.map((item, index) => `
+            <article class="id-process-item">
+
+              <div class="id-process-icon">
+                ${image(item.image, item.title)}
+              </div>
+
+              <span class="id-process-number">
+                ${String(index + 1).padStart(2, "0")}
+              </span>
+
+              <h3>${e(item.title)}</h3>
+
+              <div class="id-process-line"></div>
+
+              ${item.subtitle
+                ? `<p>${e(item.subtitle)}</p>`
+                : ""}
+
+              ${renderContent(item.content)}
+
+            </article>
+          `).join("")}
+
+        </div>
+
+        ${button(s.buttonText, s.buttonUrl)}
+
+      </div>
+
+    </section>
+  `;
+};
+
+/* END – WORK PROCESS ICONS */
