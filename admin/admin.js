@@ -3238,3 +3238,758 @@ document.addEventListener(
 
 /* END – COMPACT MEDIA EDITOR */
 
+
+/* INTER DECOR – SMART SECTION EDITOR */
+
+(function upgradeSectionEditor() {
+
+  const style = document.createElement("style");
+
+  style.textContent = `
+    .id-editor-group {
+      margin:14px 0;
+      border:1px solid #E5DBCB;
+      border-radius:10px;
+      background:#FFFFFF;
+      overflow:hidden;
+    }
+
+    .id-editor-group > summary {
+      padding:15px;
+      cursor:pointer;
+      font-weight:600;
+      color:#51483D;
+      background:#F1E9DC;
+    }
+
+    .id-editor-inner {
+      padding:16px;
+    }
+
+    .id-editor-inner .panel {
+      margin:10px 0;
+    }
+
+    .id-section-title {
+      flex:1;
+      min-width:150px;
+    }
+
+    .id-section-title small {
+      display:block;
+      color:#776C5E;
+      font-weight:400;
+      margin-top:4px;
+    }
+
+    .id-section-status {
+      font-size:11px;
+      color:#657461;
+    }
+
+    .section-card.is-hidden .id-section-status {
+      color:#A15F4D;
+    }
+
+    .section-body[hidden] {
+      display:none !important;
+    }
+
+    .id-section-fields {
+      padding-top:10px;
+    }
+
+    .id-section-fields textarea {
+      min-height:100px;
+    }
+
+    .id-editor-group[open] > summary {
+      background:#E5D6C1;
+    }
+
+    .id-section-add {
+      padding:16px;
+      margin-top:14px;
+      border:1px dashed #B39A70;
+      border-radius:10px;
+    }
+
+    .id-section-add select {
+      flex:1;
+      min-width:180px;
+    }
+  `;
+
+  document.head.append(style);
+
+  function group(title,open = false) {
+
+    const details = node(
+      "details",
+      "id-editor-group"
+    );
+
+    details.open = open;
+
+    const summary = node(
+      "summary",
+      "",
+      title
+    );
+
+    const content = node(
+      "div",
+      "id-editor-inner"
+    );
+
+    details.append(summary,content);
+
+    return {details,content};
+  }
+
+  function smartItems(items,type) {
+
+    const wrap = node("div");
+
+    function draw(openIndex = -1) {
+
+      wrap.replaceChildren();
+
+      items.forEach((item,index) => {
+
+        const card = group(
+          (index + 1) + ". " +
+          (item.title || item.author || "Нов елемент"),
+          index === openIndex
+        );
+
+        const fields = card.content;
+
+        function addField(key,label,options = {}) {
+
+          fields.append(
+            field(
+              label,
+              item[key],
+              value => {
+                item[key] = value;
+
+                if(key === "title" || key === "author") {
+
+                  card.details.firstChild.textContent =
+                    (index + 1) + ". " +
+                    (
+                      item.title ||
+                      item.author ||
+                      "Нов елемент"
+                    );
+                }
+              },
+              options
+            )
+          );
+        }
+
+        if(type === "reviews") {
+
+          addField("author","Име на клиента");
+
+          addField(
+            "content",
+            "Отзив",
+            {type:"textarea"}
+          );
+
+          addField(
+            "rating",
+            "Оценка",
+            {type:"number",min:1,max:5}
+          );
+
+        } else if(type === "prices") {
+
+          addField("title","Услуга или продукт");
+          addField("price","Цена");
+
+          addField(
+            "content",
+            "Допълнително описание",
+            {type:"textarea"}
+          );
+
+        } else {
+
+          addField("title","Заглавие");
+          addField("subtitle","Подзаглавие");
+
+          addField(
+            "content",
+            "Описание",
+            {type:"textarea"}
+          );
+
+          fields.append(
+            mediaField(
+              "Снимка",
+              item.image,
+              value => item.image = value
+            )
+          );
+
+          addField("url","Адрес на страницата");
+          addField("price","Цена (по желание)");
+        }
+
+        fields.append(
+
+          actions(
+
+            button("↑",() => {
+
+              moveItem(items,index,-1);
+              draw(Math.max(0,index - 1));
+
+            },"secondary small"),
+
+            button("↓",() => {
+
+              moveItem(items,index,1);
+
+              draw(
+                Math.min(items.length - 1,index + 1)
+              );
+
+            },"secondary small"),
+
+            button("Изтрий елемента",() => {
+
+              if(confirm("Да изтрия ли елемента?")) {
+
+                items.splice(index,1);
+                draw();
+              }
+
+            },"danger small")
+          )
+        );
+
+        wrap.append(card.details);
+      });
+
+      wrap.append(
+
+        button("+ Добави елемент",() => {
+
+          items.push({
+            id:uid(),
+            title:"",
+            subtitle:"",
+            content:"",
+            image:"",
+            url:"",
+            price:"",
+            author:"",
+            rating:5
+          });
+
+          draw(items.length - 1);
+
+        },"secondary")
+      );
+    }
+
+    draw();
+
+    return wrap;
+  }
+
+  sectionEditor = function(list) {
+
+    const container = node("div");
+
+    const cards = node(
+      "div",
+      "section-list"
+    );
+
+    let activeId = "";
+
+    function draw() {
+
+      cards.replaceChildren();
+
+      if(!list.length) {
+
+        cards.append(
+          empty("Добави първата визуална секция.")
+        );
+      }
+
+      list.forEach((section,index) => {
+
+        const card = node(
+          "article",
+          "section-card"
+        );
+
+        card.classList.toggle(
+          "is-hidden",
+          !section.visible
+        );
+
+        const header = node(
+          "div",
+          "section-header"
+        );
+
+        const titleBox = node(
+          "div",
+          "id-section-title"
+        );
+
+        const title = node("strong");
+
+        const description = node("small");
+
+        const status = node(
+          "span",
+          "id-section-status"
+        );
+
+        function updateTitle() {
+
+          title.textContent =
+            (index + 1) + ". " +
+            (
+              SECTION_TYPES[section.type] ||
+              section.type
+            );
+
+          description.textContent =
+            section.title || "Без заглавие";
+
+          status.textContent =
+            section.visible
+              ? "● Видима"
+              : "● Скрита";
+
+          card.classList.toggle(
+            "is-hidden",
+            !section.visible
+          );
+        }
+
+        updateTitle();
+
+        titleBox.append(
+          title,
+          description,
+          status
+        );
+
+        const body = node(
+          "div",
+          "section-body"
+        );
+
+        body.hidden = activeId !== section.id;
+
+        const edit = button(
+          body.hidden ? "Редактирай" : "Сгъни",
+          () => {
+
+            activeId = body.hidden
+              ? section.id
+              : "";
+
+            draw();
+
+          },
+          "secondary small"
+        );
+
+        header.append(
+
+          titleBox,
+
+          actions(
+
+            edit,
+
+            button("↑",() => {
+
+              moveItem(list,index,-1);
+              draw();
+
+            },"secondary small"),
+
+            button("↓",() => {
+
+              moveItem(list,index,1);
+              draw();
+
+            },"secondary small"),
+
+            button("Копирай",() => {
+
+              const copy = clone(section);
+
+              copy.id = uid();
+
+              copy.items.forEach(item => {
+                item.id = uid();
+              });
+
+              list.splice(index + 1,0,copy);
+
+              activeId = copy.id;
+
+              draw();
+
+            },"secondary small"),
+
+            button("Изтрий",() => {
+
+              if(confirm("Да изтрия ли секцията?")) {
+
+                list.splice(index,1);
+
+                activeId = "";
+
+                draw();
+              }
+
+            },"danger small")
+          )
+        );
+
+        if(!body.hidden) {
+
+          body.append(
+
+            checkbox(
+              "Показвай секцията в сайта",
+              section.visible,
+              value => {
+                section.visible = value;
+                updateTitle();
+              }
+            ),
+
+            field(
+              "Тип секция",
+              section.type,
+              value => {
+                section.type = value;
+                draw();
+              },
+              {choices:SECTION_TYPES}
+            )
+          );
+
+          const type = section.type;
+
+          const main = group(
+            "Основно съдържание",
+            true
+          );
+
+          const content = main.content;
+
+          function addField(key,label,options = {}) {
+
+            content.append(
+
+              field(
+                label,
+                section[key],
+                value => {
+
+                  section[key] = value;
+
+                  if(key === "title") {
+                    updateTitle();
+                  }
+                },
+                options
+              )
+            );
+          }
+
+          if(!["divider","spacer"].includes(type)) {
+
+            addField("title","Заглавие");
+
+            addField("subtitle","Подзаглавие");
+
+            addField(
+              "content",
+              "Съдържание",
+              {type:"textarea"}
+            );
+          }
+
+          if([
+            "hero",
+            "image",
+            "image-left",
+            "image-right",
+            "banner"
+          ].includes(type)) {
+
+            content.append(
+
+              mediaField(
+                "Основна снимка",
+                section.image,
+                value => section.image = value
+              )
+            );
+          }
+
+          if(type === "video") {
+
+            content.append(
+
+              mediaField(
+                "Видео файл",
+                section.video,
+                value => section.video = value,
+                true
+              )
+            );
+
+            addField(
+              "videoUrl",
+              "Външен адрес на видео"
+            );
+          }
+
+          if(["gallery","slider"].includes(type)) {
+
+            content.append(
+              galleryPicker(section.images)
+            );
+          }
+
+          if(![
+            "divider",
+            "spacer",
+            "categories"
+          ].includes(type)) {
+
+            const buttons = group(
+              "Настройки на бутона"
+            );
+
+            buttons.content.append(
+
+              field(
+                "Текст на бутона",
+                section.buttonText,
+                value => section.buttonText = value
+              ),
+
+              field(
+                "Адрес на бутона",
+                section.buttonUrl,
+                value => section.buttonUrl = value
+              )
+            );
+
+            content.append(buttons.details);
+          }
+
+          if(!["divider","spacer"].includes(type)) {
+
+            body.append(main.details);
+          }
+
+          if([
+            "categories",
+            "reviews",
+            "prices",
+            "text",
+            "projects",
+            "blog"
+          ].includes(type)) {
+
+            const items = group(
+              type === "categories"
+                ? "Продуктови карти"
+                : type === "prices"
+                  ? "Услуги и цени"
+                  : type === "reviews"
+                    ? "Клиентски отзиви"
+                    : "Допълнителни елементи",
+              type === "categories"
+            );
+
+            items.content.append(
+              smartItems(section.items,type)
+            );
+
+            body.append(items.details);
+          }
+
+          const visual = group(
+            "Визуални настройки"
+          );
+
+          const settings = visual.content;
+
+          settings.append(
+
+            field(
+              "Цвят на фона",
+              section.background || "#FFFFFF",
+              value => section.background = value,
+              {type:"color"}
+            ),
+
+            field(
+              "Цвят на текста",
+              section.textColor || "#51483D",
+              value => section.textColor = value,
+              {type:"color"}
+            ),
+
+            button(
+              "Възстанови стандартните цветове",
+              () => {
+
+                section.background = "";
+                section.textColor = "";
+
+                draw();
+
+              },
+              "secondary small"
+            ),
+
+            field(
+              "Подравняване",
+              section.alignment,
+              value => section.alignment = value,
+              {
+                choices:{
+                  left:"Вляво",
+                  center:"Центрирано",
+                  right:"Вдясно"
+                }
+              }
+            ),
+
+            field(
+              "Вътрешно отстояние",
+              section.padding,
+              value => section.padding = value,
+              {type:"number",min:0,max:160}
+            ),
+
+            field(
+              "Височина",
+              section.height,
+              value => section.height = value,
+              {type:"number",min:100,max:1000}
+            ),
+
+            checkbox(
+              "Пълна ширина",
+              section.fullWidth,
+              value => section.fullWidth = value
+            )
+          );
+
+          if([
+            "categories",
+            "gallery",
+            "slider",
+            "text",
+            "projects",
+            "blog",
+            "reviews"
+          ].includes(type)) {
+
+            settings.append(
+
+              field(
+                "Брой колони",
+                section.columns,
+                value => section.columns = value,
+                {type:"number",min:1,max:4}
+              )
+            );
+          }
+
+          if(type === "slider") {
+
+            settings.append(
+
+              checkbox(
+                "Автоматично възпроизвеждане",
+                section.autoplay,
+                value => section.autoplay = value
+              ),
+
+              field(
+                "Интервал на слайдера (ms)",
+                section.interval,
+                value => section.interval = value,
+                {type:"number",min:2000,max:15000}
+              )
+            );
+          }
+
+          body.append(visual.details);
+        }
+
+        card.append(header,body);
+
+        cards.append(card);
+      });
+    }
+
+    const select = document.createElement("select");
+
+    Object.entries(SECTION_TYPES).forEach(
+      ([key,label]) => {
+
+        select.add(new Option(label,key));
+      }
+    );
+
+    const add = node(
+      "div",
+      "id-section-add"
+    );
+
+    add.append(
+
+      actions(
+
+        select,
+
+        button("+ Добави секция",() => {
+
+          const section = newSection(select.value);
+
+          list.push(section);
+
+          activeId = section.id;
+
+          draw();
+        })
+      )
+    );
+
+    container.append(cards,add);
+
+    draw();
+
+    return container;
+  };
+
+})();
+
+/* END – SMART SECTION EDITOR */
