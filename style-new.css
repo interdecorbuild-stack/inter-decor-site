@@ -363,3 +363,10 @@ main,
   background: #F1E9DC !important;
   border-color: #F1E9DC !important;
 }
+/* Бял текст в контактната секция */
+.home-contact,
+.home-contact h2,
+.home-contact p,
+.home-contact .section-topline {
+  color: #FFFFFF !important;
+}
