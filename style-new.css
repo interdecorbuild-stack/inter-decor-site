@@ -1,16 +1,80 @@
 
-/* INTER DECOR – светъл премиум дизайн */
+/* INTER DECOR – ШАМПАНСКО И ЗЛАТО */
 
-/* Основни цветове */
+/* Основна цветова палитра */
 :root {
-  --ink: #292923;
-  --muted: #777064;
-  --cream: #F7F4ED;
-  --paper: #FBFAF7;
-  --sand: #E7DED0;
-  --accent: #A99579;
-  --accent-dark: #89775F;
-  --line: #DED3C2;
+  --ink: #51483D;
+  --muted: #776C5E;
+  --cream: #F1E9DC;
+  --paper: #FFFFFF;
+  --sand: #D8C6A8;
+  --accent: #B39A70;
+  --accent-dark: #8D7550;
+  --line: #E5DBCB;
+  --button-text: #29231B;
+}
+
+/* Основен фон */
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Горна навигация */
+.site-header {
+  background: var(--paper) !important;
+  border-bottom: 1px solid var(--line);
+}
+
+.site-nav a {
+  color: var(--ink);
+  transition: color .25s ease;
+}
+
+.site-nav a:hover {
+  color: var(--accent-dark);
+}
+
+/* Начална водеща секция */
+.hero-new,
+.hero-copy {
+  background: var(--paper);
+}
+
+.hero-copy h1 {
+  color: var(--ink);
+}
+
+.hero-copy h1 em {
+  color: var(--accent-dark);
+}
+
+.hero-copy > p:not(.eyebrow) {
+  color: var(--muted);
+}
+
+.hero-stamp {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+/* Основни секции */
+.section-wrap {
+  background: var(--paper);
+}
+
+.section-heading h2 {
+  color: var(--ink);
+}
+
+.section-heading p {
+  color: var(--muted);
+}
+
+.section-topline,
+.eyebrow {
+  color: var(--accent-dark);
 }
 
 /* Основни бутони */
@@ -20,7 +84,7 @@
   align-items: center;
   justify-content: center;
   background: var(--accent) !important;
-  color: #fff !important;
+  color: var(--button-text) !important;
   border: 1px solid var(--accent) !important;
   border-radius: 40px !important;
   padding: 14px 27px !important;
@@ -35,8 +99,9 @@
 .header-action:hover {
   background: var(--accent-dark) !important;
   border-color: var(--accent-dark) !important;
+  color: #FFFFFF !important;
   transform: translateY(-2px);
-  box-shadow: 0 7px 18px #89775F30;
+  box-shadow: 0 7px 18px #8D755030;
 }
 
 /* Вторични бутони */
@@ -45,7 +110,7 @@
   align-items: center;
   justify-content: center;
   background: transparent !important;
-  color: #665B4C !important;
+  color: var(--ink) !important;
   border: 1px solid var(--accent) !important;
   border-radius: 40px !important;
   padding: 14px 27px !important;
@@ -57,53 +122,23 @@
 
 .outline-btn:hover {
   background: var(--accent) !important;
-  color: #fff !important;
+  color: var(--button-text) !important;
   transform: translateY(-2px);
 }
 
 /* Текстови връзки */
 .text-link {
-  color: #82715B;
-  border-bottom-color: #B9A58B;
+  color: var(--accent-dark);
+  border-bottom-color: var(--accent);
   transition: all .3s ease;
 }
 
 .text-link:hover {
-  color: var(--accent-dark);
+  color: var(--ink);
   letter-spacing: .1em;
 }
 
-/* Светла информационна секция */
-.banner-strip {
-  background: #E8E1D6 !important;
-  color: var(--ink) !important;
-}
-
-.banner-strip .section-topline {
-  color: #927D62;
-}
-
-.banner-strip p:not(.section-topline) {
-  color: #70685D !important;
-}
-
-/* Светъл футър */
-.site-footer {
-  background: #F4F1E9 !important;
-  color: var(--ink) !important;
-  border-top: 1px solid var(--line);
-}
-
-.site-footer small,
-.site-footer nav a {
-  color: #777064 !important;
-}
-
-.site-footer nav a:hover {
-  color: var(--accent-dark) !important;
-}
-
-/* По-меки категорийни блокове */
+/* Продуктови категории */
 .category-image {
   transition: transform .4s ease, filter .4s ease;
 }
@@ -113,22 +148,89 @@
   transform: translateY(-5px);
 }
 
-/* По-елегантна навигация */
-.site-nav a {
-  transition: color .25s ease;
+.category-info {
+  background: var(--paper);
 }
 
-.site-nav a:hover {
+.category-info p {
+  color: var(--muted);
+}
+
+/* Основен банер */
+.banner-strip {
+  background: var(--cream) !important;
+  color: var(--ink) !important;
+}
+
+.banner-strip .section-topline {
   color: var(--accent-dark);
 }
 
-/* По-меки цветове в контактната секция */
+.banner-strip p:not(.section-topline) {
+  color: var(--muted) !important;
+}
+
+/* От идеята до готовия резултат */
+.feature-row {
+  background: var(--paper);
+}
+
+.feature-copy {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.feature-copy p {
+  color: var(--muted);
+}
+
+/* Реализирани проекти */
+.project-grid .gallery-card {
+  background: var(--paper);
+}
+
+.gallery-card h3 {
+  color: var(--ink);
+}
+
+.gallery-card p {
+  color: var(--muted);
+}
+
+/* Блог секция */
+.blog-teaser {
+  background: var(--cream);
+  color: var(--ink);
+}
+
+.blog-teaser p {
+  color: var(--muted);
+}
+
+/* Контактна секция */
 .home-contact {
-  background: #E8E1D6;
+  background: var(--cream);
+  color: var(--ink);
 }
 
 .home-contact p {
-  color: #70685D;
+  color: var(--muted);
+}
+
+/* Светъл футър */
+.site-footer {
+  background: var(--paper) !important;
+  color: var(--ink) !important;
+  border-top: 1px solid var(--line);
+}
+
+.site-footer small,
+.site-footer nav a {
+  color: var(--muted) !important;
+}
+
+.site-footer nav a:hover {
+  color: var(--accent-dark) !important;
 }
 
 /* Мобилни устройства */
