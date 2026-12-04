@@ -2,6 +2,7 @@
 import { readCMS, getPageSections } from "./api/cms-core.js";
 
 function escapeHtml(value) {
+  
   return String(value ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -3767,15 +3768,7 @@ interiorProjectDetailHtml = function(project,cms) {
 
         }).join("")}
 
-        ${additionalPhotos.length
-          ? compactRoomGallery({
-
-              title:"Допълнителни фотографии",
-              images:additionalPhotos,
-              visible:true
-
-            })
-          : ""}
+    
 
       </div>
 
