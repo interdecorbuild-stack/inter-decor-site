@@ -2705,3 +2705,563 @@ function interiorProjectDetailHtml(project,cms) {
 }
 
 /* END – PREMIUM PROJECTS */
+/* INTER DECOR – PHOTO PROTECTION AND LIGHTBOX */
+
+const photoProtectionBlock = `
+
+<style>
+
+.cms-main img,
+.cms-brand img,
+#id-lightbox img {
+  -webkit-user-drag:none;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+}
+
+.cms-gallery-photo {
+  cursor:zoom-in;
+  -webkit-touch-callout:none;
+}
+
+#id-lightbox {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  padding:0;
+  border:0;
+  background:#191918;
+  color:#FFFFFF;
+  overflow:hidden;
+}
+
+#id-lightbox::backdrop {
+  background:#191918;
+}
+
+#id-lightbox[open] {
+  display:flex;
+  flex-direction:column;
+}
+
+.id-lightbox-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:15px 25px;
+  flex-shrink:0;
+}
+
+.id-lightbox-brand {
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:19px;
+  letter-spacing:.15em;
+  color:#D8C6A8;
+}
+
+#id-lightbox button {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:46px;
+  height:46px;
+  flex-shrink:0;
+  padding:0;
+  background:#FFFFFF12;
+  border:1px solid #FFFFFF30;
+  border-radius:50%;
+  color:#FFFFFF;
+  font-size:28px;
+  cursor:pointer;
+}
+
+#id-lightbox button:hover {
+  background:#FFFFFF30;
+}
+
+#id-lightbox button:focus-visible {
+  outline:2px solid #D8C6A8;
+  outline-offset:3px;
+}
+
+#id-lightbox button:disabled {
+  opacity:.25;
+  cursor:default;
+}
+
+.id-lightbox-stage {
+  display:grid;
+  grid-template-columns:46px minmax(0,1fr) 46px;
+  align-items:center;
+  gap:20px;
+  flex:1;
+  min-height:0;
+  padding:10px 25px;
+}
+
+.id-lightbox-picture {
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+}
+
+#id-lightbox-image {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  pointer-events:none;
+}
+
+.id-lightbox-watermark {
+  position:absolute;
+  right:15px;
+  bottom:15px;
+  padding:8px 12px;
+  color:#D8C6A8;
+  background:#19191899;
+  font-size:12px;
+  letter-spacing:.12em;
+  pointer-events:none;
+}
+
+.id-lightbox-footer {
+  flex-shrink:0;
+  text-align:center;
+  padding:15px 20px 22px;
+}
+
+#id-lightbox-caption {
+  font-size:15px;
+  color:#FFFFFF;
+  margin-bottom:8px;
+}
+
+#id-lightbox-counter {
+  font-size:12px;
+  letter-spacing:.15em;
+  color:#D8C6A8;
+}
+
+@media(max-width:650px) {
+
+  .id-lightbox-header {
+    padding:12px 15px;
+  }
+
+  .id-lightbox-brand {
+    font-size:15px;
+  }
+
+  .id-lightbox-stage {
+    grid-template-columns:34px minmax(0,1fr) 34px;
+    gap:5px;
+    padding:5px;
+  }
+
+  #id-lightbox button {
+    width:34px;
+    height:34px;
+    font-size:22px;
+  }
+
+  .id-lightbox-watermark {
+    font-size:9px;
+    right:5px;
+    bottom:5px;
+  }
+
+}
+
+</style>
+
+<dialog id="id-lightbox"
+  aria-label="Фотогалерия INTER DECOR">
+
+  <div class="id-lightbox-header">
+
+    <div class="id-lightbox-brand">
+      INTER DECOR
+    </div>
+
+    <button type="button"
+      id="id-lightbox-close"
+      aria-label="Затвори">
+      ×
+    </button>
+
+  </div>
+
+  <div class="id-lightbox-stage">
+
+    <button type="button"
+      id="id-lightbox-prev"
+      aria-label="Предходна снимка">
+      ‹
+    </button>
+
+    <div class="id-lightbox-picture">
+
+      <img id="id-lightbox-image"
+        alt=""
+        draggable="false">
+
+      <div class="id-lightbox-watermark">
+        © INTER DECOR
+      </div>
+
+    </div>
+
+    <button type="button"
+      id="id-lightbox-next"
+      aria-label="Следваща снимка">
+      ›
+    </button>
+
+  </div>
+
+  <div class="id-lightbox-footer">
+
+    <div id="id-lightbox-caption"></div>
+
+    <div id="id-lightbox-counter"
+      aria-live="polite"></div>
+
+  </div>
+
+</dialog>
+
+<script>
+
+(function(){
+
+  const viewer =
+    document.getElementById("id-lightbox");
+
+  const photo =
+    document.getElementById("id-lightbox-image");
+
+  const caption =
+    document.getElementById("id-lightbox-caption");
+
+  const counter =
+    document.getElementById("id-lightbox-counter");
+
+  const previous =
+    document.getElementById("id-lightbox-prev");
+
+  const next =
+    document.getElementById("id-lightbox-next");
+
+  const close =
+    document.getElementById("id-lightbox-close");
+
+  if (!viewer || !photo) return;
+
+  let pictures = [];
+  let current = 0;
+  let previousOverflow = "";
+  let openingElement = null;
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  function showPhoto(index) {
+
+    if (!pictures.length) return;
+
+    current =
+      (index + pictures.length) % pictures.length;
+
+    const item = pictures[current];
+
+    photo.src = item.src;
+    photo.alt = item.alt;
+
+    caption.textContent = item.alt;
+
+    counter.textContent =
+      (current + 1) + " / " + pictures.length;
+
+    previous.disabled = pictures.length < 2;
+    next.disabled = pictures.length < 2;
+
+  }
+
+  function openGallery(items, index, trigger) {
+
+    if (!items.length || viewer.open) return;
+
+    pictures = items;
+    openingElement = trigger;
+
+    previousOverflow =
+      document.body.style.overflow;
+
+    showPhoto(index);
+
+    viewer.showModal();
+
+    document.body.style.overflow = "hidden";
+
+    close.focus();
+
+  }
+
+  function closeGallery() {
+
+    if (viewer.open) viewer.close();
+
+  }
+
+  viewer.addEventListener("close", function(){
+
+    document.body.style.overflow =
+      previousOverflow;
+
+    photo.removeAttribute("src");
+
+    if (openingElement) {
+      openingElement.focus();
+    }
+
+  });
+
+  document.querySelectorAll(
+    ".cms-gallery-photo"
+  ).forEach(function(link){
+
+    const source = link.getAttribute("href");
+
+    if (!source) return;
+
+    link.dataset.photoSource = source;
+
+    link.removeAttribute("href");
+    link.removeAttribute("target");
+
+    link.setAttribute("role","button");
+    link.setAttribute("tabindex","0");
+
+    link.setAttribute(
+      "aria-label",
+      "Разгледай снимката"
+    );
+
+  });
+
+  function openFromLink(link) {
+
+    const group = link.closest(
+      ".cms-gallery, .id-project-detail-gallery"
+    ) || link.parentElement;
+
+    const links = Array.from(
+      group.querySelectorAll(
+        ".cms-gallery-photo[data-photo-source]"
+      )
+    );
+
+    const items = links.map(function(item){
+
+      const img = item.querySelector("img");
+
+      return {
+        src:item.dataset.photoSource,
+        alt:img ? img.alt : ""
+      };
+
+    });
+
+    openGallery(
+      items,
+      links.indexOf(link),
+      link
+    );
+
+  }
+
+  document.addEventListener("click",function(event){
+
+    const link = event.target.closest(
+      ".cms-gallery-photo[data-photo-source]"
+    );
+
+    if (link) {
+
+      event.preventDefault();
+
+      openFromLink(link);
+
+    }
+
+  });
+
+  document.addEventListener("keydown",function(event){
+
+    if (viewer.open) {
+
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        showPhoto(current - 1);
+      }
+
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        showPhoto(current + 1);
+      }
+
+      return;
+
+    }
+
+    const link = event.target.closest(
+      ".cms-gallery-photo[data-photo-source]"
+    );
+
+    if (
+      link &&
+      (event.key === "Enter" || event.key === " ")
+    ) {
+
+      event.preventDefault();
+
+      openFromLink(link);
+
+    }
+
+  });
+
+  close.addEventListener("click",closeGallery);
+
+  previous.addEventListener("click",function(){
+
+    showPhoto(current - 1);
+
+  });
+
+  next.addEventListener("click",function(){
+
+    showPhoto(current + 1);
+
+  });
+
+  viewer.addEventListener("touchstart",function(event){
+
+    touchStartX = event.changedTouches[0].clientX;
+    touchStartY = event.changedTouches[0].clientY;
+
+  },{passive:true});
+
+  viewer.addEventListener("touchend",function(event){
+
+    const dx =
+      event.changedTouches[0].clientX - touchStartX;
+
+    const dy =
+      event.changedTouches[0].clientY - touchStartY;
+
+    if (
+      Math.abs(dx) > 50 &&
+      Math.abs(dx) > Math.abs(dy)
+    ) {
+
+      showPhoto(current + (dx < 0 ? 1 : -1));
+
+    }
+
+  },{passive:true});
+
+  function isProtectedPhoto(target) {
+
+    return target instanceof Element &&
+      target.closest(
+        "img, .cms-gallery-photo, " +
+        ".cms-banner-inner.with-photo, " +
+        "#id-lightbox"
+      );
+
+  }
+
+  document.addEventListener(
+    "contextmenu",
+    function(event){
+
+      if (isProtectedPhoto(event.target)) {
+        event.preventDefault();
+      }
+
+    }
+  );
+
+  document.addEventListener(
+    "dragstart",
+    function(event){
+
+      if (isProtectedPhoto(event.target)) {
+        event.preventDefault();
+      }
+
+    }
+  );
+
+  document.querySelectorAll("img")
+    .forEach(function(img){
+
+      img.draggable = false;
+
+    });
+
+})();
+
+</script>
+
+`;
+
+function addPhotoProtection(html) {
+
+  if (html.includes('id="id-lightbox"')) {
+    return html;
+  }
+
+  return html.replace(
+    "</body>",
+    () => photoProtectionBlock + "</body>"
+  );
+
+}
+
+const pageHtmlBeforePhotoProtection = pageHtml;
+
+pageHtml = function(page,cms,sections) {
+
+  return addPhotoProtection(
+    pageHtmlBeforePhotoProtection(
+      page,cms,sections
+    )
+  );
+
+};
+
+const projectHtmlBeforePhotoProtection =
+  interiorProjectDetailHtml;
+
+interiorProjectDetailHtml = function(project,cms) {
+
+  return addPhotoProtection(
+    projectHtmlBeforePhotoProtection(
+      project,cms
+    )
+  );
+
+};
+
+/* END – PHOTO PROTECTION AND LIGHTBOX */
