@@ -4064,3 +4064,67 @@ pageHtml = function(page, cms, sections) {
 };
 
 /* END – PREMIUM SERVICES DESIGN */
+/* INTER DECOR – COMPACT SERVICES HEADER */
+
+const previousCompactServicesHtml = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+
+  const html = previousCompactServicesHtml(
+    page, cms, sections
+  );
+
+  if (page.slug !== "services") return html;
+
+  return html.replace("</head>", `
+    <style>
+
+      .cms-page-hero {
+        padding:20px 5% !important;
+        min-height:0 !important;
+        border-radius:18px !important;
+      }
+
+      .cms-page-hero .cms-hero-copy {
+        padding:0 !important;
+        min-height:0 !important;
+      }
+
+      .cms-page-hero .cms-title {
+        font-size:clamp(28px,3vw,40px) !important;
+        line-height:1.2 !important;
+        margin:8px 0 !important;
+      }
+
+      .cms-page-hero .cms-title::after {
+        width:55px;
+        margin:10px auto !important;
+      }
+
+      .cms-page-hero .cms-eyebrow {
+        font-size:10px;
+        margin:0 !important;
+      }
+
+      .cms-page-hero .cms-subtitle {
+        font-size:15px !important;
+        margin:8px auto 0 !important;
+      }
+
+      .cms-intro {
+        padding:20px 5% !important;
+      }
+
+      @media(max-width:650px) {
+        .cms-page-hero {
+          padding:18px 4% !important;
+        }
+      }
+
+    </style>
+    </head>
+  `);
+
+};
+
+/* END – COMPACT SERVICES HEADER */
