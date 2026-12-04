@@ -3822,3 +3822,245 @@ interiorProjectDetailHtml = function(project,cms) {
 };
 
 /* END – COMPACT ROUNDED PORTFOLIO */
+/* INTER DECOR – PREMIUM SERVICES DESIGN */
+
+const previousServicesPageHtml = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+
+  const html = previousServicesPageHtml(
+    page, cms, sections
+  );
+
+  if (page.slug !== "services") return html;
+
+  const servicesStyles = `
+    <style>
+
+      /* ЗАГЛАВНА СЕКЦИЯ */
+
+      .cms-page-hero {
+        max-width:1320px !important;
+        width:92%;
+        margin:15px auto 0 !important;
+        padding:45px 6% !important;
+        background:#F1E9DC !important;
+        border:1px solid #E5DBCB;
+        border-radius:24px;
+        text-align:center;
+        box-sizing:border-box;
+      }
+
+      .cms-page-hero .cms-title {
+        color:#51483D;
+      }
+
+      .cms-page-hero .cms-subtitle {
+        color:#776C5E;
+      }
+
+      .cms-page-hero .cms-title::after {
+        content:"";
+        display:block;
+        width:85px;
+        height:1px;
+        background:#B39A70;
+        margin:22px auto;
+      }
+
+      /* ВЪВЕЖДАЩ ТЕКСТ */
+
+      .cms-intro {
+        width:90%;
+        max-width:1050px !important;
+        margin:0 auto !important;
+        padding:30px 5% !important;
+        text-align:center;
+        line-height:1.9;
+        color:#51483D;
+        box-sizing:border-box;
+      }
+
+      /* ЧЕТИРИТЕ СТЪПКИ */
+
+      .id-process {
+        max-width:1440px;
+        width:94%;
+        margin:0 auto 30px !important;
+        padding:25px 2% 35px !important;
+        box-sizing:border-box;
+      }
+
+      .id-process-grid {
+        display:grid;
+        grid-template-columns:repeat(4,minmax(0,1fr));
+        gap:18px !important;
+        margin-top:30px !important;
+        align-items:stretch;
+      }
+
+      .id-process-item {
+        border:1px solid #E5DBCB;
+        border-radius:22px;
+        padding:26px 18px !important;
+        box-sizing:border-box;
+        min-width:0;
+        overflow-wrap:break-word;
+        transition:box-shadow .3s ease;
+      }
+
+      .id-process-item:nth-child(4n+1) {
+        background:#F1E9DC;
+        color:#51483D;
+        border-color:#DED0BA;
+      }
+
+      .id-process-item:nth-child(4n+2) {
+        background:#E5EAE2;
+        color:#465542;
+        border-color:#CBD5C6;
+      }
+
+      .id-process-item:nth-child(4n+3) {
+        background:#E4ECEE;
+        color:#365B64;
+        border-color:#C8D9DD;
+      }
+
+      .id-process-item:nth-child(4n+4) {
+        background:#F1E3DA;
+        color:#805744;
+        border-color:#E1C9BA;
+      }
+
+      .id-process-item:hover {
+        box-shadow:0 8px 24px rgba(81,72,61,.10);
+      }
+
+      .id-process-icon {
+        width:155px !important;
+        height:155px !important;
+        margin:0 auto 15px !important;
+      }
+
+      .id-process-item h3 {
+        font-size:22px !important;
+        line-height:1.35;
+        color:inherit !important;
+      }
+
+      .id-process-item p {
+        color:inherit !important;
+        font-size:14px;
+        line-height:1.75;
+      }
+
+      .id-process-number {
+        color:#8D7550 !important;
+      }
+
+      .id-process-line {
+        background:#B39A70;
+        width:42px;
+        height:1px;
+      }
+
+      /* ДОПЪЛНИТЕЛНИ СЕКЦИИ */
+
+      .cms-main > .cms-section:not(.id-process) {
+        max-width:1320px;
+        width:92%;
+        margin:20px auto !important;
+        border-radius:22px;
+        overflow:hidden;
+        box-sizing:border-box;
+      }
+
+      /* ФИНАЛЕН КОНТАКТЕН БАНЕР */
+
+      .cms-contact {
+        max-width:1320px;
+        width:92%;
+        margin:20px auto 35px !important;
+        padding:45px 6% !important;
+        background:#657461 !important;
+        border-radius:24px;
+        color:#FFFFFF;
+        box-sizing:border-box;
+      }
+
+      .cms-contact h2,
+      .cms-contact p {
+        color:#FFFFFF !important;
+      }
+
+      /* ТАБЛЕТИ */
+
+      @media(max-width:1000px) {
+
+        .id-process-grid {
+          grid-template-columns:repeat(2,minmax(0,1fr));
+          gap:16px !important;
+        }
+
+      }
+
+      /* МОБИЛНИ УСТРОЙСТВА */
+
+      @media(max-width:650px) {
+
+        .cms-page-hero {
+          padding:30px 5% !important;
+          border-radius:18px;
+        }
+
+        .cms-intro {
+          padding:22px 3% !important;
+        }
+
+        .id-process-grid {
+          gap:10px !important;
+        }
+
+        .id-process-item {
+          padding:18px 10px !important;
+          border-radius:16px;
+        }
+
+        .id-process-icon {
+          width:105px !important;
+          height:105px !important;
+        }
+
+        .id-process-item h3 {
+          font-size:18px !important;
+        }
+
+        .id-process-item p {
+          font-size:13px;
+        }
+
+        .cms-contact {
+          padding:35px 5% !important;
+          border-radius:18px;
+        }
+
+      }
+
+      @media(prefers-reduced-motion:reduce) {
+        .id-process-item {
+          transition:none;
+        }
+      }
+
+    </style>
+  `;
+
+  return html.replace(
+    "</head>",
+    servicesStyles + "</head>"
+  );
+
+};
+
+/* END – PREMIUM SERVICES DESIGN */
