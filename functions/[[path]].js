@@ -3265,3 +3265,567 @@ interiorProjectDetailHtml = function(project,cms) {
 };
 
 /* END – PHOTO PROTECTION AND LIGHTBOX */
+/* INTER DECOR – COMPACT ROUNDED PORTFOLIO */
+
+const compactPortfolioStyles = `
+<style>
+
+.id-projects-hero {
+  max-width:1200px;
+  margin:12px auto 0;
+  padding:30px 5% !important;
+  border-radius:20px;
+}
+
+.id-projects-hero h1 {
+  font-size:clamp(28px,4vw,42px) !important;
+  margin:8px 0 12px !important;
+}
+
+.id-projects-hero h1::after {
+  margin:15px auto 0 !important;
+}
+
+.id-projects-hero p {
+  font-size:14px !important;
+  margin:10px auto 0;
+}
+
+.id-projects-intro {
+  max-width:850px !important;
+  padding:22px 5% 5px !important;
+  font-size:14px;
+  line-height:1.7;
+}
+
+.id-projects-list {
+  max-width:1200px !important;
+  padding:25px 4% 45px !important;
+}
+
+.id-projects-grid {
+  grid-template-columns:
+    repeat(3,minmax(0,1fr)) !important;
+  gap:20px !important;
+}
+
+.id-project-card {
+  border:1px solid #E5DBCB !important;
+  border-radius:18px !important;
+  background:#FFFFFF !important;
+  padding:8px !important;
+  overflow:hidden;
+  box-shadow:0 4px 18px #51483D08 !important;
+  transition:border-color .25s,box-shadow .25s;
+}
+
+.id-project-card:hover {
+  border-color:#B39A70 !important;
+  box-shadow:0 6px 22px #51483D15 !important;
+}
+
+.id-project-photo {
+  aspect-ratio:4/3 !important;
+  border-radius:12px !important;
+  overflow:hidden;
+}
+
+.id-project-copy {
+  padding:16px 12px !important;
+}
+
+.id-project-copy h2 {
+  font-size:23px !important;
+  line-height:1.3;
+}
+
+.id-project-copy p {
+  font-size:13px !important;
+  line-height:1.6 !important;
+}
+
+.id-project-category {
+  font-size:10px !important;
+  margin-bottom:8px !important;
+}
+
+.id-compact-project {
+  max-width:960px;
+  margin:0 auto;
+  padding:22px 4% 40px;
+}
+
+.id-compact-description {
+  text-align:center;
+  font-size:14px;
+  line-height:1.8;
+  margin:0 auto 20px;
+}
+
+.id-room-gallery.cms-gallery {
+  display:block !important;
+  margin:0 0 14px !important;
+}
+
+.id-room-card.cms-gallery-photo {
+  display:grid !important;
+  grid-template-columns:190px minmax(0,1fr) 32px;
+  align-items:center;
+  gap:22px;
+  padding:10px;
+  border:1px solid #E5DBCB;
+  border-radius:18px;
+  background:#FFFFFF;
+  text-align:left;
+  color:#51483D;
+  cursor:pointer;
+  transition:background .25s,border-color .25s;
+}
+
+.id-room-card:hover {
+  background:#FBF9F5;
+  border-color:#B39A70;
+}
+
+.id-room-card:focus-visible {
+  outline:2px solid #70434C;
+  outline-offset:3px;
+}
+
+.id-room-preview {
+  width:100%;
+  aspect-ratio:4/3;
+  overflow:hidden;
+  border-radius:12px;
+  background:#F1E9DC;
+}
+
+.id-room-preview img {
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  aspect-ratio:4/3 !important;
+  object-fit:cover !important;
+  border-radius:12px !important;
+  transition:transform .35s;
+}
+
+.id-room-card:hover .id-room-preview img {
+  transform:scale(1.035);
+}
+
+.id-room-copy {
+  padding:8px 0;
+  min-width:0;
+}
+
+.id-room-copy h2 {
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(20px,3vw,27px);
+  font-weight:500;
+  line-height:1.25;
+  color:#51483D;
+  margin:0 0 8px;
+}
+
+.id-room-subtitle {
+  font-size:11px;
+  letter-spacing:.08em;
+  color:#776C5E;
+  margin:0 0 10px;
+}
+
+.id-room-description {
+  font-size:13px;
+  line-height:1.6;
+}
+
+.id-room-description p {
+  margin:0 0 8px;
+}
+
+.id-room-open {
+  font-size:12px;
+  color:#70434C;
+  font-weight:600;
+}
+
+.id-room-count {
+  display:block;
+  color:#776C5E;
+  font-size:11px;
+  margin-top:5px;
+}
+
+.id-room-arrow {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:30px;
+  height:30px;
+  border-radius:50%;
+  background:#F1E9DC;
+  color:#70434C;
+  font-size:22px;
+}
+
+.id-room-hidden {
+  display:none !important;
+}
+
+.id-compact-project .cms-section {
+  padding:20px 0;
+  margin-bottom:15px;
+}
+
+.id-compact-project .cms-video {
+  max-height:420px;
+  border-radius:16px;
+}
+
+.id-project-back {
+  padding:20px 5% 40px !important;
+  text-align:center;
+}
+
+.id-project-back a {
+  display:inline-flex;
+  border:1px solid #D8C6A8;
+  border-radius:30px;
+  padding:12px 24px;
+  color:#70434C;
+  font-size:13px;
+}
+
+@media(max-width:1000px) {
+
+  .id-projects-grid {
+    grid-template-columns:
+      repeat(2,minmax(0,1fr)) !important;
+  }
+
+  .id-projects-hero {
+    margin:10px 4% 0;
+  }
+
+}
+
+@media(max-width:600px) {
+
+  .id-projects-grid {
+    grid-template-columns:1fr !important;
+    gap:16px !important;
+  }
+
+  .id-projects-hero {
+    padding:25px 5% !important;
+    border-radius:16px;
+  }
+
+  .id-room-card.cms-gallery-photo {
+    grid-template-columns:
+      105px minmax(0,1fr) 20px;
+    gap:12px;
+    padding:8px;
+    border-radius:14px;
+  }
+
+  .id-room-copy h2 {
+    font-size:19px;
+  }
+
+  .id-room-subtitle {
+    font-size:9px;
+    letter-spacing:.03em;
+  }
+
+  .id-room-open {
+    font-size:11px;
+  }
+
+  .id-room-arrow {
+    width:20px;
+    height:20px;
+    font-size:17px;
+  }
+
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+  .id-project-card,
+  .id-room-card,
+  .id-room-preview img {
+    transition:none !important;
+  }
+
+}
+
+</style>
+`;
+
+function compactRoomGallery(section) {
+
+  if (!section || section.visible === false) {
+    return "";
+  }
+
+  const photos = Array.from(new Set(
+    (Array.isArray(section.images)
+      ? section.images
+      : []
+    ).filter(key => mediaUrl(key))
+  ));
+
+  if (!photos.length) return "";
+
+  const title = section.title || "Фотогалерия";
+
+  const cover = photos[0];
+
+  const countText = photos.length === 1
+    ? "1 снимка"
+    : photos.length + " снимки";
+
+  return `
+
+    <div class="cms-gallery id-room-gallery">
+
+      <a class="cms-gallery-photo id-room-card"
+        href="${e(mediaUrl(cover))}">
+
+        <div class="id-room-preview">
+
+          ${image(cover,title)}
+
+        </div>
+
+        <div class="id-room-copy">
+
+          <h2>${e(title)}</h2>
+
+          ${section.subtitle ? `
+            <div class="id-room-subtitle">
+              ${e(section.subtitle)}
+            </div>
+          ` : ""}
+
+          ${section.content ? `
+            <div class="id-room-description">
+              ${renderContent(section.content)}
+            </div>
+          ` : ""}
+
+          <div class="id-room-open">
+            Разгледайте галерията
+          </div>
+
+          <span class="id-room-count">
+            ${countText}
+          </span>
+
+        </div>
+
+        <span class="id-room-arrow"
+          aria-hidden="true">
+          ›
+        </span>
+
+      </a>
+
+      <div class="id-room-hidden"
+        aria-hidden="true">
+
+        ${renderGallery(photos.slice(1),title)}
+
+      </div>
+
+    </div>
+
+  `;
+
+}
+
+const pageHtmlBeforeCompactPortfolio = pageHtml;
+
+pageHtml = function(page,cms,sections) {
+
+  const html = pageHtmlBeforeCompactPortfolio(
+    page,cms,sections
+  );
+
+  if (page.slug !== "projects") {
+    return html;
+  }
+
+  return html.replace(
+    "</head>",
+    () => compactPortfolioStyles + "</head>"
+  );
+
+};
+
+interiorProjectDetailHtml = function(project,cms) {
+
+  const page = {
+
+    title:project.title,
+    slug:"projects",
+    subtitle:project.subtitle,
+    content:"",
+    layout:"gallery",
+    heroImage:"",
+
+    seoTitle:
+      project.seoTitle || project.title,
+
+    seoDescription:
+      project.seoDescription ||
+      project.subtitle ||
+      project.title
+
+  };
+
+  const html = previousProjectsPageHtml(
+    page,cms,[]
+  );
+
+  const sections = Array.isArray(project.sections)
+    ? project.sections.filter(
+        s => s && s.visible !== false
+      )
+    : [];
+
+  const roomPhotos = new Set();
+
+  sections.forEach(s => {
+
+    if (
+      s.type === "gallery" ||
+      s.type === "slider"
+    ) {
+
+      (Array.isArray(s.images) ? s.images : [])
+        .forEach(key => roomPhotos.add(key));
+
+    }
+
+  });
+
+  const additionalPhotos = Array.from(new Set(
+    (Array.isArray(project.images)
+      ? project.images
+      : []
+    ).filter(key =>
+      mediaUrl(key) && !roomPhotos.has(key)
+    )
+  ));
+
+  if (
+    !roomPhotos.size &&
+    !additionalPhotos.length &&
+    mediaUrl(project.image)
+  ) {
+    additionalPhotos.push(project.image);
+  }
+
+  const content = `
+
+    <main class="cms-main">
+
+      ${interiorProjectsHero(
+        project.title,
+        project.subtitle
+      )}
+
+      <div class="id-compact-project">
+
+        <div class="id-compact-description">
+
+          ${project.category ? `
+            <div class="id-project-category">
+              ${e(project.category)}
+            </div>
+          ` : ""}
+
+          ${renderContent(project.content)}
+
+        </div>
+
+        ${sections.map(s => {
+
+          if (
+            s.type === "gallery" ||
+            s.type === "slider"
+          ) {
+
+            return compactRoomGallery(s);
+
+          }
+
+          return renderSection(s,cms);
+
+        }).join("")}
+
+        ${additionalPhotos.length
+          ? compactRoomGallery({
+
+              title:"Допълнителни фотографии",
+              images:additionalPhotos,
+              visible:true
+
+            })
+          : ""}
+
+      </div>
+
+      <div class="id-project-back">
+
+        <a href="/projects/">
+          ← Всички реализирани проекти
+        </a>
+
+      </div>
+
+    </main>
+
+  `;
+
+  const result = html
+
+    .replace("</head>",() =>
+      projectsStyles +
+      compactPortfolioStyles +
+      "</head>"
+    )
+
+    .replace(
+      /<div class="cms-breadcrumb">[\s\S]*?<\/div>/,
+      () => `
+
+        <div class="cms-breadcrumb">
+
+          <a href="/">Начало</a> /
+          <a href="/projects/">Проекти</a> /
+          ${e(project.title)}
+
+        </div>
+
+      `
+    )
+
+    .replace(
+      /<main class="cms-main">[\s\S]*?<\/main>/,
+      () => content
+    )
+
+    .replace(
+      /<section class="cms-contact">[\s\S]*?<\/section>/,
+      ""
+    );
+
+  return addPhotoProtection(result);
+
+};
+
+/* END – COMPACT ROUNDED PORTFOLIO */
