@@ -1246,6 +1246,85 @@ export async function onRequest(context) {
   }
 
   /* END – INDIVIDUAL BLOG ROUTES */
+    /* INTER DECOR – AUTOMATIC BLOG LIST */
+
+  if (path === "/blog") {
+
+    const blogHeaders = {
+      "content-type":"text/html; charset=utf-8",
+      "cache-control":"no-store",
+      "x-content-type-options":"nosniff"
+    };
+
+    try {
+
+      const cms = await readCMS(env);
+
+      const articles = (cms.articles || [])
+        .filter(item =>
+          item.status === "published" &&
+          /^[a-z0-9-]+$/.test(item.slug || "")
+        )
+        .sort((a,b) => b.createdAt - a.createdAt);
+
+      const page = {
+        title:"Блог",
+        slug:"blog",
+        subtitle:"Вдъхновение, идеи и професионални съвети за Вашия интериор.",
+        content:"",
+        layout:"blog",
+        heroImage:"",
+        seoTitle:"Блог и интериорни съвети | INTER DECOR",
+        seoDescription:"Идеи за пердета, завеси, щори и интериорен текстил."
+      };
+
+      const sections = [{
+        type:"blog",
+        visible:true,
+        title:"Последни публикации",
+        subtitle:"ВДЪХНОВЕНИЕ И ИДЕИ",
+        content:articles.length
+          ? ""
+          : "Очаквайте нашите първи публикации.",
+        background:"#FFFFFF",
+        textColor:"#51483D",
+        alignment:"left",
+        columns:3,
+        padding:40,
+        fullWidth:false,
+        items:articles.map(article => ({
+          title:article.title,
+          subtitle:article.subtitle,
+          image:article.image,
+          url:"/blog/" + article.slug + "/"
+        }))
+      }];
+
+      return new Response(
+        pageHtml(page,cms,sections),
+        {
+          status:200,
+          headers:blogHeaders
+        }
+      );
+
+    } catch(error) {
+
+      console.error("INTER DECOR blog list error",error);
+
+      return new Response(
+        "Блогът временно не е достъпен.",
+        {
+          status:503,
+          headers:blogHeaders
+        }
+      );
+
+    }
+
+  }
+
+  /* END – AUTOMATIC BLOG LIST */
   const slug = path.slice(1);
 
   if (
