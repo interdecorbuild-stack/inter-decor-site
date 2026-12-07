@@ -1853,49 +1853,44 @@ function renderBanners(root) {
 
 /* ПРОЕКТИ И БЛОГ */
 
+let selectedProjectId = "";
+let projectSearch = "";
+let projectFilter = "all";
+
 function renderEntries(type) {
 
   const root = moduleRoot();
-
   const isBlog = type === "articles";
-
   const list = state.cms[type];
 
-  root.append(
-    heading(
-      isBlog ? "Блог" : "Реализирани проекти",
-      isBlog
-        ? "Статии, идеи и професионални съвети."
-        : "Представяне на реализирани интериори."
-    ),
+  function newEntry() {
+    return {
+      id:uid(),
+      title:"",
+      slug:"",
+      subtitle:"",
+      content:"",
+      category:"",
+      image:"",
+      images:[],
+      sections:[],
+      seoTitle:"",
+      seoDescription:"",
+      status:"draft",
+      commentsEnabled:false,
+      createdAt:Date.now(),
+      updatedAt:Date.now()
+    };
+  }
 
-    button(
-      isBlog ? "+ Нова статия" : "+ Нов проект",
-      () => {
+  function scrollTop() {
+    window.scrollTo({
+      top:0,
+      behavior:"smooth"
+    });
+  }
 
-        list.push({
-          id:uid(),
-          title:"",
-          slug:"",
-          subtitle:"",
-          content:"",
-          category:"",
-          image:"",
-          images:[],
-          sections:[],
-          seoTitle:"",
-          seoDescription:"",
-          status:"draft",
-          createdAt:Date.now(),
-          updatedAt:Date.now()
-        });
-
-        render();
-      }
-    )
-  );
-
-  list.forEach((item,index) => {
+  function entryEditor(item,index) {
 
     const box = panel(
       item.title || (
@@ -1938,7 +1933,10 @@ function renderEntries(type) {
       mediaField(
         "Водеща снимка",
         item.image,
-        value => item.image = value
+        value => {
+          item.image = value;
+          item.updatedAt = Date.now();
+        }
       ),
 
       galleryPicker(item.images),
@@ -1946,7 +1944,10 @@ function renderEntries(type) {
       field(
         "Статус",
         item.status,
-        value => item.status = value,
+        value => {
+          item.status = value;
+          item.updatedAt = Date.now();
+        },
         {
           choices:{
             draft:"Чернова",
@@ -1955,7 +1956,8 @@ function renderEntries(type) {
         }
       ),
 
-           ...(isBlog ? [
+      ...(isBlog ? [
+
         checkbox(
           "Разреши коментари към публикацията",
           item.commentsEnabled === true,
@@ -1966,25 +1968,417 @@ function renderEntries(type) {
         ),
 
         blogCommentsPanel(item)
+
       ] : []),
 
-      sectionEditor(item.sections),
-
-      button("Изтрий",() => {
-
-        if(confirm("Да изтрия ли съдържанието?")) {
-          list.splice(index,1);
-          render();
-        }
-
-      },"danger")
+      sectionEditor(item.sections)
     );
 
-    root.append(box);
-  });
+    if(isBlog) {
 
-  root.append(saveButton());
+      box.append(
+        button("Изтрий",() => {
+
+          if(confirm("Да изтрия ли съдържанието?")) {
+            list.splice(index,1);
+            render();
+          }
+
+        },"danger")
+      );
+
+    }
+
+    return box;
+  }
+
+  /* БЛОГ – СЪЩЕСТВУВАЩО УПРАВЛЕНИЕ */
+
+  if(isBlog) {
+
+    root.append(
+      heading(
+        "Блог",
+        "Статии, идеи и професионални съвети."
+      ),
+
+      button("+ Нова статия",() => {
+        list.push(newEntry());
+        render();
+      })
+    );
+
+    list.forEach((item,index) => {
+      root.append(entryEditor(item,index));
+    });
+
+    root.append(saveButton());
+
+    return;
+  }
+
+  /* ИНДИВИДУАЛЕН РЕДАКТОР НА ПРОЕКТ */
+
+  const selected = list.find(
+    item => item.id === selectedProjectId
+  );
+
+  if(selected) {
+
+    root.append(
+      heading(
+        selected.title || "Нов проект",
+        "Редактиране на индивидуален проект."
+      ),
+
+      actions(
+        button("← Обратно към проектите",() => {
+
+          selectedProjectId = "";
+          render();
+          scrollTop();
+
+        },"secondary"),
+
+        button("Запази проекта",() => run(async () => {
+
+          selected.slug =
+            selected.slug.trim().toLowerCase();
+
+          selected.updatedAt = Date.now();
+
+          await saveCMS(true);
+
+        }))
+      ),
+
+      node(
+        "p",
+        "section-note",
+        "Преди да се върнеш към списъка, запази направените промени."
+      ),
+
+      entryEditor(
+        selected,
+        list.indexOf(selected)
+      ),
+
+      actions(
+        button("Запази проекта",() => run(async () => {
+
+          selected.slug =
+            selected.slug.trim().toLowerCase();
+
+          selected.updatedAt = Date.now();
+
+          await saveCMS(true);
+
+        })),
+
+        button("← Обратно към проектите",() => {
+
+          selectedProjectId = "";
+          render();
+          scrollTop();
+
+        },"secondary")
+      )
+    );
+
+    return;
+  }
+
+  selectedProjectId = "";
+
+  /* СПИСЪК С ПРОЕКТИ */
+
+  root.append(
+    heading(
+      "Реализирани проекти",
+      "Управление на портфолиото на INTER DECOR."
+    ),
+
+    button("+ Нов проект",() => {
+
+      const item = newEntry();
+
+      list.push(item);
+
+      selectedProjectId = item.id;
+
+      render();
+      scrollTop();
+
+    })
+  );
+
+  const stats = panel("Обобщение");
+
+  const published = list.filter(
+    item => item.status === "published"
+  ).length;
+
+  stats.append(
+    node(
+      "p",
+      "",
+      "Всички проекти: " + list.length +
+      " | Публикувани: " + published +
+      " | Чернови: " + (list.length - published)
+    )
+  );
+
+  root.append(stats);
+
+  const filters = panel("Търсене и филтриране");
+
+  const cards = node("div");
+
+  filters.append(
+    field(
+      "Търси проект",
+      projectSearch,
+      value => {
+        projectSearch = value;
+        drawProjects();
+      },
+      {
+        placeholder:"Заглавие или категория..."
+      }
+    ),
+
+    field(
+      "Статус",
+      projectFilter,
+      value => {
+        projectFilter = value;
+        drawProjects();
+      },
+      {
+        choices:{
+          all:"Всички проекти",
+          published:"Публикувани",
+          draft:"Чернови"
+        }
+      }
+    )
+  );
+
+  root.append(filters,cards);
+
+  function drawProjects() {
+
+    cards.replaceChildren();
+
+    const query =
+      projectSearch.trim().toLowerCase();
+
+    const visible = list.filter(item => {
+
+      const text = [
+        item.title,
+        item.category,
+        item.subtitle,
+        item.slug
+      ].join(" ").toLowerCase();
+
+      const matchesSearch =
+        !query || text.includes(query);
+
+      const matchesStatus =
+        projectFilter === "all" ||
+        item.status === projectFilter;
+
+      return matchesSearch && matchesStatus;
+    });
+
+    if(!visible.length) {
+
+      cards.append(
+        empty("Няма намерени проекти.")
+      );
+
+      return;
+    }
+
+    visible.forEach(item => {
+
+      const index = list.indexOf(item);
+
+      const card = panel("");
+
+      const row = node("div");
+
+      row.style.display = "flex";
+      row.style.alignItems = "center";
+      row.style.gap = "20px";
+      row.style.flexWrap = "wrap";
+
+      const thumbnail = node("div");
+
+      thumbnail.style.width = "130px";
+      thumbnail.style.height = "95px";
+      thumbnail.style.flexShrink = "0";
+      thumbnail.style.background = "#E7DED0";
+      thumbnail.style.borderRadius = "8px";
+      thumbnail.style.overflow = "hidden";
+
+      const url = mediaUrl(item.image);
+
+      if(url) {
+
+        const image = node("img");
+
+        image.src = url;
+        image.alt = item.title || "Проект";
+        image.loading = "lazy";
+
+        image.style.width = "100%";
+        image.style.height = "100%";
+        image.style.objectFit = "cover";
+
+        thumbnail.append(image);
+
+      } else {
+
+        thumbnail.style.display = "grid";
+        thumbnail.style.placeItems = "center";
+
+        thumbnail.append(
+          node("small","","Без снимка")
+        );
+
+      }
+
+      const info = node("div");
+
+      info.style.flex = "1";
+      info.style.minWidth = "180px";
+
+      const status = node(
+        "span",
+        "",
+        item.status === "published"
+          ? "● Публикуван"
+          : "● Чернова"
+      );
+
+      status.style.color =
+        item.status === "published"
+          ? "#657461"
+          : "#A07835";
+
+      status.style.fontSize = "13px";
+
+      info.append(
+        node(
+          "h3",
+          "",
+          item.title || "Проект без заглавие"
+        ),
+
+        node(
+          "p",
+          "muted",
+          item.category || "Без категория"
+        ),
+
+        status
+      );
+
+      const controls = actions(
+
+        button("Редактирай",() => {
+
+          selectedProjectId = item.id;
+
+          render();
+          scrollTop();
+
+        },"secondary small")
+      );
+
+      if(
+        item.status === "published" &&
+        item.slug
+      ) {
+
+        controls.append(
+          button("Преглед",() => {
+
+            window.open(
+              "/projects/" +
+              encodeURIComponent(item.slug) +
+              "/",
+              "_blank",
+              "noopener,noreferrer"
+            );
+
+          },"outline small")
+        );
+
+      }
+
+      controls.append(
+
+        button("↑",() => {
+
+          moveItem(list,index,-1);
+          drawProjects();
+
+        },"secondary small"),
+
+        button("↓",() => {
+
+          moveItem(list,index,1);
+          drawProjects();
+
+        },"secondary small"),
+
+        button("Изтрий",() => {
+
+          if(!confirm(
+            "Да изтрия ли проекта: " +
+            (item.title || "Без заглавие") +
+            "?"
+          )) return;
+
+          list.splice(index,1);
+
+          render();
+
+          toast(
+            "Проектът е премахнат от списъка. Запази промените."
+          );
+
+        },"danger small")
+      );
+
+      row.append(thumbnail,info,controls);
+
+      card.append(row);
+
+      cards.append(card);
+
+    });
+
+  }
+
+  drawProjects();
+
+  root.append(
+    node(
+      "p",
+      "section-note",
+      "След изтриване или подреждане на проекти натисни Запази промените."
+    ),
+
+    saveButton()
+  );
+
 }
+
+/* КРАЙ – ПРОЕКТИ И БЛОГ */
 
 /* НАВИГАЦИЯ */
 
