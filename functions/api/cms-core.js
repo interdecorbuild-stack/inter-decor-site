@@ -455,6 +455,7 @@ function normalizeEntry(input) {
     seoTitle: text(e.seoTitle,160),
     seoDescription: text(e.seoDescription,320),
     status: status(e.status),
+    commentsEnabled:e.commentsEnabled === true,
     createdAt: number(
       e.createdAt,0,8640000000000000,Date.now()
     ),
