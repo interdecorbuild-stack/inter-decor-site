@@ -4405,9 +4405,9 @@ function blogArticleHtml(article,cms) {
     () => '<main class="cms-main">' + meta
   );
 
-  html = html.replace(
+    html = html.replace(
     "</main>",
-    () => bottom + "</main>"
+    () => blogCommentsHtml(article) + bottom + "</main>"
   );
 
   return html;
@@ -4415,3 +4415,394 @@ function blogArticleHtml(article,cms) {
 }
 
 /* END – BLOG ARTICLE DETAIL */
+/* INTER DECOR – PUBLIC BLOG COMMENTS */
+
+function blogCommentsHtml(article) {
+
+  if (article.commentsEnabled !== true) {
+    return "";
+  }
+
+  return `
+
+    <style>
+
+      .id-comments {
+        max-width:900px;
+        margin:50px auto;
+        padding:45px 6%;
+        background:#F7F4ED;
+        border:1px solid #E5DBCB;
+        color:#51483D;
+      }
+
+      .id-comments h2 {
+        font-family:'Playfair Display',Georgia,serif;
+        font-size:clamp(28px,4vw,40px);
+        font-weight:500;
+        text-align:center;
+        margin:0 0 15px;
+      }
+
+      .id-comments-intro {
+        text-align:center;
+        color:#776C5E;
+        margin-bottom:30px;
+      }
+
+      .id-comments-line {
+        width:90px;
+        height:4px;
+        border-top:1px solid #B39A70;
+        border-bottom:1px solid #B39A70;
+        margin:20px auto;
+      }
+
+      .id-comments-grid {
+        display:grid;
+        grid-template-columns:1fr 1fr;
+        gap:20px;
+      }
+
+      .id-comments label {
+        display:block;
+        font-size:13px;
+        font-weight:600;
+        margin:15px 0;
+      }
+
+      .id-comments input:not([type="checkbox"]),
+      .id-comments textarea {
+        display:block;
+        width:100%;
+        box-sizing:border-box;
+        padding:14px;
+        margin-top:7px;
+        background:#FFFFFF;
+        border:1px solid #D8C6A8;
+        border-radius:5px;
+        color:#51483D;
+        font:inherit;
+        font-weight:400;
+      }
+
+      .id-comments textarea {
+        min-height:140px;
+        resize:vertical;
+      }
+
+      .id-comments input:focus,
+      .id-comments textarea:focus {
+        outline:2px solid #B39A70;
+        outline-offset:2px;
+      }
+
+      .id-comments-note {
+        font-size:12px;
+        line-height:1.7;
+        color:#776C5E;
+      }
+
+      .id-comments .id-comments-consent {
+        display:flex;
+        align-items:flex-start;
+        gap:10px;
+        font-size:12px;
+        font-weight:400;
+        line-height:1.7;
+      }
+
+      .id-comments-consent input {
+        flex-shrink:0;
+        accent-color:#8D7550;
+      }
+
+      .id-comments-submit {
+        border:0;
+        border-radius:40px;
+        padding:15px 30px;
+        background:#B39A70;
+        color:#29231B;
+        font-size:12px;
+        font-weight:700;
+        letter-spacing:.06em;
+      }
+
+      .id-comments-submit:disabled {
+        opacity:.55;
+        cursor:not-allowed;
+      }
+
+      .id-comments-list {
+        border-top:1px solid #D8C6A8;
+        margin-top:35px;
+        padding-top:30px;
+      }
+
+      .id-comment-item {
+        background:#FFFFFF;
+        padding:22px;
+        margin:15px 0;
+        border:1px solid #E5DBCB;
+        overflow-wrap:anywhere;
+      }
+
+      .id-comment-date {
+        font-size:12px;
+        color:#776C5E;
+      }
+
+      .id-comment-message {
+        white-space:pre-wrap;
+        line-height:1.8;
+      }
+
+      .id-comment-reply {
+        background:#E7DED0;
+        border-left:3px solid #B39A70;
+        padding:18px;
+        margin-top:15px;
+        white-space:pre-wrap;
+      }
+
+      @media(max-width:650px) {
+
+        .id-comments {
+          margin:25px 5%;
+          padding:30px 6%;
+        }
+
+        .id-comments-grid {
+          grid-template-columns:1fr;
+          gap:0;
+        }
+
+        .id-comments-submit {
+          width:100%;
+        }
+
+      }
+
+    </style>
+
+    <section class="id-comments"
+      id="article-comments"
+      data-article-id="${e(article.id)}">
+
+      <h2>Споделете Вашето мнение</h2>
+
+      <div class="id-comments-line"></div>
+
+      <p class="id-comments-intro">
+        Вашите въпроси, идеи и впечатления
+        са важни за нас.
+      </p>
+
+      <fieldset disabled
+        style="border:0;padding:0;margin:0;min-width:0">
+
+        <div class="id-comments-grid">
+
+          <label>
+            Име *
+            <input type="text"
+              name="firstName"
+              maxlength="80"
+              autocomplete="given-name"
+              required>
+          </label>
+
+          <label>
+            Фамилия *
+            <input type="text"
+              name="lastName"
+              maxlength="80"
+              autocomplete="family-name"
+              required>
+          </label>
+
+        </div>
+
+        <label>
+          Имейл адрес *
+          <input type="email"
+            name="email"
+            maxlength="200"
+            autocomplete="email"
+            required>
+        </label>
+
+        <p class="id-comments-note">
+          Вашият имейл няма да бъде
+          публично видим.
+        </p>
+
+        <label>
+          Вашият коментар *
+          <textarea
+            name="comment"
+            maxlength="3000"
+            required
+            placeholder="Споделете мнение или задайте въпрос..."></textarea>
+        </label>
+
+        <label class="id-comments-consent">
+
+          <input type="checkbox"
+            name="consent"
+            required>
+
+          <span>
+            Съгласен/на съм коментарът ми да бъде
+            публикуван с инициала на името
+            и фамилията ми.
+          </span>
+
+        </label>
+
+        <button type="button"
+          class="id-comments-submit"
+          disabled>
+          ИЗПРАТИ КОМЕНТАР
+        </button>
+
+      </fieldset>
+
+      <p class="id-comments-note">
+        Изпращането на коментари
+        предстои да бъде активирано.
+      </p>
+
+      <div class="id-comments-list">
+
+        <h3>Коментари и дискусия</h3>
+
+        <div id="id-public-comments"
+          aria-live="polite">
+          Зареждане на коментарите...
+        </div>
+
+      </div>
+
+    </section>
+
+    <script>
+
+      (async function(){
+
+        const section =
+          document.getElementById("article-comments");
+
+        const list =
+          document.getElementById("id-public-comments");
+
+        if (!section || !list) return;
+
+        function element(tag,className,text) {
+
+          const el = document.createElement(tag);
+
+          if (className) {
+            el.className = className;
+          }
+
+          if (text !== undefined) {
+            el.textContent = text;
+          }
+
+          return el;
+
+        }
+
+        try {
+
+          const response = await fetch(
+            "/api/comments?articleId=" +
+            encodeURIComponent(section.dataset.articleId),
+            {cache:"no-store"}
+          );
+
+          if (!response.ok) {
+            throw new Error("Comments unavailable");
+          }
+
+          const data = await response.json();
+
+          const comments = Array.isArray(data.comments)
+            ? data.comments
+            : [];
+
+          list.replaceChildren();
+
+          if (!comments.length) {
+
+            list.append(
+              element(
+                "p",
+                "id-comments-note",
+                "Все още няма публикувани коментари."
+              )
+            );
+
+            return;
+
+          }
+
+          comments.forEach(item => {
+
+            const card = element(
+              "article",
+              "id-comment-item"
+            );
+
+            card.append(
+              element("strong","",item.name),
+              element(
+                "p",
+                "id-comment-date",
+                new Date(item.createdAt)
+                  .toLocaleDateString("bg-BG")
+              ),
+              element(
+                "p",
+                "id-comment-message",
+                item.comment
+              )
+            );
+
+            if (item.reply) {
+
+              const reply = element(
+                "div",
+                "id-comment-reply"
+              );
+
+              reply.append(
+                element("strong","","INTER DECOR"),
+                element("p","",item.reply)
+              );
+
+              card.append(reply);
+
+            }
+
+            list.append(card);
+
+          });
+
+        } catch(error) {
+
+          list.textContent =
+            "Коментарите временно не са достъпни.";
+
+        }
+
+      })();
+
+    </script>
+
+  `;
+
+}
+
+/* END – PUBLIC BLOG COMMENTS */
