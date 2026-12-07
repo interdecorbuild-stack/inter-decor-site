@@ -4698,13 +4698,13 @@ function blogCommentsHtml(article) {
 
     </section>
 
-    <script>
-<script
+   <script
   src="https://challenges.cloudflare.com/turnstile/v0/api.js"
   async
   defer>
 </script>
-      (async function(){
+<script>
+  (async function(){
 
         const section =
           document.getElementById("article-comments");
