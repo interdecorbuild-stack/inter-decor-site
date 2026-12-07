@@ -176,7 +176,18 @@ export async function submitComment(request, env) {
       "Необходимо е да приемете условията за коментиране."
     );
   }
+  const verified = await verifyCommentTurnstile(
+    body.turnstileToken,
+    request,
+    env
+  );
 
+  if (!verified) {
+    return error(
+      "Проверката за сигурност е неуспешна. Опитайте отново.",
+      403
+    );
+  }
   const article = await findArticle(env, articleId);
 
   if (!article) {
@@ -323,3 +334,61 @@ export async function deleteComment(request, env) {
 
   return json({ ok: true });
 }
+/* INTER DECOR – TURNSTILE VERIFICATION */
+
+async function verifyCommentTurnstile(token, request, env) {
+
+  if (!env.TURNSTILE_SECRET_KEY) {
+    return false;
+  }
+
+  if (
+    typeof token !== "string" ||
+    !token ||
+    token.length > 2048
+  ) {
+    return false;
+  }
+
+  const form = new URLSearchParams();
+
+  form.set("secret", env.TURNSTILE_SECRET_KEY);
+  form.set("response", token);
+
+  const ip = request.headers.get("CF-Connecting-IP");
+
+  if (ip) {
+    form.set("remoteip", ip);
+  }
+
+  try {
+
+    const response = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method: "POST",
+        body: form
+      }
+    );
+
+    if (!response.ok) {
+      return false;
+    }
+
+    const result = await response.json();
+
+    return (
+      result.success === true &&
+      result.hostname === "inter-decor.pages.dev" &&
+      result.action === "blog_comment"
+    );
+
+  } catch (error) {
+
+    return false;
+
+  }
+
+}
+
+/* END – TURNSTILE VERIFICATION */
