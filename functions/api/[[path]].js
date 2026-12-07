@@ -1,4 +1,10 @@
-
+import {
+  submitComment,
+  getPublicComments,
+  getAdminComments,
+  updateComment,
+  deleteComment
+} from "./comments-core.js";
 import {
   CMS_VERSION,
   readCMS,
@@ -646,6 +652,7 @@ export async function onRequest({request,env}) {
             layout:p.layout,
             updatedAt:p.updatedAt
           }))
+        
       });
     }
 
@@ -654,11 +661,35 @@ export async function onRequest({request,env}) {
     if(path==="/api/inquiry" && method==="POST") {
       return await submitInquiry(request,env);
     }
+    // ПУБЛИЧНИ КОМЕНТАРИ В БЛОГА
 
+    if(path==="/api/comments" && method==="GET") {
+      return await getPublicComments(request,env);
+    }
+
+    if(path==="/api/comments" && method==="POST") {
+      return error("Коментирането предстои да бъде активирано.",503);
+    }
     // ЗАЩИТЕНА АДМИНИСТРАЦИЯ
 
     if(!await validSession(request,env)) {
       return error("Неоторизиран достъп.",401);
+          // УПРАВЛЕНИЕ НА КОМЕНТАРИТЕ
+
+    if(path==="/api/comments/admin" &&
+       method==="GET") {
+      return await getAdminComments(request,env);
+    }
+
+    if(path==="/api/comments/update" &&
+       method==="POST") {
+      return await updateComment(request,env);
+    }
+
+    if(path==="/api/comments/delete" &&
+       method==="POST") {
+      return await deleteComment(request,env);
+    }
     }
 
     if(path==="/api/session" && method==="GET") {
