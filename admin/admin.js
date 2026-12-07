@@ -1955,6 +1955,19 @@ function renderEntries(type) {
         }
       ),
 
+           ...(isBlog ? [
+        checkbox(
+          "Разреши коментари към публикацията",
+          item.commentsEnabled === true,
+          value => {
+            item.commentsEnabled = value;
+            item.updatedAt = Date.now();
+          }
+        ),
+
+        blogCommentsPanel(item)
+      ] : []),
+
       sectionEditor(item.sections),
 
       button("Изтрий",() => {
@@ -4026,4 +4039,286 @@ document.addEventListener("click", function(event) {
 });
 
 /* END – AUTO SCROLL TO PAGE EDITOR */
+/* INTER DECOR – BLOG COMMENTS */
 
+function blogCommentsPanel(article) {
+
+  const wrap = node("div","visual-settings");
+
+  const content = node("div");
+
+  content.hidden = true;
+
+  const statuses = {
+    pending:"Чакащ одобрение",
+    approved:"Одобрен",
+    rejected:"Отхвърлен"
+  };
+
+  let filter = "all";
+
+  async function loadComments() {
+
+    const result = await api("/api/comments/admin");
+
+    const items = (result.comments || []).filter(
+      item => item.articleId === article.id
+    );
+
+    content.replaceChildren();
+
+    const pending = items.filter(
+      item => item.status === "pending"
+    ).length;
+
+    const approved = items.filter(
+      item => item.status === "approved"
+    ).length;
+
+    const rejected = items.filter(
+      item => item.status === "rejected"
+    ).length;
+
+    content.append(
+
+      node(
+        "p",
+        "section-note",
+        "Чакащи: " + pending +
+        " | Одобрени: " + approved +
+        " | Отхвърлени: " + rejected
+      ),
+
+      field(
+        "Покажи коментари",
+        filter,
+        value => {
+
+          filter = value;
+
+          run(loadComments);
+
+        },
+        {
+          choices:{
+            all:"Всички",
+            pending:"Чакащи одобрение",
+            approved:"Одобрени",
+            rejected:"Отхвърлени"
+          }
+        }
+      )
+
+    );
+
+    const visible = items.filter(
+      item => filter === "all" ||
+        item.status === filter
+    );
+
+    if(!visible.length) {
+
+      content.append(
+        empty("Няма коментари в тази категория.")
+      );
+
+      return;
+
+    }
+
+    visible.forEach(item => {
+
+      const card = panel(
+        item.publicName || "Коментар"
+      );
+
+      let reply = item.reply || "";
+
+      card.append(
+
+        node(
+          "p",
+          "",
+          "Име: " +
+          (item.firstName || "") + " " +
+          (item.lastName || "")
+        ),
+
+        node(
+          "p",
+          "",
+          "Имейл: " + (item.email || "")
+        ),
+
+        node(
+          "p",
+          "muted",
+          "Дата: " +
+          new Date(item.createdAt)
+            .toLocaleString("bg-BG")
+        ),
+
+        node(
+          "p",
+          "notice",
+          "Статус: " +
+          (statuses[item.status] || item.status)
+        )
+
+      );
+
+      const message = node(
+        "p",
+        "",
+        item.comment || ""
+      );
+
+      message.style.whiteSpace = "pre-wrap";
+      message.style.overflowWrap = "anywhere";
+
+      card.append(message);
+
+      card.append(
+
+        actions(
+
+          button(
+            "Одобри",
+            () => run(async () => {
+
+              await post(
+                "/api/comments/update",
+                {
+                  id:item.id,
+                  status:"approved"
+                }
+              );
+
+              toast("Коментарът е одобрен.");
+
+              await loadComments();
+
+            }),
+            "secondary small"
+          ),
+
+          button(
+            "Отхвърли",
+            () => run(async () => {
+
+              await post(
+                "/api/comments/update",
+                {
+                  id:item.id,
+                  status:"rejected"
+                }
+              );
+
+              toast("Коментарът е отхвърлен.");
+
+              await loadComments();
+
+            }),
+            "outline small"
+          ),
+
+          button(
+            "Изтрий",
+            () => run(async () => {
+
+              if(!confirm(
+                "Да изтрия ли окончателно коментара?"
+              )) return;
+
+              await post(
+                "/api/comments/delete",
+                {id:item.id}
+              );
+
+              toast("Коментарът е изтрит.");
+
+              await loadComments();
+
+            }),
+            "danger small"
+          )
+
+        ),
+
+        field(
+          "Официален отговор от INTER DECOR",
+          reply,
+          value => reply = value,
+          {
+            type:"textarea",
+            maxLength:5000
+          }
+        ),
+
+        button(
+          "Запази отговора",
+          () => run(async () => {
+
+            await post(
+              "/api/comments/update",
+              {
+                id:item.id,
+                reply
+              }
+            );
+
+            toast("Отговорът е запазен.");
+
+            await loadComments();
+
+          }),
+          "secondary"
+        )
+
+      );
+
+      content.append(card);
+
+    });
+
+  }
+
+  wrap.append(
+
+    node("h3","","Обратна връзка и коментари"),
+
+    node(
+      "p",
+      "section-note",
+      "Коментарите се публикуват само след одобрение."
+    ),
+
+    button(
+      "Управление на коментарите",
+      () => run(async () => {
+
+        if(!content.hidden) {
+
+          content.hidden = true;
+
+          return;
+
+        }
+
+        await loadComments();
+
+        content.hidden = false;
+
+      }),
+      "secondary"
+    ),
+
+    content
+
+  );
+
+  return wrap;
+
+}
+
+/* END – BLOG COMMENTS */
