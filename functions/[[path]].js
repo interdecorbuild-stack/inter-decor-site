@@ -321,8 +321,8 @@ function renderSection(s, cms) {
             subtitle: item.subtitle,
             image: item.image,
             url: s.type === "projects"
-              ? "/projects/"
-              : "/blog/"
+  ? "/projects/"
+  : "/blog/" + item.slug + "/"
           }));
 
       return wrap(`
@@ -1167,6 +1167,85 @@ export async function onRequest(context) {
   }
 
   /* END – INDIVIDUAL PROJECT ROUTES */
+    /* INTER DECOR – INDIVIDUAL BLOG ROUTES */
+
+  const blogMatch = path.match(
+    /^\/blog\/([a-z0-9-]+)$/
+  );
+
+  if (blogMatch) {
+
+    const blogHeaders = {
+      "content-type":"text/html; charset=utf-8",
+      "cache-control":"no-store",
+      "x-content-type-options":"nosniff"
+    };
+
+    try {
+
+      const cms = await readCMS(env);
+
+      const article = (cms.articles || []).find(
+        item =>
+          item.slug === blogMatch[1] &&
+          item.status === "published"
+      );
+
+      if (!article) {
+
+        return new Response(`
+          <!doctype html>
+          <html lang="bg">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport"
+              content="width=device-width,initial-scale=1">
+            <meta name="robots" content="noindex">
+            <title>Публикацията не е намерена</title>
+            <link rel="stylesheet" href="/style.css">
+          </head>
+          <body style="text-align:center;padding:80px 20px">
+
+            <h1>Публикацията не е намерена</h1>
+
+            <p>Възможно е да не е публикувана.</p>
+
+            <a href="/blog/">Обратно към блога</a>
+
+          </body>
+          </html>
+        `,{
+          status:404,
+          headers:blogHeaders
+        });
+
+      }
+
+      return new Response(
+        blogArticleHtml(article,cms),
+        {
+          status:200,
+          headers:blogHeaders
+        }
+      );
+
+    } catch(error) {
+
+      console.error("INTER DECOR blog error",error);
+
+      return new Response(
+        "Публикацията временно не е достъпна.",
+        {
+          status:503,
+          headers:blogHeaders
+        }
+      );
+
+    }
+
+  }
+
+  /* END – INDIVIDUAL BLOG ROUTES */
   const slug = path.slice(1);
 
   if (
@@ -4128,3 +4207,132 @@ pageHtml = function(page, cms, sections) {
 };
 
 /* END – COMPACT SERVICES HEADER */
+/* INTER DECOR – BLOG ARTICLE DETAIL */
+
+function blogArticleHtml(article,cms) {
+
+  const page = {
+    title:article.title,
+    slug:"blog/" + article.slug,
+    subtitle:article.subtitle,
+    content:article.content,
+    heroImage:article.image,
+    seoTitle:article.seoTitle,
+    seoDescription:article.seoDescription,
+    layout:"standard"
+  };
+
+  const sections = [
+    ...(article.sections || [])
+  ];
+
+  if (article.images?.length) {
+
+    sections.push({
+      type:"gallery",
+      visible:true,
+      title:"Галерия",
+      images:article.images,
+      columns:3,
+      padding:40
+    });
+
+  }
+
+  let html = pageHtml(page,cms,sections);
+
+  const styles = `
+    <style>
+
+      .id-blog-meta {
+        max-width:900px;
+        margin:0 auto;
+        padding:20px 6%;
+        color:#776C5E;
+        font-size:13px;
+        display:flex;
+        flex-wrap:wrap;
+        gap:18px;
+        align-items:center;
+      }
+
+      .id-blog-meta a {
+        color:#8D7550;
+      }
+
+      .id-blog-bottom {
+        max-width:1000px;
+        margin:40px auto;
+        padding:35px 6%;
+        text-align:center;
+        border-top:1px solid #E5DBCB;
+      }
+
+      .id-blog-decoration {
+        width:90px;
+        height:4px;
+        border-top:1px solid #B39A70;
+        border-bottom:1px solid #B39A70;
+        margin:0 auto 25px;
+      }
+
+      .id-blog-bottom p {
+        color:#776C5E;
+      }
+
+    </style>
+  `;
+
+  const meta = `
+    <div class="id-blog-meta">
+
+      <a href="/blog/">← Обратно към блога</a>
+
+      <span>INTER DECOR</span>
+
+      <span>
+        ${e(new Date(article.createdAt)
+          .toLocaleDateString("bg-BG"))}
+      </span>
+
+      ${article.category
+        ? `<span>${e(article.category)}</span>`
+        : ""}
+
+    </div>
+  `;
+
+  const bottom = `
+    <section class="id-blog-bottom">
+
+      <div class="id-blog-decoration"></div>
+
+      <p>INTER DECOR · ИНТЕРИОРЕН ТЕКСТИЛ</p>
+
+      <a class="cms-btn" href="/blog/">
+        ВСИЧКИ ПУБЛИКАЦИИ
+      </a>
+
+    </section>
+  `;
+
+  html = html.replace(
+    "</head>",
+    () => styles + "</head>"
+  );
+
+  html = html.replace(
+    '<main class="cms-main">',
+    () => '<main class="cms-main">' + meta
+  );
+
+  html = html.replace(
+    "</main>",
+    () => bottom + "</main>"
+  );
+
+  return html;
+
+}
+
+/* END – BLOG ARTICLE DETAIL */
