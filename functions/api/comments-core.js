@@ -50,7 +50,8 @@ async function findArticle(env, articleId) {
 
   return cms.articles.find(article =>
     article.id === articleId &&
-    article.status === "published"
+    article.status === "published" &&
+    article.commentsEnabled === true
   );
 }
 
