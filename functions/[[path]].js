@@ -4660,11 +4660,23 @@ function blogCommentsHtml(article) {
 
         </label>
 
-        <button type="button"
-          class="id-comments-submit"
-          disabled>
-          ИЗПРАТИ КОМЕНТАР
-        </button>
+       <div style="margin:25px 0">
+
+  <div class="cf-turnstile"
+    data-sitekey="0x4AAAAAAGkL5DxSsqRYb1Oo"
+    data-action="blog_comment"
+    data-theme="light"
+    data-language="bg"
+    data-size="flexible">
+  </div>
+
+</div>
+
+<button type="button"
+  class="id-comments-submit"
+  disabled>
+  ИЗПРАТИ КОМЕНТАР
+</button>
 
       </fieldset>
 
@@ -4687,7 +4699,11 @@ function blogCommentsHtml(article) {
     </section>
 
     <script>
-
+<script
+  src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+  async
+  defer>
+</script>
       (async function(){
 
         const section =
