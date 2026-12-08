@@ -2758,7 +2758,7 @@ function interiorProjectDetailHtml(project,cms) {
 
   const page = {
     title:project.title,
-    slug:"projects",
+  slug:"projects/" + project.slug,
     subtitle:project.subtitle,
     content:"",
     layout:"gallery",
