@@ -448,7 +448,7 @@ function pageHtml(page, cms, sections) {
 <title>${seoTitle}</title>
 <meta name="description" content="${seoDescription}">
 <meta name="robots" content="index, follow">
-
+<link rel="canonical" href="https://interdecor.bg/${e(String(page.slug || '').replace(/^\/+|\/+$/g, ''))}/">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/style-new.css">
 
