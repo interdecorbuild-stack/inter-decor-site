@@ -4598,7 +4598,7 @@ function blogCommentsHtml(article) {
         са важни за нас.
       </p>
 
-      <fieldset disabled
+   <fieldset
         style="border:0;padding:0;margin:0;min-width:0">
 
         <div class="id-comments-grid">
@@ -4678,12 +4678,13 @@ function blogCommentsHtml(article) {
   ИЗПРАТИ КОМЕНТАР
 </button>
 
-      </fieldset>
+</fieldset>
 
-      <p class="id-comments-note">
-        Изпращането на коментари
-        предстои да бъде активирано.
-      </p>
+<p class="id-comments-note" aria-live="polite">
+  След изпращане ще получите имейл за
+  потвърждение. Коментарът ще бъде публикуван
+  след одобрение от INTER DECOR.
+</p>
 
       <div class="id-comments-list">
 
@@ -4713,7 +4714,92 @@ function blogCommentsHtml(article) {
           document.getElementById("id-public-comments");
 
         if (!section || !list) return;
+const submitButton = section.querySelector(".id-comments-submit");
+const commentNote = section.querySelector(".id-comments-note");
 
+if (submitButton && commentNote) {
+
+  submitButton.addEventListener("click", async function () {
+
+    const fields = section.querySelectorAll(
+      "input[required], textarea[required]"
+    );
+
+    for (const field of fields) {
+      if (!field.reportValidity()) return;
+    }
+
+    const token = section.querySelector(
+      '[name="cf-turnstile-response"]'
+    )?.value || "";
+
+    if (!token) {
+      commentNote.textContent =
+        "Моля, завършете проверката за сигурност.";
+      return;
+    }
+
+    const payload = {
+      articleId: section.dataset.articleId,
+      firstName: section.querySelector('[name="firstName"]').value.trim(),
+      lastName: section.querySelector('[name="lastName"]').value.trim(),
+      email: section.querySelector('[name="email"]').value.trim(),
+      comment: section.querySelector('[name="comment"]').value.trim(),
+      consent: section.querySelector('[name="consent"]').checked,
+      website: section.querySelector('[name="website"]')?.value || "",
+      turnstileToken: token
+    };
+
+    submitButton.disabled = true;
+    commentNote.textContent = "Изпращане на коментара...";
+
+    try {
+
+      const response = await fetch("/api/comments", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.ok !== true) {
+        throw new Error(
+          data.error || "Коментарът не беше изпратен."
+        );
+      }
+
+      commentNote.textContent =
+        data.message || "Проверете имейла си за потвърждение.";
+
+      fields.forEach(function (field) {
+        if (field.type === "checkbox") {
+          field.checked = false;
+        } else {
+          field.value = "";
+        }
+      });
+
+    } catch (error) {
+
+      commentNote.textContent =
+        error.message || "Възникна грешка. Опитайте отново.";
+
+    } finally {
+
+      if (window.turnstile) {
+        const widget = section.querySelector(".cf-turnstile");
+        if (widget) window.turnstile.reset(widget);
+      }
+
+      submitButton.disabled = false;
+    }
+
+  });
+
+}
         function element(tag,className,text) {
 
           const el = document.createElement(tag);
