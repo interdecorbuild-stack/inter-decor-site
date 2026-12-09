@@ -1189,11 +1189,10 @@ async function verifyCommentTurnstile(
 
     const result = await response.json();
 
-    const allowedHosts = [
-      "interdecor.bg",
-      "www.interdecor.bg",
-      "inter-decor.pages.dev"
-    ];
+ const allowedHosts = [
+  "interdecor.bg",
+  "www.interdecor.bg"
+];
 
     const requestHost =
       new URL(request.url).hostname;
