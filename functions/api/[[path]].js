@@ -730,12 +730,9 @@ export async function onRequest({request,env}) {
       return await getPublicComments(request,env);
     }
 
-    if(path==="/api/comments" && method==="POST") {
-      return error(
-        "Коментирането предстои да бъде активирано.",
-        503
-      );
-    }
+  if(path==="/api/comments" && method==="POST") {
+  return await submitComment(request,env);
+}
 
     // ПОТВЪРЖДАВАНЕ НА ИМЕЙЛ
 
