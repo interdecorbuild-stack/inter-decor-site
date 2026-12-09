@@ -3,7 +3,8 @@ import {
   getPublicComments,
   getAdminComments,
   updateComment,
-  deleteComment
+  deleteComment,
+  verifyCommentEmail
 } from "./comments-core.js";
 import {
   CMS_VERSION,
@@ -492,17 +493,80 @@ async function submitInquiry(request,env) {
     createdAt:Date.now()
   };
 
+
   await writeJSON(
     env,
     `inquiries/${id}.json`,
     inquiry
   );
 
+  // INTER DECOR – ИМЕЙЛ ИЗВЕСТИЕ
+
+  try {
+    if (
+      !env.RESEND_API_KEY ||
+      !env.RESEND_FROM_EMAIL
+    ) {
+      throw new Error("Resend is not configured.");
+    }
+
+    const response = await fetch(
+      "https://api.resend.com/emails",
+      {
+        method: "POST",
+        headers: {
+          "Authorization":
+            `Bearer ${env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+          "Idempotency-Key":
+            `inquiry-notification-${id}`
+        },
+        body: JSON.stringify({
+          from: env.RESEND_FROM_EMAIL,
+          to: ["interdecorbuild@gmail.com"],
+          subject: "INTER DECOR – Ново клиентско запитване",
+          text: [
+            "Получихте ново клиентско запитване!",
+            "",
+            "Дата: " + new Date(
+              inquiry.createdAt
+            ).toLocaleString("bg-BG", {
+              timeZone: "Europe/Sofia"
+            }),
+            "",
+            "За да разгледате данните на клиента,",
+            "съобщението и приложените снимки,",
+            "отворете административния панел:",
+            "",
+            "https://interdecor.bg/admin/",
+            "",
+            "INTER DECOR",
+            "Автоматично системно известие"
+          ].join("\n")
+        }),
+        signal: AbortSignal.timeout(10000)
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Resend error: ${response.status}`
+      );
+    }
+
+  } catch (err) {
+    console.error(
+      "INTER DECOR notification failed:",
+      err.message
+    );
+  }
+
   return json({
     ok:true,
     message:"Вашето запитване е получено."
   });
 }
+
 
 async function listInquiries(env,cursor) {
   const options = {
@@ -660,7 +724,7 @@ export async function onRequest({request,env}) {
 
     if(path==="/api/inquiry" && method==="POST") {
       return await submitInquiry(request,env);
-    }
+    
     // ПУБЛИЧНИ КОМЕНТАРИ В БЛОГА
 
     if(path==="/api/comments" && method==="GET") {
@@ -668,13 +732,26 @@ export async function onRequest({request,env}) {
     }
 
     if(path==="/api/comments" && method==="POST") {
-      return error("Коментирането предстои да бъде активирано.",503);
+      return error(
+        "Коментирането предстои да бъде активирано.",
+        503
+      );
     }
+
+    // ПОТВЪРЖДАВАНЕ НА ИМЕЙЛ
+
+    if(path==="/api/comments/verify" &&
+       ["GET","POST"].includes(method)) {
+      return await verifyCommentEmail(request,env);
+    }
+
     // ЗАЩИТЕНА АДМИНИСТРАЦИЯ
 
     if(!await validSession(request,env)) {
       return error("Неоторизиран достъп.",401);
-          // УПРАВЛЕНИЕ НА КОМЕНТАРИТЕ
+    }
+
+    // УПРАВЛЕНИЕ НА КОМЕНТАРИТЕ
 
     if(path==="/api/comments/admin" &&
        method==="GET") {
@@ -690,7 +767,8 @@ export async function onRequest({request,env}) {
        method==="POST") {
       return await deleteComment(request,env);
     }
-    }
+
+
 
     if(path==="/api/session" && method==="GET") {
       return json({ok:true,authenticated:true});
