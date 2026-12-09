@@ -1,7 +1,10 @@
+
 import { readCMS } from "./cms-core.js";
 
 const PREFIX = "comments/";
 const MAX_COMMENT = 3000;
+const SITE_URL = "https://interdecor.bg";
+const VERIFY_TTL = 24 * 60 * 60 * 1000;
 
 function clean(value, max) {
   if (typeof value !== "string") return "";
@@ -33,6 +36,48 @@ function validCommentId(value) {
     /^[a-f0-9-]{36}$/i.test(value);
 }
 
+function validToken(value) {
+  return typeof value === "string" &&
+    /^[a-f0-9]{64}$/.test(value);
+}
+
+function createToken() {
+  const bytes = crypto.getRandomValues(
+    new Uint8Array(32)
+  );
+
+  return Array.from(bytes, byte =>
+    byte.toString(16).padStart(2, "0")
+  ).join("");
+}
+
+async function hashToken(token) {
+  const bytes = new TextEncoder().encode(token);
+
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    bytes
+  );
+
+  return Array.from(
+    new Uint8Array(hash),
+    byte => byte.toString(16).padStart(2, "0")
+  ).join("");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]
+  );
+}
+
 function publicComment(item) {
   return {
     id: item.id,
@@ -43,6 +88,15 @@ function publicComment(item) {
     replyAt: item.replyAt || null,
     createdAt: item.createdAt
   };
+}
+
+function adminComment(item) {
+  const {
+    verificationTokenHash,
+    ...safe
+  } = item;
+
+  return safe;
 }
 
 async function findArticle(env, articleId) {
@@ -90,8 +144,13 @@ async function readComments(env) {
 
     const records = await Promise.all(
       result.objects.map(async object => {
-        const stored = await env.IMAGES.get(object.key);
-        return stored ? await stored.json() : null;
+        const stored = await env.IMAGES.get(
+          object.key
+        );
+
+        return stored
+          ? await stored.json()
+          : null;
       })
     );
 
@@ -106,21 +165,264 @@ async function readComments(env) {
   return items;
 }
 
+// RESEND – ИМЕЙЛ ЗА ПОТВЪРЖДЕНИЕ
+
+async function sendVerificationEmail(
+  env,
+  item,
+  token
+) {
+  if (
+    !env.RESEND_API_KEY ||
+    !env.RESEND_FROM_EMAIL
+  ) {
+    throw new Error(
+      "Email service is not configured."
+    );
+  }
+
+  const verifyUrl = new URL(
+    "/api/comments/verify",
+    SITE_URL
+  );
+
+  verifyUrl.searchParams.set("id", item.id);
+  verifyUrl.searchParams.set("token", token);
+
+  const link = verifyUrl.toString();
+  const safeLink = escapeHtml(link);
+  const name = escapeHtml(item.firstName);
+  const article = escapeHtml(item.articleTitle);
+
+  const html = `
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+</head>
+<body style="
+  margin:0;
+  padding:30px 15px;
+  background:#F7F4ED;
+  font-family:Arial,sans-serif;
+  color:#51483D;
+">
+
+<div style="
+  max-width:580px;
+  margin:auto;
+  background:#ffffff;
+  border:1px solid #E5DBCB;
+">
+
+  <div style="
+    padding:30px;
+    text-align:center;
+    background:#F1E9DC;
+    border-bottom:1px solid #B39A70;
+  ">
+
+    <div style="
+      font-size:26px;
+      letter-spacing:4px;
+      font-weight:bold;
+    ">
+      INTER DECOR
+    </div>
+
+    <div style="
+      font-size:11px;
+      letter-spacing:2px;
+      margin-top:8px;
+    ">
+      ИНТЕРИОРЕН ТЕКСТИЛ
+    </div>
+
+  </div>
+
+  <div style="
+    padding:35px;
+    line-height:1.7;
+  ">
+
+    <h2 style="
+      font-size:23px;
+      font-weight:normal;
+      margin-top:0;
+    ">
+      Потвърдете Вашия имейл
+    </h2>
+
+    <p>Здравейте, ${name},</p>
+
+    <p>
+      Благодарим Ви за интереса към
+      блога на INTER DECOR.
+    </p>
+
+    <p>
+      Получихме Вашия коментар към
+      публикацията:
+    </p>
+
+    <p style="font-weight:bold;">
+      ${article}
+    </p>
+
+    <p>
+      За да потвърдите имейл адреса си,
+      използвайте бутона по-долу.
+    </p>
+
+    <div style="
+      text-align:center;
+      margin:35px 0;
+    ">
+
+      <a href="${safeLink}" style="
+        display:inline-block;
+        padding:15px 25px;
+        background:#A99579;
+        color:#ffffff;
+        text-decoration:none;
+        border-radius:30px;
+        font-size:13px;
+        font-weight:bold;
+      ">
+        ПОТВЪРДЕТЕ ИМЕЙЛА
+      </a>
+
+    </div>
+
+    <p style="
+      font-size:13px;
+      color:#776C5E;
+    ">
+      Линкът е валиден 24 часа.
+      След потвърждението коментарът
+      ще бъде прегледан от нашия екип
+      преди публикуване.
+    </p>
+
+    <p style="
+      font-size:13px;
+      color:#776C5E;
+    ">
+      Ако не сте изпращали коментар,
+      можете да пренебрегнете
+      това съобщение.
+    </p>
+
+  </div>
+
+  <div style="
+    background:#F1E9DC;
+    padding:25px;
+    text-align:center;
+    font-size:12px;
+    color:#776C5E;
+  ">
+
+    INTER DECOR – Варна
+
+    <br><br>
+
+    <a href="${SITE_URL}" style="
+      color:#51483D;
+      text-decoration:none;
+    ">
+      www.interdecor.bg
+    </a>
+
+    <br><br>
+
+    Това е автоматично съобщение.
+
+  </div>
+
+</div>
+
+</body>
+</html>
+`;
+
+  const text = [
+    `Здравейте, ${item.firstName},`,
+    "",
+    "Получихме Вашия коментар към:",
+    item.articleTitle,
+    "",
+    "Потвърдете имейла си чрез:",
+    link,
+    "",
+    "Линкът е валиден 24 часа.",
+    "Коментарът подлежи на одобрение.",
+    "",
+    "Ако не сте изпращали коментар,",
+    "пренебрегнете това съобщение.",
+    "",
+    "INTER DECOR – Варна",
+    SITE_URL
+  ].join("\n");
+
+  const response = await fetch(
+    "https://api.resend.com/emails",
+    {
+      method: "POST",
+      headers: {
+        "Authorization":
+          `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key":
+          `comment-verification-${item.id}`
+      },
+      body: JSON.stringify({
+        from: env.RESEND_FROM_EMAIL,
+        to: [item.email],
+        subject:
+          "Потвърдете Вашия коментар | INTER DECOR",
+        html,
+        text
+      })
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Resend error: ${response.status}`
+    );
+  }
+
+  return true;
+}
+
 // ИЗПРАЩАНЕ НА КОМЕНТАР
 
-export async function submitComment(request, env) {
+export async function submitComment(
+  request,
+  env
+) {
   const length = Number(
     request.headers.get("content-length") || 0
   );
 
   if (length > 16000) {
-    return error("Заявката е прекалено голяма.", 413);
+    return error(
+      "Заявката е прекалено голяма.",
+      413
+    );
   }
 
   const raw = await request.text();
 
-  if (new TextEncoder().encode(raw).length > 16000) {
-    return error("Заявката е прекалено голяма.", 413);
+  if (
+    new TextEncoder().encode(raw).length >
+    16000
+  ) {
+    return error(
+      "Заявката е прекалено голяма.",
+      413
+    );
   }
 
   let body;
@@ -131,8 +433,11 @@ export async function submitComment(request, env) {
     return error("Невалидни данни.");
   }
 
-  if (!body || typeof body !== "object" ||
-      Array.isArray(body)) {
+  if (
+    !body ||
+    typeof body !== "object" ||
+    Array.isArray(body)
+  ) {
     return error("Невалидни данни.");
   }
 
@@ -142,33 +447,70 @@ export async function submitComment(request, env) {
     return json({ ok: true });
   }
 
-  const articleId = clean(body.articleId, 100);
-  const firstName = clean(body.firstName, 80);
-  const lastName = clean(body.lastName, 80);
-  const email = clean(body.email, 200);
-  const comment = clean(body.comment, MAX_COMMENT);
+  const articleId = clean(
+    body.articleId,
+    100
+  );
+
+  const firstName = clean(
+    body.firstName,
+    80
+  );
+
+  const lastName = clean(
+    body.lastName,
+    80
+  );
+
+  const email = clean(
+    body.email,
+    200
+  );
+
+  const comment = clean(
+    body.comment,
+    MAX_COMMENT
+  );
 
   if (!validId(articleId)) {
     return error("Невалидна публикация.");
   }
 
-  if (!firstName || !lastName || !email || !comment) {
-    return error("Попълнете всички задължителни полета.");
+  if (
+    !firstName ||
+    !lastName ||
+    !email ||
+    !comment
+  ) {
+    return error(
+      "Попълнете всички задължителни полета."
+    );
   }
 
-  const namePattern = /^[\p{L}\p{M}][\p{L}\p{M} '\-’]*$/u;
+  const namePattern =
+    /^[\p{L}\p{M}][\p{L}\p{M} '\-’]*$/u;
 
-  if (!namePattern.test(firstName) ||
-      !namePattern.test(lastName)) {
-    return error("Въведете валидно име и фамилия.");
+  if (
+    !namePattern.test(firstName) ||
+    !namePattern.test(lastName)
+  ) {
+    return error(
+      "Въведете валидно име и фамилия."
+    );
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return error("Въведете валиден имейл адрес.");
+  if (
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  ) {
+    return error(
+      "Въведете валиден имейл адрес."
+    );
   }
 
   if (comment.length < 5) {
-    return error("Коментарът е прекалено кратък.");
+    return error(
+      "Коментарът е прекалено кратък."
+    );
   }
 
   if (body.consent !== true) {
@@ -176,6 +518,7 @@ export async function submitComment(request, env) {
       "Необходимо е да приемете условията за коментиране."
     );
   }
+
   const verified = await verifyCommentTurnstile(
     body.turnstileToken,
     request,
@@ -188,14 +531,25 @@ export async function submitComment(request, env) {
       403
     );
   }
-  const article = await findArticle(env, articleId);
+
+  const article = await findArticle(
+    env,
+    articleId
+  );
 
   if (!article) {
-    return error("Публикацията не е намерена.", 404);
+    return error(
+      "Публикацията не е намерена.",
+      404
+    );
   }
 
   const initial = Array.from(firstName)[0]
     .toLocaleUpperCase("bg-BG");
+
+  const token = createToken();
+  const tokenHash = await hashToken(token);
+  const now = Date.now();
 
   const item = {
     id: crypto.randomUUID(),
@@ -207,36 +561,404 @@ export async function submitComment(request, env) {
     publicName: `${initial}. ${lastName}`,
     comment,
     consent: true,
-    consentAt: Date.now(),
+    consentAt: now,
     status: "pending",
+    emailVerified: false,
+    emailVerifiedAt: null,
+    verificationTokenHash: tokenHash,
+    verificationExpiresAt: now + VERIFY_TTL,
     reply: "",
     replyAt: null,
-    createdAt: Date.now(),
-    updatedAt: Date.now()
+    createdAt: now,
+    updatedAt: now
   };
 
   await saveComment(env, item);
 
+  try {
+
+    await sendVerificationEmail(
+      env,
+      item,
+      token
+    );
+
+  } catch (err) {
+
+    console.error(
+      "Comment verification email failed:",
+      err.message
+    );
+
+    return error(
+      "Не успяхме да изпратим имейл за потвърждение. Моля, опитайте отново по-късно.",
+      503
+    );
+
+  }
+
   return json({
     ok: true,
     message:
-      "Благодарим Ви! Коментарът ще бъде публикуван след одобрение."
+      "Изпратихме Ви имейл за потвърждение. Проверете входящата си поща и папката за нежелани съобщения."
   }, 201);
+}
+
+// СТРАНИЦА ЗА ПОТВЪРЖДЕНИЕ
+
+function verificationPage(
+  title,
+  message,
+  status = 200,
+  form = ""
+) {
+  const html = `
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+  content="width=device-width, initial-scale=1">
+
+<meta name="robots"
+  content="noindex,nofollow">
+
+<meta name="referrer"
+  content="no-referrer">
+
+<title>
+  ${escapeHtml(title)} | INTER DECOR
+</title>
+
+<style>
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:25px;
+  background:#F7F4ED;
+  color:#51483D;
+  font-family:Arial,sans-serif;
+}
+
+.card {
+  width:100%;
+  max-width:580px;
+  background:#fff;
+  border:1px solid #E5DBCB;
+  padding:45px 30px;
+  text-align:center;
+  border-radius:12px;
+}
+
+.brand {
+  font-size:26px;
+  letter-spacing:4px;
+  font-weight:bold;
+}
+
+.subtitle {
+  font-size:11px;
+  letter-spacing:2px;
+  margin-top:10px;
+  color:#776C5E;
+}
+
+.line {
+  height:1px;
+  background:#B39A70;
+  margin:30px auto;
+  width:100px;
+}
+
+h1 {
+  font-size:26px;
+  font-weight:normal;
+}
+
+p {
+  line-height:1.8;
+  color:#776C5E;
+}
+
+.button {
+  display:inline-block;
+  background:#A99579;
+  color:white;
+  padding:15px 25px;
+  border-radius:30px;
+  text-decoration:none;
+  font-size:13px;
+  border:0;
+  cursor:pointer;
+  margin-top:20px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+  <div class="brand">INTER DECOR</div>
+
+  <div class="subtitle">
+    ИНТЕРИОРЕН ТЕКСТИЛ
+  </div>
+
+  <div class="line"></div>
+
+  <h1>${escapeHtml(title)}</h1>
+
+  <p>${escapeHtml(message)}</p>
+
+  ${form}
+
+  <a class="button" href="${SITE_URL}">
+    КЪМ НАЧАЛНАТА СТРАНИЦА
+  </a>
+
+</div>
+
+</body>
+</html>
+`;
+
+  return new Response(html, {
+    status,
+    headers: {
+      "content-type":
+        "text/html; charset=utf-8",
+      "cache-control": "no-store",
+      "referrer-policy": "no-referrer",
+      "x-content-type-options": "nosniff",
+      "x-frame-options": "DENY",
+      "content-security-policy":
+        "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+    }
+  });
+}
+
+// ПОТВЪРЖДАВАНЕ НА ИМЕЙЛ
+
+export async function verifyCommentEmail(
+  request,
+  env
+) {
+  const url = new URL(request.url);
+
+  let id;
+  let token;
+
+  if (request.method === "GET") {
+
+    id = url.searchParams.get("id") || "";
+    token = url.searchParams.get("token") || "";
+
+  } else if (request.method === "POST") {
+
+    if (
+      request.headers.get("origin") !==
+      url.origin
+    ) {
+      return verificationPage(
+        "Невалидна заявка",
+        "Моля, използвайте линка от имейла.",
+        403
+      );
+    }
+
+    try {
+
+      const form = await request.formData();
+
+      id = form.get("id");
+      token = form.get("token");
+
+    } catch {
+
+      return verificationPage(
+        "Невалидна заявка",
+        "Моля, използвайте линка от имейла.",
+        400
+      );
+
+    }
+
+  } else {
+
+    return verificationPage(
+      "Невалидна заявка",
+      "Този метод не е разрешен.",
+      405
+    );
+
+  }
+
+  if (
+    !validCommentId(id) ||
+    !validToken(token)
+  ) {
+    return verificationPage(
+      "Невалиден линк",
+      "Линкът за потвърждение е невалиден.",
+      400
+    );
+  }
+
+  const key = `${PREFIX}${id}.json`;
+
+  const stored = await env.IMAGES.get(key);
+
+  if (!stored) {
+    return verificationPage(
+      "Коментарът не е намерен",
+      "Възможно е коментарът да е изтрит.",
+      404
+    );
+  }
+
+  const item = await stored.json();
+
+  if (item.emailVerified === true) {
+    return verificationPage(
+      "Линкът вече е използван",
+      "Не е необходимо повторно потвърждение."
+    );
+  }
+
+  if (
+    !item.verificationExpiresAt ||
+    Date.now() > item.verificationExpiresAt
+  ) {
+    return verificationPage(
+      "Изтекъл линк",
+      "Срокът за потвърждение е изтекъл. Можете да изпратите нов коментар.",
+      410
+    );
+  }
+
+  const tokenHash = await hashToken(token);
+
+  if (
+    tokenHash !== item.verificationTokenHash
+  ) {
+    return verificationPage(
+      "Невалиден линк",
+      "Потвърждението е неуспешно.",
+      403
+    );
+  }
+
+  if (!await findArticle(env, item.articleId)) {
+    return verificationPage(
+      "Коментирането е недостъпно",
+      "Публикацията вече не приема коментари.",
+      404
+    );
+  }
+
+  // GET показва бутон, без да променя данни.
+  // Така автоматичните проверки на линкове
+  // от пощенските системи не потвърждават
+  // коментара вместо посетителя.
+
+  if (request.method === "GET") {
+
+    const form = `
+      <form method="POST"
+        action="/api/comments/verify">
+
+        <input type="hidden"
+          name="id"
+          value="${escapeHtml(id)}">
+
+        <input type="hidden"
+          name="token"
+          value="${escapeHtml(token)}">
+
+        <button class="button" type="submit">
+          ПОТВЪРДЕТЕ КОМЕНТАРА
+        </button>
+
+      </form>
+    `;
+
+    return verificationPage(
+      "Потвърдете Вашия коментар",
+      "Натиснете бутона, за да потвърдите имейл адреса си.",
+      200,
+      form
+    );
+
+  }
+
+  item.emailVerified = true;
+  item.emailVerifiedAt = Date.now();
+  item.verificationTokenHash = null;
+  item.verificationExpiresAt = null;
+  item.updatedAt = Date.now();
+
+  // Условен запис срещу едновременна промяна.
+
+  const saved = await env.IMAGES.put(
+    key,
+    JSON.stringify(item),
+    {
+      onlyIf: {
+        etagMatches: stored.etag
+      },
+      httpMetadata: {
+        contentType: "application/json"
+      }
+    }
+  );
+
+  if (!saved) {
+    return verificationPage(
+      "Опитайте отново",
+      "Коментарът е променен. Отворете отново линка от имейла.",
+      409
+    );
+  }
+
+  return verificationPage(
+    "Успешно потвърждение!",
+    "Благодарим Ви! Вашият имейл е потвърден. Коментарът ще бъде прегледан от екипа на INTER DECOR преди публикуване."
+  );
 }
 
 // ПУБЛИЧНИ КОМЕНТАРИ
 
-export async function getPublicComments(request, env) {
+export async function getPublicComments(
+  request,
+  env
+) {
   const url = new URL(request.url);
 
-  const articleId = url.searchParams.get("articleId") || "";
+  const articleId =
+    url.searchParams.get("articleId") || "";
 
   if (!validId(articleId)) {
     return error("Невалидна публикация.");
   }
 
   if (!await findArticle(env, articleId)) {
-    return error("Публикацията не е намерена.", 404);
+    return error(
+      "Публикацията не е намерена.",
+      404
+    );
   }
 
   const items = await readComments(env);
@@ -244,9 +966,12 @@ export async function getPublicComments(request, env) {
   const comments = items
     .filter(item =>
       item.articleId === articleId &&
-      item.status === "approved"
+      item.status === "approved" &&
+      item.emailVerified === true
     )
-    .sort((a, b) => a.createdAt - b.createdAt)
+    .sort((a, b) =>
+      a.createdAt - b.createdAt
+    )
     .map(publicComment);
 
   return json({ comments });
@@ -254,78 +979,155 @@ export async function getPublicComments(request, env) {
 
 // АДМИНИСТРАТИВЕН СПИСЪК
 
-export async function getAdminComments(request, env) {
+export async function getAdminComments(
+  request,
+  env
+) {
   const url = new URL(request.url);
-  const status = url.searchParams.get("status") || "all";
+
+  const status =
+    url.searchParams.get("status") || "all";
 
   let items = await readComments(env);
 
   if (status !== "all") {
-    items = items.filter(item => item.status === status);
+    items = items.filter(item =>
+      item.status === status
+    );
   }
 
-  items.sort((a, b) => b.createdAt - a.createdAt);
+  items.sort((a, b) =>
+    b.createdAt - a.createdAt
+  );
 
   return json({
-    comments: items,
+    comments: items.map(adminComment),
     total: items.length
   });
 }
 
 // ОДОБРЯВАНЕ И ОТХВЪРЛЯНЕ
 
-export async function updateComment(request, env) {
-  const body = await request.json();
+export async function updateComment(
+  request,
+  env
+) {
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return error("Невалидни данни.");
+  }
 
   if (!body || !validCommentId(body.id)) {
     return error("Невалиден коментар.");
   }
 
-  const item = await readComment(env, body.id);
+  const key = `${PREFIX}${body.id}.json`;
 
-  if (!item) {
-    return error("Коментарът не е намерен.", 404);
+  const stored = await env.IMAGES.get(key);
+
+  if (!stored) {
+    return error(
+      "Коментарът не е намерен.",
+      404
+    );
   }
 
+  const item = await stored.json();
+
   if (body.status !== undefined) {
-    if (!["pending", "approved", "rejected"]
-      .includes(body.status)) {
+
+    if (
+      !["pending", "approved", "rejected"]
+        .includes(body.status)
+    ) {
       return error("Невалиден статус.");
     }
 
+    if (
+      body.status === "approved" &&
+      item.emailVerified !== true
+    ) {
+      return error(
+        "Имейл адресът на автора все още не е потвърден.",
+        409
+      );
+    }
+
     item.status = body.status;
+
   }
 
   // Официален отговор от INTER DECOR.
 
   if (body.reply !== undefined) {
+
     item.reply = clean(body.reply, 5000);
-    item.replyAt = item.reply ? Date.now() : null;
+
+    item.replyAt = item.reply
+      ? Date.now()
+      : null;
+
   }
 
   item.updatedAt = Date.now();
 
-  await saveComment(env, item);
+  const saved = await env.IMAGES.put(
+    key,
+    JSON.stringify(item),
+    {
+      onlyIf: {
+        etagMatches: stored.etag
+      },
+      httpMetadata: {
+        contentType: "application/json"
+      }
+    }
+  );
+
+  if (!saved) {
+    return error(
+      "Коментарът е променен. Обновете списъка и опитайте отново.",
+      409
+    );
+  }
 
   return json({
     ok: true,
-    comment: item
+    comment: adminComment(item)
   });
 }
 
 // ИЗТРИВАНЕ НА КОМЕНТАР
 
-export async function deleteComment(request, env) {
-  const body = await request.json();
+export async function deleteComment(
+  request,
+  env
+) {
+  let body;
+
+  try {
+    body = await request.json();
+  } catch {
+    return error("Невалидни данни.");
+  }
 
   if (!body || !validCommentId(body.id)) {
     return error("Невалиден коментар.");
   }
 
-  const item = await readComment(env, body.id);
+  const item = await readComment(
+    env,
+    body.id
+  );
 
   if (!item) {
-    return error("Коментарът не е намерен.", 404);
+    return error(
+      "Коментарът не е намерен.",
+      404
+    );
   }
 
   await env.IMAGES.delete(
@@ -334,10 +1136,14 @@ export async function deleteComment(request, env) {
 
   return json({ ok: true });
 }
-/* INTER DECOR – TURNSTILE VERIFICATION */
 
-async function verifyCommentTurnstile(token, request, env) {
+// CLOUDFLARE TURNSTILE
 
+async function verifyCommentTurnstile(
+  token,
+  request,
+  env
+) {
   if (!env.TURNSTILE_SECRET_KEY) {
     return false;
   }
@@ -352,10 +1158,16 @@ async function verifyCommentTurnstile(token, request, env) {
 
   const form = new URLSearchParams();
 
-  form.set("secret", env.TURNSTILE_SECRET_KEY);
+  form.set(
+    "secret",
+    env.TURNSTILE_SECRET_KEY
+  );
+
   form.set("response", token);
 
-  const ip = request.headers.get("CF-Connecting-IP");
+  const ip = request.headers.get(
+    "CF-Connecting-IP"
+  );
 
   if (ip) {
     form.set("remoteip", ip);
@@ -377,18 +1189,27 @@ async function verifyCommentTurnstile(token, request, env) {
 
     const result = await response.json();
 
+    const allowedHosts = [
+      "interdecor.bg",
+      "www.interdecor.bg",
+      "inter-decor.pages.dev"
+    ];
+
+    const requestHost =
+      new URL(request.url).hostname;
+
     return (
       result.success === true &&
-      result.hostname === "inter-decor.pages.dev" &&
+      allowedHosts.includes(result.hostname) &&
+      result.hostname === requestHost &&
       result.action === "blog_comment"
     );
 
-  } catch (error) {
+  } catch {
 
     return false;
 
   }
-
 }
 
-/* END – TURNSTILE VERIFICATION */
+/* END – INTER DECOR COMMENTS */
