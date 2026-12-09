@@ -5,6 +5,10 @@ const PREFIX = "comments/";
 const MAX_COMMENT = 3000;
 const SITE_URL = "https://interdecor.bg";
 const VERIFY_TTL = 24 * 60 * 60 * 1000;
+const EMAIL_COOLDOWN = 5 * 60 * 1000;
+const EMAIL_RATE_WINDOW = 60 * 60 * 1000;
+const EMAIL_RATE_MAX = 3;
+const EMAIL_RATE_PREFIX = "comment-email-limits/";
 
 function clean(value, max) {
   if (typeof value !== "string") return "";
@@ -573,7 +577,19 @@ export async function submitComment(
     updatedAt: now
   };
 
-  await saveComment(env, item);
+ const emailAllowed = await reserveVerificationEmail(
+  env,
+  item.email
+);
+
+if (!emailAllowed) {
+  return error(
+    "Достигнат е лимитът за изпращане на имейли. Моля, опитайте по-късно.",
+    429
+  );
+}
+
+await saveComment(env, item);
 
   try {
 
@@ -1212,3 +1228,66 @@ async function verifyCommentTurnstile(
 }
 
 /* END – INTER DECOR COMMENTS */
+/* INTER DECOR - EMAIL RATE LIMIT */
+
+async function reserveVerificationEmail(env, email) {
+  const normalized = email.trim().toLowerCase();
+
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(normalized)
+  );
+
+  const emailHash = Array.from(new Uint8Array(hash))
+    .map(byte => byte.toString(16).padStart(2, "0"))
+    .join("");
+
+  const key = `${EMAIL_RATE_PREFIX}${emailHash}.json`;
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const now = Date.now();
+    const stored = await env.IMAGES.get(key);
+
+    const data = stored
+      ? await stored.json()
+      : { timestamps: [] };
+
+    const timestamps = data.timestamps.filter(
+      time => time > now - EMAIL_RATE_WINDOW
+    );
+
+    if (timestamps.length >= EMAIL_RATE_MAX) {
+      return false;
+    }
+
+    if (
+      timestamps.length &&
+      now - Math.max(...timestamps) < EMAIL_COOLDOWN
+    ) {
+      return false;
+    }
+
+    timestamps.push(now);
+
+    const result = await env.IMAGES.put(
+      key,
+      JSON.stringify({ timestamps }),
+      {
+        onlyIf: stored
+          ? { etagMatches: stored.etag }
+          : { etagDoesNotMatch: "*" },
+        httpMetadata: {
+          contentType: "application/json"
+        }
+      }
+    );
+
+    if (result !== null) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+/* END - EMAIL RATE LIMIT */
