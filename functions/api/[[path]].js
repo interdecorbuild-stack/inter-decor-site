@@ -724,8 +724,7 @@ export async function onRequest({request,env}) {
 
     if(path==="/api/inquiry" && method==="POST") {
       return await submitInquiry(request,env);
-    
-    // ПУБЛИЧНИ КОМЕНТАРИ В БЛОГА
+    }   
 
     if(path==="/api/comments" && method==="GET") {
       return await getPublicComments(request,env);
