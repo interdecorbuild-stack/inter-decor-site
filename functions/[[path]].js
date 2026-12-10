@@ -4908,3 +4908,81 @@ if (submitButton && commentNote) {
 }
 
 /* END – PUBLIC BLOG COMMENTS */
+/* INTER DECOR – MOBILE NAVIGATION */
+function idMobileNavigation(html) {
+  const styles = `
+<style>
+.id-mobile-toggle { display:none; }
+@media (max-width:1000px) {
+  .cms-header.id-mobile-ready { gap:8px; min-height:0; }
+  .cms-header.id-mobile-ready .cms-brand { margin-right:auto; }
+  .cms-header.id-mobile-ready .cms-brand img { width:clamp(85px,30vw,135px); }
+  .cms-header.id-mobile-ready .cms-phone { font-size:12px; }
+  .cms-header.id-mobile-ready .id-mobile-toggle {
+    display:inline-flex; align-items:center; justify-content:center;
+    width:44px; height:44px; flex:0 0 44px; padding:0;
+    background:#fff; color:#51483D; border:1px solid #E5DBCB;
+    border-radius:8px; font-size:25px; cursor:pointer;
+  }
+  .cms-header.id-mobile-ready .cms-nav { display:none; }
+  .cms-header.id-mobile-ready.id-menu-open .cms-nav {
+    display:flex; flex-direction:column; align-items:stretch;
+    gap:0; width:100%; order:3; max-height:65vh; overflow-y:auto;
+    border-top:1px solid #E5DBCB; padding:8px 0; font-size:15px;
+  }
+  .cms-header.id-mobile-ready .cms-nav-item > a {
+    display:block; padding:12px 8px;
+  }
+  .cms-header.id-mobile-ready .cms-subnav {
+    display:block; position:static; min-width:0; box-shadow:none;
+    border:0; padding:0 0 0 20px; font-size:14px;
+  }
+}
+</style>`;
+  const script = `
+<script>
+(function(){
+  var header=document.querySelector('.cms-header');
+  if(!header || header.classList.contains('id-mobile-ready')) return;
+  var nav=header.querySelector('.cms-nav');
+  if(!nav) return;
+  var toggle=document.createElement('button');
+  toggle.type='button';
+  toggle.className='id-mobile-toggle';
+  toggle.textContent='☰';
+  nav.id='id-mobile-nav';
+  toggle.setAttribute('aria-controls',nav.id);
+  function setOpen(open){
+    header.classList.toggle('id-menu-open',open);
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.setAttribute('aria-label',open?'Затвори менюто':'Отвори менюто');
+    toggle.textContent=open?'×':'☰';
+  }
+  toggle.addEventListener('click',function(){
+    setOpen(!header.classList.contains('id-menu-open'));
+  });
+  header.addEventListener('keydown',function(event){
+    if(event.key==='Escape' && header.classList.contains('id-menu-open')){
+      setOpen(false); toggle.focus();
+    }
+  });
+  nav.addEventListener('click',function(event){
+    if(event.target.closest('a')) setOpen(false);
+  });
+  header.appendChild(toggle);
+  setOpen(false);
+  header.classList.add('id-mobile-ready');
+})();
+</script>`;
+  return html.replace('</head>', () => styles + '</head>')
+    .replace('</body>', () => script + '</body>');
+}
+const idPageBeforeMobileNavigation = pageHtml;
+pageHtml = function(page,cms,sections) {
+  return idMobileNavigation(idPageBeforeMobileNavigation(page,cms,sections));
+};
+const idProjectBeforeMobileNavigation = interiorProjectDetailHtml;
+interiorProjectDetailHtml = function(project,cms) {
+  return idMobileNavigation(idProjectBeforeMobileNavigation(project,cms));
+};
+/* END – MOBILE NAVIGATION */
