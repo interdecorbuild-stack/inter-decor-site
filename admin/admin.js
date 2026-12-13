@@ -4172,12 +4172,37 @@ document.addEventListener(
             );
           }
 
-          if(["gallery","slider"].includes(type)) {
+         
+if(["image-left","image-right"].includes(type)) {
 
-            content.append(
-              galleryPicker(section.images)
-            );
-          }
+  content.append(
+    field(
+      "Оформление на снимките",
+      section.imageLayout || "single",
+      value => section.imageLayout = value,
+      {
+        choices:{
+          single:"Единична снимка",
+          stack:"Снимки една под друга",
+          grid:"Минигалерия",
+          slider:"Слайдер с миниатюри"
+        }
+      }
+    ),
+
+    node("h3","","Допълнителни снимки"),
+
+    galleryPicker(section.images)
+  );
+}
+
+if(["gallery","slider"].includes(type)) {
+
+  content.append(
+    galleryPicker(section.images)
+  );
+}
+
 
           if(![
             "divider",
