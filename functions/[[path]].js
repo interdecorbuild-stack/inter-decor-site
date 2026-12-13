@@ -217,7 +217,10 @@ function renderSection(s, cms) {
     picture.replace("<img ", `<img style="
      object-fit:${s.imageFit === "contain" ? "contain" : "cover"} !important;
       width:${number(s.imageScale,100,10,100)}%;
-      height:${number(s.imageScale,100,10,100)}%;
+     height:${s.imageFit === "contain"
+  ? "auto"
+  : number(s.imageScale,100,10,100) + "%"};
+max-height:100%;
       inset:auto;
       left:${s.imagePositionX === "left" ? 0 : s.imagePositionX === "right" ? 100 : 50}%;
       top:${s.imagePositionY === "top" ? 0 : s.imagePositionY === "bottom" ? 100 : 50}%;
