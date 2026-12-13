@@ -4986,3 +4986,44 @@ interiorProjectDetailHtml = function(project,cms) {
   return idMobileNavigation(idProjectBeforeMobileNavigation(project,cms));
 };
 /* END – MOBILE NAVIGATION */
+
+/* INTER DECOR – GOOGLE ANALYTICS */
+
+function idAttachAnalytics(html) {
+  if (typeof html !== "string") return html;
+
+  if (html.includes('src="/analytics.js"')) {
+    return html;
+  }
+
+  return html.replace(
+    "</body>",
+    '<script src="/analytics.js" defer></script></body>'
+  );
+}
+
+const idPageBeforeAnalytics = pageHtml;
+
+pageHtml = function (...args) {
+  return idAttachAnalytics(
+    idPageBeforeAnalytics(...args)
+  );
+};
+
+const idBlogBeforeAnalytics = blogArticleHtml;
+
+blogArticleHtml = function (...args) {
+  return idAttachAnalytics(
+    idBlogBeforeAnalytics(...args)
+  );
+};
+
+const idProjectBeforeAnalytics = interiorProjectDetailHtml;
+
+interiorProjectDetailHtml = function (...args) {
+  return idAttachAnalytics(
+    idProjectBeforeAnalytics(...args)
+  );
+};
+
+/* END – GOOGLE ANALYTICS */
