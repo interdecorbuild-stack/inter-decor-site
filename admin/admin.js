@@ -4245,6 +4245,59 @@ document.addEventListener(
 
           const settings = visual.content;
 
+          if (["image-left", "image-right"].includes(type)) {
+
+            settings.append(
+
+              field(
+                "Оразмеряване на снимката",
+                section.imageFit || "cover",
+                value => section.imageFit = value,
+                {
+                  choices: {
+                    cover: "Запълване",
+                    contain: "Побиране"
+                  }
+                }
+              ),
+
+              field(
+                "Мащаб на снимката (%)",
+                section.imageScale ?? 100,
+                value => section.imageScale = value,
+                {type:"number",min:10,max:100}
+              ),
+
+              field(
+                "Хоризонтална позиция",
+                section.imagePositionX || "center",
+                value => section.imagePositionX = value,
+                {
+                  choices: {
+                    left: "Вляво",
+                    center: "Център",
+                    right: "Вдясно"
+                  }
+                }
+              ),
+
+              field(
+                "Вертикална позиция",
+                section.imagePositionY || "center",
+                value => section.imagePositionY = value,
+                {
+                  choices: {
+                    top: "Горе",
+                    center: "Център",
+                    bottom: "Долу"
+                  }
+                }
+              )
+
+            );
+
+          }
+
           settings.append(
 
             field(
