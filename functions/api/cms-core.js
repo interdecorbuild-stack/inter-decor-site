@@ -387,7 +387,14 @@ function normalizeSection(input) {
     height: number(s.height,100,1000,500),
    
     fullWidth: flag(s.fullWidth,false),
-
+    imageLayout: [
+      "single",
+      "stack",
+      "grid",
+      "slider"
+    ].includes(s.imageLayout)
+      ? s.imageLayout
+      : "single",
     imageFit: ["cover","contain"].includes(s.imageFit)
       ? s.imageFit
       : "cover",
