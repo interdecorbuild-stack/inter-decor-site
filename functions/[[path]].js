@@ -5057,3 +5057,276 @@ interiorProjectDetailHtml = function (...args) {
 };
 
 /* END – GOOGLE ANALYTICS */
+
+/* INTER DECOR – MULTIPLE IMAGE LAYOUTS */
+
+const renderSectionBeforeImages = renderSection;
+
+renderSection = function(s, cms) {
+
+  if (
+    !s ||
+    s.visible === false ||
+    !["image-left","image-right"].includes(s.type) ||
+    !["stack","grid","slider"].includes(s.imageLayout)
+  ) {
+    return renderSectionBeforeImages(s,cms);
+  }
+
+  const photos = [...new Set([
+    s.image,
+    ...(s.images || [])
+  ])].filter(key => mediaUrl(key));
+
+  if (photos.length < 2) {
+    return renderSectionBeforeImages(s,cms);
+  }
+
+  const fit = s.imageFit === "contain"
+    ? "contain" : "cover";
+
+  const scale = number(s.imageScale,100,10,100);
+
+  const x = ["left","center","right"]
+    .includes(s.imagePositionX)
+      ? s.imagePositionX : "center";
+
+  const y = ["top","center","bottom"]
+    .includes(s.imagePositionY)
+      ? s.imagePositionY : "center";
+
+  const photoStyle = `
+    width:${scale}%;
+    height:${scale}%;
+    object-fit:${fit};
+    object-position:${x} ${y};
+    position:absolute;
+    left:${x === "left" ? 0 : x === "right" ? 100 : 50}%;
+    top:${y === "top" ? 0 : y === "bottom" ? 100 : 50}%;
+    transform:translate(
+      -${x === "left" ? 0 : x === "right" ? 100 : 50}%,
+      -${y === "top" ? 0 : y === "bottom" ? 100 : 50}%
+    );
+  `;
+
+  const photo = key => `
+    <div class="id-multi-frame">
+      <img src="${e(mediaUrl(key))}"
+        alt="${e(s.title)}"
+        style="${photoStyle}"
+        loading="lazy">
+    </div>
+  `;
+
+  const gallery = s.imageLayout === "slider"
+    ? `
+      <div class="id-multi-slider" data-index="0">
+
+        <div class="id-multi-stage">
+          ${photo(photos[0])}
+
+          <button type="button"
+            class="id-multi-prev"
+            aria-label="Предишна снимка"
+            onclick="idMultiStep(this,-1)">&#10094;</button>
+
+          <button type="button"
+            class="id-multi-next"
+            aria-label="Следваща снимка"
+            onclick="idMultiStep(this,1)">&#10095;</button>
+        </div>
+
+        <div class="id-multi-thumbs">
+          ${photos.map((key,i) => `
+            <button type="button"
+              class="${i === 0 ? "active" : ""}"
+              data-src="${e(mediaUrl(key))}"
+              aria-label="Снимка ${i+1}"
+              aria-pressed="${i === 0}"
+              onclick="idMultiSelect(this)">
+              <img src="${e(mediaUrl(key))}"
+                alt="${e(s.title)} ${i+1}"
+                loading="lazy">
+            </button>
+          `).join("")}
+        </div>
+      </div>
+    `
+    : `
+      <div class="id-multi-${s.imageLayout}">
+        ${photos.map(photo).join("")}
+      </div>
+    `;
+
+  return `
+    <style>
+      .id-multi-split {
+        display:grid;
+        grid-template-columns:
+          minmax(0,1fr) minmax(0,1fr);
+        align-items:center;
+        gap:24px;
+      }
+
+      .id-multi-media {
+        min-width:0;
+      }
+
+      .id-multi-right .id-multi-media {
+        order:2;
+      }
+
+      .id-multi-frame {
+        position:relative;
+        height:var(--section-height,400px);
+        overflow:hidden;
+      }
+
+      .id-multi-stack,
+      .id-multi-grid {
+        display:grid;
+        gap:12px;
+      }
+
+      .id-multi-grid {
+        grid-template-columns:
+          repeat(2,minmax(0,1fr));
+      }
+
+      .id-multi-grid .id-multi-frame {
+        height:calc(var(--section-height,400px) / 2);
+      }
+
+      .id-multi-stage {
+        position:relative;
+      }
+
+      .id-multi-prev,
+      .id-multi-next {
+        position:absolute;
+        top:50%;
+        transform:translateY(-50%);
+        width:38px;
+        height:38px;
+        border:1px solid #D8C6A8;
+        border-radius:50%;
+        background:#FFFFFF;
+        color:#51483D;
+        cursor:pointer;
+        z-index:2;
+      }
+
+      .id-multi-prev { left:8px; }
+      .id-multi-next { right:8px; }
+
+      .id-multi-thumbs {
+        display:flex;
+        gap:9px;
+        overflow-x:auto;
+        padding:12px 0;
+      }
+
+      .id-multi-thumbs button {
+        flex:0 0 78px;
+        height:65px;
+        padding:3px;
+        border:1px solid #D8C6A8;
+        border-radius:5px;
+        background:#FFFFFF;
+        cursor:pointer;
+      }
+
+      .id-multi-thumbs button.active {
+        border:2px solid #8D7550;
+      }
+
+      .id-multi-thumbs img {
+        width:100%;
+        height:100%;
+        object-fit:contain;
+        display:block;
+      }
+
+      @media(max-width:650px) {
+        .id-multi-split {
+          grid-template-columns:1fr;
+          gap:12px;
+        }
+
+        .id-multi-right .id-multi-media {
+          order:0;
+        }
+
+        .id-multi-frame {
+          height:280px;
+        }
+
+        .id-multi-grid .id-multi-frame {
+          height:160px;
+        }
+      }
+    </style>
+
+    <section class="cms-section ${
+      s.fullWidth ? "cms-full" : "cms-contained"
+    }" style="${e(sectionStyle(s))}">
+
+      <div class="id-multi-split ${
+        s.type === "image-right"
+          ? "id-multi-right" : ""
+      }">
+
+        <div class="id-multi-media">
+          ${gallery}
+        </div>
+
+        <div class="cms-split-copy">
+          ${sectionText(s)}
+        </div>
+
+      </div>
+
+    </section>
+
+    <script>
+      window.idMultiSelect = function(btn) {
+
+        const slider = btn.closest(".id-multi-slider");
+        const thumbs = [...slider.querySelectorAll(
+          ".id-multi-thumbs button"
+        )];
+
+        slider.querySelector(
+          ".id-multi-stage img"
+        ).src = btn.dataset.src;
+
+        slider.dataset.index = thumbs.indexOf(btn);
+
+        thumbs.forEach(item => {
+          item.classList.toggle("active",item === btn);
+          item.setAttribute(
+            "aria-pressed",String(item === btn)
+          );
+        });
+      };
+
+      window.idMultiStep = function(btn,direction) {
+
+        const slider = btn.closest(".id-multi-slider");
+
+        const thumbs = [...slider.querySelectorAll(
+          ".id-multi-thumbs button"
+        )];
+
+        const next = (
+          Number(slider.dataset.index) +
+          direction + thumbs.length
+        ) % thumbs.length;
+
+        window.idMultiSelect(thumbs[next]);
+      };
+    </script>
+  `;
+};
+
+/* END – MULTIPLE IMAGE LAYOUTS */
