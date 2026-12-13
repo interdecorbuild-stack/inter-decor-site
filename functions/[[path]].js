@@ -721,8 +721,19 @@ body {
 
 .cms-split {
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   align-items:stretch;
+}
+
+@media(min-width:651px) {
+  .cms-split-image {
+    min-width:0;
+  }
+
+  .cms-split-image img {
+    max-width:100%;
+    max-height:100%;
+  }
 }
 
 .cms-split-image {
