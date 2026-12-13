@@ -385,7 +385,27 @@ function normalizeSection(input) {
     columns: number(s.columns,1,4,3),
     padding: number(s.padding,0,160,60),
     height: number(s.height,100,1000,500),
+   
     fullWidth: flag(s.fullWidth,false),
+
+    imageFit: ["cover","contain"].includes(s.imageFit)
+      ? s.imageFit
+      : "cover",
+
+    imageScale: number(
+      s.imageScale,10,100,100
+    ),
+
+    imagePositionX: ["left","center","right"]
+      .includes(s.imagePositionX)
+      ? s.imagePositionX
+      : "center",
+
+    imagePositionY: ["top","center","bottom"]
+      .includes(s.imagePositionY)
+      ? s.imagePositionY
+      : "center",
+
     autoplay: flag(s.autoplay,false),
     interval: number(s.interval,2000,15000,5000),
     items: unique(
