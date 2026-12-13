@@ -212,7 +212,23 @@ function renderSection(s, cms) {
           s.type === "image-right" ? "cms-reverse" : ""
         }">
           ${picture
-            ? `<div class="cms-split-image">${picture}</div>`
+          
+? `<div class="cms-split-image">${
+    picture.replace("<img ", `<img style="
+      object-fit:${s.imageFit === "contain" ? "contain" : "cover"};
+      width:${number(s.imageScale,100,10,100)}%;
+      height:${number(s.imageScale,100,10,100)}%;
+      inset:auto;
+      left:${s.imagePositionX === "left" ? 0 : s.imagePositionX === "right" ? 100 : 50}%;
+      top:${s.imagePositionY === "top" ? 0 : s.imagePositionY === "bottom" ? 100 : 50}%;
+      transform:translate(
+        -${s.imagePositionX === "left" ? 0 : s.imagePositionX === "right" ? 100 : 50}%,
+        -${s.imagePositionY === "top" ? 0 : s.imagePositionY === "bottom" ? 100 : 50}%
+      );
+      object-position:${["left","center","right"].includes(s.imagePositionX) ? s.imagePositionX : "center"} ${["top","center","bottom"].includes(s.imagePositionY) ? s.imagePositionY : "center"};
+    " `)
+  }</div>`
+
             : ""}
           <div class="cms-split-copy">
             ${sectionText(s)}
