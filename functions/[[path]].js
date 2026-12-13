@@ -215,7 +215,7 @@ function renderSection(s, cms) {
           
 ? `<div class="cms-split-image">${
     picture.replace("<img ", `<img style="
-      object-fit:${s.imageFit === "contain" ? "contain" : "cover"};
+     object-fit:${s.imageFit === "contain" ? "contain" : "cover"} !important;
       width:${number(s.imageScale,100,10,100)}%;
       height:${number(s.imageScale,100,10,100)}%;
       inset:auto;
