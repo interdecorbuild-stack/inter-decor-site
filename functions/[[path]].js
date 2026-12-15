@@ -3545,10 +3545,41 @@ const compactPortfolioStyles = `
 }
 
 .id-compact-description {
+  position:relative;
   text-align:center;
   font-size:14px;
-  line-height:1.8;
-  margin:0 auto 20px;
+  line-height:1.9;
+  margin:20px auto 30px;
+  padding:45px 7%;
+  background:#F4EFE6;
+  border:1px solid #D8C6A8;
+  border-radius:20px;
+}
+
+.id-compact-description::before,
+.id-compact-description::after {
+  content:"──── ❦ ────";
+  display:block;
+  color:#B39A70;
+  font-family:Georgia,serif;
+  font-size:22px;
+  letter-spacing:3px;
+  text-align:center;
+}
+
+.id-compact-description::before {
+  margin-bottom:22px;
+}
+
+.id-compact-description::after {
+  margin-top:22px;
+}
+
+@media(max-width:650px) {
+  .id-compact-description {
+    padding:28px 6%;
+    border-radius:16px;
+  }
 }
 
 .id-room-gallery.cms-gallery {
