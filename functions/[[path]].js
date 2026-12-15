@@ -3965,7 +3965,13 @@ interiorProjectDetailHtml = function(project,cms) {
         .id-project-slider .cms-split-copy {
           display:none;
         }
-   .id-project-slider .id-multi-frame {
+  .id-project-slider .id-multi-frame {
+  height:clamp(280px,65vw,600px);
+  border:1px solid #D8C6A8;
+  border-radius:16px;
+  overflow:hidden;
+  background:#FFFFFF;
+}
   height:clamp(280px,65vw,600px);
   border-radius:16px;
   overflow:hidden;
