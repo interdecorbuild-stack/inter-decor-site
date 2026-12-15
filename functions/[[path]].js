@@ -3956,15 +3956,42 @@ interiorProjectDetailHtml = function(project,cms) {
 
         }).join("")}
 
-        ${additionalPhotos.length
-          ? compactRoomGallery({
-              title:"Фотогалерия на проекта",
-              subtitle:"",
-              content:"",
-              images:additionalPhotos,
-              visible:true
-            })
-          : ""}
+       ${additionalPhotos.length
+  ? `<div class="id-project-slider">
+      <style>
+        .id-project-slider .id-multi-split {
+          grid-template-columns:1fr;
+        }
+        .id-project-slider .cms-split-copy {
+          display:none;
+        }
+        .id-project-slider .id-multi-frame {
+          height:clamp(280px,65vw,600px);
+        }
+        .id-project-slider .id-multi-thumbs {
+          justify-content:safe center;
+        }
+      </style>
+
+      ${renderSection({
+        type:"image-left",
+        imageLayout:"slider",
+        image:mediaUrl(project.image)
+          ? project.image
+          : additionalPhotos[0],
+        images:additionalPhotos,
+        title:project.title,
+        imageFit:"contain",
+        imageScale:100,
+        imagePositionX:"center",
+        imagePositionY:"center",
+        background:"#FFFFFF",
+        height:600,
+        padding:0,
+        visible:true
+      },cms)}
+    </div>`
+  : ""}
 
     
 
