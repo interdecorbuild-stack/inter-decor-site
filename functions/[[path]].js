@@ -3556,16 +3556,22 @@ const compactPortfolioStyles = `
   border-radius:20px;
 }
 
+
 .id-compact-description::before,
 .id-compact-description::after {
-  content:"──── ❦ ────";
+  content:"";
   display:block;
-  color:#B39A70;
-  font-family:Georgia,serif;
-  font-size:22px;
-  letter-spacing:3px;
-  text-align:center;
+  width:280px;
+  max-width:90%;
+  height:50px;
+  margin-left:auto;
+  margin-right:auto;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 60'%3E%3Cg fill='none' stroke='%23B39A70' stroke-width='1.25'%3E%3Cpath d='M10 30H90 C110 30 112 8 130 14 C146 20 132 38 122 29 C113 20 129 16 131 25 M55 35H103 C121 35 135 54 148 39 M108 30 Q137 30 155 17 M142 30 Q150 17 158 30'/%3E%3Cpath transform='translate(320 0) scale(-1 1)' d='M10 30H90 C110 30 112 8 130 14 C146 20 132 38 122 29 C113 20 129 16 131 25 M55 35H103 C121 35 135 54 148 39 M108 30 Q137 30 155 17 M142 30 Q150 17 158 30'/%3E%3C/g%3E%3Cpath fill='%23B39A70' d='M160 20L165 30 160 40 155 30Z'/%3E%3C/svg%3E");
 }
+
 
 .id-compact-description::before {
   margin-bottom:22px;
