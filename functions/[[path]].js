@@ -3952,9 +3952,19 @@ interiorProjectDetailHtml = function(project,cms) {
 
           }
 
-          return renderSection(s,cms);
+                 return renderSection(s,cms);
 
         }).join("")}
+
+        ${additionalPhotos.length
+          ? compactRoomGallery({
+              title:"Фотогалерия на проекта",
+              subtitle:"",
+              content:"",
+              images:additionalPhotos,
+              visible:true
+            })
+          : ""}
 
     
 
