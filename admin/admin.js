@@ -1,4 +1,3 @@
-
 "use strict";
 
 const $ = id => document.getElementById(id);
@@ -3546,210 +3545,100 @@ document.addEventListener(
 
   /* НОВ КОМПАКТЕН ИЗБОР НА ГАЛЕРИЯ */
 
-galleryPicker = function(images) {
+  galleryPicker = function(images) {
+    const wrap = node("div","id-media-field");
+    const preview = node("div","id-selected-gallery");
+    const counter = node("p","muted");
 
-  const wrap = node("div","id-media-field");
-  const preview = node("div","id-selected-gallery");
-  const counter = node("p","muted");
-
-  function drawSelected() {
-
-    preview.replaceChildren();
-
-    counter.textContent =
-      "Избрани снимки: " + images.length;
-
-    images.forEach((key,index) => {
-
-      const card = node("div");
-
-      card.style.cssText =
-        "width:108px;padding:8px;" +
-        "background:#F7F4ED;border:1px solid #D8C6A8;" +
-        "border-radius:10px;text-align:center;";
-
-      const img = document.createElement("img");
-
-      img.src = mediaUrl(key);
-      img.alt = mediaName(key);
-      img.title = mediaName(key);
-      img.loading = "lazy";
-
-      img.style.cssText =
-        "width:90px;height:85px;" +
-        "object-fit:contain;background:#fff;";
-
-      function move(direction) {
-
-        const target = index + direction;
-
-        if(target < 0 || target >= images.length) return;
-
-        [images[index],images[target]] =
-          [images[target],images[index]];
-
-        drawSelected();
-      }
-
-      const controls = node("div");
-
-      controls.style.cssText =
-        "display:flex;justify-content:center;" +
-        "gap:3px;margin-top:6px;";
-
-      const left = button("←",() => move(-1),"outline");
-      const right = button("→",() => move(1),"outline");
-
-      const remove = button("×",() => {
-        images.splice(index,1);
-        drawSelected();
-      },"outline");
-
-      left.disabled = index === 0;
-      right.disabled = index === images.length - 1;
-
-      left.title = "Премести наляво";
-      right.title = "Премести надясно";
-      remove.title = "Премахни снимката";
-
-      [left,right,remove].forEach(btn => {
-        btn.style.cssText =
-          "width:28px;height:30px;padding:0;" +
-          "min-width:0;font-size:16px;";
-      });
-
-      remove.style.color = "#A43D3D";
-
-      controls.append(left,right,remove);
-
-      card.append(
-        node("small","",String(index + 1)),
-        img,
-        controls
-      );
-
-      preview.append(card);
-    });
-  }
-
-  wrap.append(
-    node("strong","id-media-label","Снимки в галерията"),
-    counter,
-    preview,
-
-    actions(
-
-      button("+ Добави снимки",() => {
-
-        openMediaLibrary({
-          selected:[],
-          multiple:true,
-
-          onSelect:next => {
-
-            next.forEach(key => {
-              if(!images.includes(key)) images.push(key);
-            });
-
-            drawSelected();
-          }
-        });
-
-      },"secondary"),
-
-      button("Изчисти всички",() => {
-
-        if(!images.length) return;
-
-        if(confirm("Да премахна ли всички снимки от галерията?")) {
-          images.splice(0,images.length);
-          drawSelected();
-        }
-
-      },"outline small")
-    )
-  );
-
-  drawSelected();
-
-  return wrap;
-};
+    function drawSelected() {
       preview.replaceChildren();
+      counter.textContent = "Избрани снимки: " + images.length;
 
-      counter.textContent =
-        "Избрани снимки: " + images.length;
-
-      images.forEach(key => {
-
-        const url = mediaUrl(key);
-
-        if(!url) return;
+      images.forEach((key,index) => {
+        const card = node("div");
+        card.style.cssText =
+          "width:108px;padding:8px;box-sizing:border-box;" +
+          "background:#F7F4ED;border:1px solid #D8C6A8;" +
+          "border-radius:10px;text-align:center;";
 
         const img = document.createElement("img");
-
-        img.src = url;
+        img.src = mediaUrl(key);
         img.alt = mediaName(key);
         img.title = mediaName(key);
         img.loading = "lazy";
+        img.style.cssText =
+          "width:90px;max-width:100%;height:85px;" +
+          "object-fit:contain;background:#fff;display:block;margin:auto;";
 
-        preview.append(img);
+        function move(direction) {
+          const target = index + direction;
+          if(target < 0 || target >= images.length) return;
+          const previous = images[index];
+          images[index] = images[target];
+          images[target] = previous;
+          drawSelected();
+        }
+
+        const controls = node("div");
+        controls.style.cssText =
+          "display:flex;justify-content:center;gap:3px;margin-top:6px;";
+
+        const left = button("←",() => move(-1),"outline");
+        const right = button("→",() => move(1),"outline");
+        const remove = button("×",() => {
+          images.splice(index,1);
+          drawSelected();
+        },"outline");
+
+        left.disabled = index === 0;
+        right.disabled = index === images.length - 1;
+
+        [
+          [left,"Премести наляво"],
+          [right,"Премести надясно"],
+          [remove,"Премахни от галерията"]
+        ].forEach(([btn,label]) => {
+          btn.title = label;
+          btn.setAttribute("aria-label",label + ": " + mediaName(key));
+          btn.style.cssText =
+            "width:28px;height:30px;padding:0;min-width:0;font-size:16px;";
+        });
+
+        remove.style.color = "#A43D3D";
+        controls.append(left,right,remove);
+        card.append(node("small","",String(index + 1)),img,controls);
+        preview.append(card);
       });
     }
 
     wrap.append(
-
-      node(
-        "strong",
-        "id-media-label",
-        "Снимки в галерията"
-      ),
-
+      node("strong","id-media-label","Снимки в галерията"),
       counter,
       preview,
-
       actions(
-
-        button(
-          "Избери снимки за галерията",
-          () => openMediaLibrary({
-            selected:[...images],
+        button("+ Добави снимки",() => {
+          openMediaLibrary({
+            selected:[],
             multiple:true,
-
             onSelect:next => {
-
-              images.splice(
-                0,
-                images.length,
-                ...next
-              );
-
+              next.forEach(key => {
+                if(!images.includes(key)) images.push(key);
+              });
               drawSelected();
             }
-          }),
-          "secondary"
-        ),
-
-        button(
-          "Изчисти избора",
-          () => {
-
-            if(!images.length) return;
-
-            if(confirm(
-              "Да премахна ли всички снимки от тази галерия?"
-            )) {
-
-              images.splice(0,images.length);
-              drawSelected();
-            }
-          },
-          "outline small"
-        )
+          });
+        },"secondary"),
+        button("Изчисти всички",() => {
+          if(!images.length) return;
+          if(confirm("Да премахна ли всички снимки от галерията?")) {
+            images.splice(0,images.length);
+            drawSelected();
+          }
+        },"outline small")
       )
     );
 
     drawSelected();
-
     return wrap;
   };
 
