@@ -5960,3 +5960,95 @@ height:min(76dvh,650px);
 };
 
 /* END – ELEGANT GALLERY POPUP */
+/* INTER DECOR – AUTO SIZE GALLERY */
+
+const idCurtainsBeforeAutoSize = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+
+  const html = idCurtainsBeforeAutoSize(page, cms, sections);
+
+  if (page.slug !== "curtains") return html;
+
+  return html.replace("</head>", () => `
+
+    <style>
+
+      html body #id-lightbox {
+        width:fit-content !important;
+        height:auto !important;
+        min-width:min(270px,90vw);
+        max-width:90vw !important;
+        max-height:78dvh !important;
+        overflow:auto;
+      }
+
+      #id-lightbox .id-lightbox-header {
+        padding:6px 12px;
+      }
+
+      #id-lightbox .id-lightbox-stage {
+        flex:0 0 auto;
+        width:fit-content;
+        max-width:100%;
+        box-sizing:border-box;
+        grid-template-columns:34px minmax(0,max-content) 34px;
+        gap:8px;
+        padding:5px 10px;
+        margin:auto;
+      }
+
+      #id-lightbox .id-lightbox-picture {
+        width:auto;
+        height:auto;
+      }
+
+      #id-lightbox #id-lightbox-image {
+        width:auto !important;
+        height:auto !important;
+        max-width:min(62vw,590px);
+        max-height:min(49dvh,440px);
+        object-fit:contain;
+        border-radius:10px;
+      }
+
+      #id-lightbox .id-lightbox-footer {
+        contain:inline-size;
+        width:100%;
+        box-sizing:border-box;
+        padding:5px 10px 10px;
+      }
+
+      #id-lightbox-counter {
+        display:none;
+      }
+
+      @media(max-width:650px) {
+
+        #id-lightbox #id-lightbox-image {
+          max-width:64vw;
+          max-height:min(40dvh,300px);
+        }
+
+        #id-lightbox .id-lightbox-stage {
+          grid-template-columns:26px minmax(0,max-content) 26px;
+          gap:5px;
+          padding:4px;
+        }
+
+        #id-lightbox #id-lightbox-prev,
+        #id-lightbox #id-lightbox-next {
+          width:26px;
+          height:26px;
+        }
+
+      }
+
+    </style>
+
+    </head>
+  `);
+
+};
+
+/* END – AUTO SIZE GALLERY */
