@@ -6050,6 +6050,24 @@ pageHtml = function(page, cms, sections) {
 #id-lightbox .id-lightbox-header {
   justify-content:flex-end;
   padding:6px 10px;
+html body #id-lightbox,
+#id-lightbox #id-curtain-thumbs {
+  overflow-x:hidden !important;
+  overflow-y:hidden !important;
+  scrollbar-width:none !important;
+}
+
+#id-lightbox *,
+#id-lightbox {
+  scrollbar-width:none !important;
+}
+
+#id-lightbox::-webkit-scrollbar,
+#id-lightbox *::-webkit-scrollbar {
+  display:none !important;
+  width:0 !important;
+  height:0 !important;
+}
 }    </style>
 
     </head>
