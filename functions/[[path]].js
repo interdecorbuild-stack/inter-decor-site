@@ -1115,12 +1115,12 @@ ${(() => {
       <p style="font-size:13px;color:#897555;margin:0 0 18px;">
         Последвайте ни
       </p>
-      <div style="display:flex;justify-content:center;gap:26px;flex-wrap:wrap;">
+      <div style="display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
         ${links.map(item => `
           <a href="${e(safeUrl(item.url))}"
              target="_blank"
              rel="noopener noreferrer"
-             style="display:flex;flex-direction:column;align-items:center;gap:8px;color:#897555;text-decoration:none;font-size:12px;">
+             style="display:flex;flex-direction:column;align-items:center;gap:8px;width:84px;flex-shrink:0;color:#897555;text-decoration:none;font-size:12px;">
             <span style="display:flex;align-items:center;justify-content:center;width:46px;height:46px;background:#E9E2D5;border-radius:50%;">
               ${item.icon}
             </span>
