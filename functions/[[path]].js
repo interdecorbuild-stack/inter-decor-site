@@ -5521,3 +5521,174 @@ pageHtml = function(page, cms, sections) {
     </head>
   `);
 };
+/* INTER DECOR – COMPACT CURTAIN GALLERIES */
+
+const idCurtainsRenderBefore = renderSection;
+
+renderSection = function(s, cms) {
+  if (!s?.idCurtainPhotoGroups) {
+    return idCurtainsRenderBefore(s, cms);
+  }
+
+  return `
+    <section class="cms-section ${s.fullWidth ? "cms-full" : "cms-contained"}"
+      style="${e(sectionStyle(s))}">
+      ${sectionHeading(s)}
+      ${renderContent(s.content)}
+
+      <div class="cms-items id-curtain-cards">
+
+        ${s.items.map((item, i) => {
+          const photos = s.idCurtainPhotoGroups[i];
+
+          return `
+            <article class="cms-item">
+
+              ${photos.length ? `
+                <div class="cms-gallery id-curtain-gallery">
+
+                  <a class="cms-gallery-photo"
+                    href="${e(mediaUrl(photos[0]))}">
+
+                    ${image(photos[0], item.title)}
+
+                    <span class="id-curtain-label">
+                      ${photos.length > 1
+                        ? "Разгледайте галерията"
+                        : "Разгледайте снимката"}
+                    </span>
+
+                  </a>
+
+                  <div hidden>
+                    ${renderGallery(photos.slice(1), item.title)}
+                  </div>
+
+                </div>
+              ` : ""}
+
+              <div class="cms-item-copy">
+
+                ${item.title ? `<h3>${e(item.title)}</h3>` : ""}
+                ${item.subtitle ? `<p>${e(item.subtitle)}</p>` : ""}
+                ${renderContent(item.content)}
+                ${item.price ? `<strong>${e(item.price)}</strong>` : ""}
+                ${button(item.url ? "РАЗГЛЕДАЙТЕ" : "", item.url)}
+
+              </div>
+
+            </article>
+          `;
+        }).join("")}
+
+      </div>
+    </section>
+  `;
+};
+
+const idCurtainsPageBefore = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+
+  if (page.slug !== "curtains" || !Array.isArray(sections)) {
+    return idCurtainsPageBefore(page, cms, sections);
+  }
+
+  const category = sections.find(s =>
+    s?.type === "categories" &&
+    s.visible !== false &&
+    s.items?.length
+  );
+
+  if (!category) {
+    return idCurtainsPageBefore(page, cms, sections);
+  }
+
+  const norm = value =>
+    String(value || "").trim().toLowerCase();
+
+  const used = new Set();
+
+  const groups = category.items.map(item => {
+
+    const photos = [item.image];
+
+    sections.forEach(s => {
+
+      if (!s || s === category || s.visible === false) return;
+
+      const title = norm(s.title);
+
+      const matches =
+        title === "галерия: " + norm(item.title) ||
+        (
+          title === "ефирни пердета" &&
+          norm(item.title) === "прозрачни пердета"
+        );
+
+      if (!matches) return;
+
+      const extra = [
+        s.image,
+        ...(Array.isArray(s.images) ? s.images : [])
+      ].filter(key => mediaUrl(key));
+
+      if (extra.length) {
+        photos.push(...extra);
+        used.add(s);
+      }
+
+    });
+
+    return [...new Set(
+      photos.filter(key => mediaUrl(key))
+        .map(key => mediaUrl(key).slice(7))
+    )];
+
+  });
+
+  const compact = sections
+    .filter(s => !used.has(s))
+    .map(s =>
+      s === category
+        ? {...s, idCurtainPhotoGroups: groups}
+        : s
+    );
+
+  return idCurtainsPageBefore(page, cms, compact)
+    .replace("</head>", () => `
+
+      <style>
+
+        .id-curtain-cards .cms-item {
+          border-radius:18px;
+          border:1px solid #D8C6A8;
+        }
+
+        .id-curtain-cards .id-curtain-gallery {
+          display:block;
+          margin:0;
+        }
+
+        .id-curtain-gallery [hidden] {
+          display:none!important;
+        }
+
+        .id-curtain-label {
+          display:block;
+          padding:10px 6px;
+          text-align:center;
+          font-size:13px;
+          font-weight:600;
+          color:#51483D;
+          background:#E5D9C6;
+        }
+
+      </style>
+
+    </head>
+  `);
+
+};
+
+/* END – COMPACT CURTAIN GALLERIES */
