@@ -6050,6 +6050,8 @@ pageHtml = function(page, cms, sections) {
 #id-lightbox .id-lightbox-header {
   justify-content:flex-end;
   padding:6px 10px;
+  }
+  
 html body #id-lightbox,
 #id-lightbox #id-curtain-thumbs {
   overflow-x:hidden !important;
@@ -6068,7 +6070,7 @@ html body #id-lightbox,
   width:0 !important;
   height:0 !important;
 }
-}    </style>
+    </style>
 
     </head>
   `);
