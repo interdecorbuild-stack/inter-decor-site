@@ -5912,16 +5912,45 @@ height:min(76dvh,650px);
   padding:4px 12px;
   gap:10px;
 }
-      @media(max-width:650px) {
+    @media(max-width:650px) {
 
-        html body #id-lightbox {
-          width:94vw;
-          height:88vh;
-          height:88dvh;
-          border-radius:16px;
-        }
+  html body #id-lightbox {
+    width:92vw;
+    height:auto;
+    max-height:78vh;
+    max-height:78dvh;
+    border-radius:16px;
+    overflow-y:auto;
+  }
 
-      }
+  #id-lightbox .id-lightbox-header {
+    padding:8px 12px;
+  }
+
+  #id-lightbox .id-lightbox-stage {
+    flex:0 1 auto;
+    grid-template-columns:30px minmax(0,1fr) 30px;
+    padding:5px 8px;
+    gap:6px;
+  }
+
+  #id-lightbox .id-lightbox-picture {
+    height:auto;
+  }
+
+  #id-lightbox #id-lightbox-image {
+    width:100%;
+    height:auto;
+    max-height:48vh;
+    max-height:48dvh;
+    object-fit:contain;
+  }
+
+  #id-lightbox .id-lightbox-footer {
+    padding:6px 10px 12px;
+  }
+
+}
 
     </style>
 
