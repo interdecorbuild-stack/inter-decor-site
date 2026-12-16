@@ -6043,8 +6043,14 @@ pageHtml = function(page, cms, sections) {
         }
 
       }
+#id-lightbox .id-lightbox-brand {
+  display:none;
+}
 
-    </style>
+#id-lightbox .id-lightbox-header {
+  justify-content:flex-end;
+  padding:6px 10px;
+}    </style>
 
     </head>
   `);
