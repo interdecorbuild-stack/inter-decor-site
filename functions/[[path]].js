@@ -5486,7 +5486,37 @@ pageHtml = function(page, cms, sections) {
           border-radius:15px;
         }
       }
+.cms-main .cms-split-copy::before,
+.cms-main .cms-split-copy::after {
+  content:"";
+  display:block;
+  width:240px;
+  max-width:90%;
+  height:42px;
+  flex-shrink:0;
+  margin-left:auto;
+  margin-right:auto;
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:contain;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 60'%3E%3Cg fill='none' stroke='%23B39A70' stroke-width='1.25'%3E%3Cpath d='M10 30H90 C110 30 112 8 130 14 C146 20 132 38 122 29 C113 20 129 16 131 25 M55 35H103 C121 35 135 54 148 39 M108 30 Q137 30 155 17 M142 30 Q150 17 158 30'/%3E%3Cpath transform='translate(320 0) scale(-1 1)' d='M10 30H90 C110 30 112 8 130 14 C146 20 132 38 122 29 C113 20 129 16 131 25 M55 35H103 C121 35 135 54 148 39 M108 30 Q137 30 155 17 M142 30 Q150 17 158 30'/%3E%3C/g%3E%3Cpath fill='%23B39A70' d='M160 20L165 30 160 40 155 30Z'/%3E%3C/svg%3E");
+}
 
+.cms-main .cms-split-copy::before {
+  margin-bottom:18px;
+}
+
+.cms-main .cms-split-copy::after {
+  margin-top:18px;
+}
+
+@media(max-width:650px) {
+  .cms-main .cms-split-copy::before,
+  .cms-main .cms-split-copy::after {
+    width:180px;
+    height:32px;
+  }
+}
     </style>
     </head>
   `);
