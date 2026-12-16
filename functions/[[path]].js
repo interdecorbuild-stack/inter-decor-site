@@ -5692,3 +5692,149 @@ pageHtml = function(page, cms, sections) {
 };
 
 /* END – COMPACT CURTAIN GALLERIES */
+/* INTER DECOR – CURTAIN GALLERY THUMBNAILS */
+
+const idCurtainsBeforeThumbs = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+
+  const html = idCurtainsBeforeThumbs(page, cms, sections);
+
+  if (page.slug !== "curtains") return html;
+
+  const marker = "    previous.disabled = pictures.length < 2;";
+
+  if (!html.includes(marker) ||
+      !html.includes('id="id-lightbox-counter"')) {
+    return html;
+  }
+
+  return html
+    .replace("</head>", () => `
+
+      <style>
+
+        #id-curtain-thumbs {
+          display:flex;
+          gap:8px;
+          overflow-x:auto;
+          padding:9px 5px;
+          margin:4px auto;
+          width:max-content;
+          max-width:100%;
+          box-sizing:border-box;
+        }
+
+        #id-curtain-thumbs[hidden] {
+          display:none!important;
+        }
+
+        #id-lightbox #id-curtain-thumbs button {
+          width:76px;
+          height:54px;
+          padding:2px;
+          border:2px solid transparent;
+          border-radius:8px;
+          overflow:hidden;
+          opacity:.65;
+        }
+
+        #id-lightbox #id-curtain-thumbs button[aria-current="true"] {
+          opacity:1;
+          border-color:#D8C6A8;
+        }
+
+        #id-curtain-thumbs img {
+          width:100%;
+          height:100%;
+          object-fit:cover;
+          border-radius:4px;
+        }
+
+        @media(max-width:650px) {
+
+          #id-lightbox #id-curtain-thumbs button {
+            width:52px;
+            height:43px;
+          }
+
+        }
+
+      </style>
+
+      </head>
+    `)
+
+    .replace('<div id="id-lightbox-caption"></div>', () => `
+
+      <div id="id-curtain-thumbs"
+        aria-label="Миниатюри" hidden></div>
+
+      <div id="id-lightbox-caption"></div>
+
+    `)
+
+    .replace(marker, () => `
+
+      const strip = document.getElementById("id-curtain-thumbs");
+
+      if (strip) {
+
+        strip.hidden = pictures.length < 2;
+
+        if (strip.galleryItems !== pictures) {
+
+          strip.galleryItems = pictures;
+          strip.replaceChildren();
+
+          pictures.forEach(function(entry, i) {
+
+            const btn = document.createElement("button");
+
+            btn.type = "button";
+            btn.setAttribute("aria-label", "Снимка " + (i + 1));
+
+            const img = document.createElement("img");
+
+            img.src = entry.src;
+            img.alt = "";
+            img.draggable = false;
+
+            btn.appendChild(img);
+
+            btn.addEventListener("click", function() {
+              showPhoto(i);
+            });
+
+            strip.appendChild(btn);
+
+          });
+
+        }
+
+        Array.from(strip.children).forEach(function(btn, i) {
+
+          btn.setAttribute("aria-current", String(i === current));
+
+        });
+
+        const active = strip.children[current];
+
+        if (active && viewer.open) {
+
+          strip.scrollTo({
+            left: active.offsetLeft - strip.offsetLeft
+              - (strip.clientWidth - active.offsetWidth) / 2,
+            behavior: "smooth"
+          });
+
+        }
+
+      }
+
+      ${marker}
+    `);
+
+};
+
+/* END – CURTAIN GALLERY THUMBNAILS */
