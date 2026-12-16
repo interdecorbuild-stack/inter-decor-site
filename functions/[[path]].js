@@ -5856,9 +5856,9 @@ pageHtml = function(page, cms, sections) {
         position:fixed;
         inset:0;
         margin:auto;
-        width:min(88vw,1100px);
-        height:min(86vh,850px);
-        height:min(86dvh,850px);
+     width:min(74vw,850px);
+height:min(76vh,650px);
+height:min(76dvh,650px);
         max-width:94vw;
         max-height:94vh;
         border:1px solid #D8C6A8;
@@ -5900,7 +5900,18 @@ pageHtml = function(page, cms, sections) {
       #id-lightbox .id-lightbox-picture {
         border-radius:16px;
       }
+#id-lightbox .id-lightbox-header {
+  padding:8px 14px;
+}
 
+#id-lightbox .id-lightbox-footer {
+  padding:5px 12px 12px;
+}
+
+#id-lightbox .id-lightbox-stage {
+  padding:4px 12px;
+  gap:10px;
+}
       @media(max-width:650px) {
 
         html body #id-lightbox {
