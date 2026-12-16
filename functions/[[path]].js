@@ -1089,8 +1089,50 @@ body {
   ${button("СВЪРЖЕТЕ СЕ С НАС", "/contacts/")}
 </section>
 
-<footer class="cms-footer">
+${(() => {
+  const links = [
+    {
+      url: settings.facebook,
+      label: "Facebook",
+      icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-4 0-5 2-5 5v2H6v4h3v9h4v-9h3l1-4h-4V9c0-1 0-1 1-1z"/></svg>'
+    },
+    {
+      url: settings.instagram,
+      label: "Instagram",
+      icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>'
+    },
+    {
+      url: settings.googleBusiness,
+      label: "Google отзиви",
+      icon: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>'
+    }
+  ].filter(item => safeUrl(item.url).startsWith("https://"));
 
+  if (!links.length) return "";
+
+  return `
+    <div style="background:#F4F1E9;padding:30px 6%;text-align:center;">
+      <p style="font-size:13px;color:#897555;margin:0 0 18px;">
+        Последвайте ни
+      </p>
+      <div style="display:flex;justify-content:center;gap:26px;flex-wrap:wrap;">
+        ${links.map(item => `
+          <a href="${e(safeUrl(item.url))}"
+             target="_blank"
+             rel="noopener noreferrer"
+             style="display:flex;flex-direction:column;align-items:center;gap:8px;color:#897555;text-decoration:none;font-size:12px;">
+            <span style="display:flex;align-items:center;justify-content:center;width:46px;height:46px;background:#E9E2D5;border-radius:50%;">
+              ${item.icon}
+            </span>
+            ${item.label}
+          </a>
+        `).join("")}
+      </div>
+    </div>
+  `;
+})()}
+
+<footer class="cms-footer">
   <a class="cms-brand" href="/">
     ${brandHtml}
   </a>
