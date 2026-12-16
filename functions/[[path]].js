@@ -5838,3 +5838,85 @@ pageHtml = function(page, cms, sections) {
 };
 
 /* END – CURTAIN GALLERY THUMBNAILS */
+/* INTER DECOR – ELEGANT GALLERY POPUP */
+
+const idCurtainsBeforePopup = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+
+  const html = idCurtainsBeforePopup(page, cms, sections);
+
+  if (page.slug !== "curtains") return html;
+
+  return html.replace("</head>", () => `
+
+    <style>
+
+      html body #id-lightbox {
+        position:fixed;
+        inset:0;
+        margin:auto;
+        width:min(88vw,1100px);
+        height:min(86vh,850px);
+        height:min(86dvh,850px);
+        max-width:94vw;
+        max-height:94vh;
+        border:1px solid #D8C6A8;
+        border-radius:24px;
+        background:#FBFAF7;
+        color:#51483D;
+        box-shadow:0 20px 70px rgba(0,0,0,.25);
+        box-sizing:border-box;
+      }
+
+      html body #id-lightbox::backdrop {
+        background:rgba(40,35,28,.32);
+        backdrop-filter:blur(8px);
+        -webkit-backdrop-filter:blur(8px);
+      }
+
+      #id-lightbox .id-lightbox-brand {
+        color:#A68B50;
+      }
+
+      html body #id-lightbox button {
+        background:#F1E9DC;
+        color:#51483D;
+        border-color:#D8C6A8;
+      }
+
+      html body #id-lightbox button:hover {
+        background:#D8C6A8;
+      }
+
+      #id-lightbox #id-lightbox-caption {
+        color:#51483D;
+      }
+
+      #id-lightbox #id-lightbox-counter {
+        color:#8D7550;
+      }
+
+      #id-lightbox .id-lightbox-picture {
+        border-radius:16px;
+      }
+
+      @media(max-width:650px) {
+
+        html body #id-lightbox {
+          width:94vw;
+          height:88vh;
+          height:88dvh;
+          border-radius:16px;
+        }
+
+      }
+
+    </style>
+
+    </head>
+  `);
+
+};
+
+/* END – ELEGANT GALLERY POPUP */
