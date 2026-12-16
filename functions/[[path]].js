@@ -5458,3 +5458,36 @@ renderSection = function(s, cms) {
 };
 
 /* END – MULTIPLE IMAGE LAYOUTS */
+/* INTER DECOR – PREMIUM BLINDS PHOTO FRAMES */
+
+const previousBlindsPhotoHtml = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+  const html = previousBlindsPhotoHtml(page, cms, sections);
+
+  if (page.slug !== "blinds") return html;
+
+  return html.replace("</head>", `
+    <style>
+
+      .cms-main .id-multi-frame,
+      .cms-main .cms-split-image,
+      .cms-main .cms-single-image img {
+        border-radius:22px;
+        overflow:hidden;
+        box-shadow:0 0 0 1px #D8C6A8,
+                   0 6px 20px rgba(81,72,61,.10);
+      }
+
+      @media(max-width:650px) {
+        .cms-main .id-multi-frame,
+        .cms-main .cms-split-image,
+        .cms-main .cms-single-image img {
+          border-radius:15px;
+        }
+      }
+
+    </style>
+    </head>
+  `);
+};
