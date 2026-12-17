@@ -4639,7 +4639,22 @@ function blogCommentsPanel(article) {
         )
 
       );
+const emailStatus = node(
+  "p",
+  "",
+  item.emailVerified === true
+    ? "✓ Потвърден имейл"
+    : "✕ Непотвърден имейл"
+);
 
+emailStatus.style.cssText =
+  "font-weight:600;padding:10px 16px;" +
+  "border-radius:8px;display:inline-block;" +
+  (item.emailVerified === true
+    ? "color:#356B43;background:#EAF3E8;"
+    : "color:#A34439;background:#F9E9E6;");
+
+card.append(emailStatus);
       const message = node(
         "p",
         "",
