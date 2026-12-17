@@ -642,7 +642,7 @@ function verificationPage(
   content="noindex,nofollow">
 
 <meta name="referrer"
-  content="no-referrer">
+content="strict-origin">
 
 <title>
   ${escapeHtml(title)} | INTER DECOR
@@ -757,7 +757,7 @@ p {
       "content-type":
         "text/html; charset=utf-8",
       "cache-control": "no-store",
-      "referrer-policy": "no-referrer",
+   "referrer-policy": "strict-origin",
       "x-content-type-options": "nosniff",
       "x-frame-options": "DENY",
       "content-security-policy":
