@@ -4831,11 +4831,9 @@ function blogCommentsHtml(article) {
 </div>
 
 <button type="button"
-  class="id-comments-submit"
-  disabled>
+  class="id-comments-submit">
   ИЗПРАТИ КОМЕНТАР
 </button>
-
 </fieldset>
 
 <p class="id-comments-note" aria-live="polite">
