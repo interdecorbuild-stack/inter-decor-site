@@ -6076,3 +6076,77 @@ html body #id-lightbox,
 };
 
 /* END – AUTO SIZE GALLERY */
+/* INTER DECOR – PHOTO FRAME */
+
+const idCurtainsBeforePhotoFrame = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+
+  const html = idCurtainsBeforePhotoFrame(page, cms, sections);
+
+  if (page.slug !== "curtains") return html;
+
+  return html
+    .replace("</head>", () => `
+      <style>
+
+        html body #id-lightbox {
+          isolation:isolate;
+          overflow:hidden !important;
+          border-radius:24px;
+        }
+
+        #id-lightbox::before {
+          content:"";
+          position:absolute;
+          inset:0;
+          background-image:
+            linear-gradient(
+              rgba(30,25,20,.30),
+              rgba(30,25,20,.38)
+            ),
+            var(--id-gallery-frame, none);
+          background-size:cover;
+          background-position:center;
+          filter:blur(6px);
+          transform:scale(1.15);
+          pointer-events:none;
+          z-index:0;
+        }
+
+        #id-lightbox .id-lightbox-header,
+        #id-lightbox .id-lightbox-stage,
+        #id-lightbox .id-lightbox-footer {
+          position:relative;
+          z-index:1;
+        }
+
+        #id-lightbox .id-lightbox-picture {
+          border-radius:16px;
+          box-shadow:0 6px 24px rgba(0,0,0,.25);
+        }
+
+        #id-lightbox #id-lightbox-caption {
+          color:#FFFFFF;
+          text-shadow:0 2px 6px rgba(0,0,0,.7);
+          font-weight:500;
+        }
+
+      </style>
+      </head>
+    `)
+    .replace(
+      "photo.src = item.src;",
+      () => `
+        photo.src = item.src;
+
+        viewer.style.setProperty(
+          "--id-gallery-frame",
+          "url(" + JSON.stringify(item.src) + ")"
+        );
+      `
+    );
+
+};
+
+/* END – PHOTO FRAME */
