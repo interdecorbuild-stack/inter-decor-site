@@ -5867,12 +5867,11 @@ height:min(76dvh,650px);
         box-sizing:border-box;
       }
 
-      html body #id-lightbox::backdrop {
-        background:rgba(40,35,28,.32);
-        backdrop-filter:blur(8px);
-        -webkit-backdrop-filter:blur(8px);
-      }
-
+  html body #id-lightbox::backdrop {
+  background:rgba(40,35,28,.15);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
       #id-lightbox .id-lightbox-brand {
         color:#A68B50;
       }
