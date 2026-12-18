@@ -6239,8 +6239,7 @@ pageHtml = function(page, cms, sections) {
           margin-bottom:0;
         }
 
-        @media(max-width:650px) {
-        @media(min-width:651px) {
+@media(min-width:651px) {
 
   html body #id-lightbox.id-gallery-overlay-ready {
     height:fit-content !important;
@@ -6255,6 +6254,8 @@ pageHtml = function(page, cms, sections) {
   }
 
 }
+
+@media(max-width:650px) {
 html body #id-lightbox.id-gallery-overlay-ready {
   width:92vw !important;
   height:fit-content !important;
