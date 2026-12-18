@@ -6240,6 +6240,21 @@ pageHtml = function(page, cms, sections) {
         }
 
         @media(max-width:650px) {
+        @media(min-width:651px) {
+
+  html body #id-lightbox.id-gallery-overlay-ready {
+    height:fit-content !important;
+    min-height:0 !important;
+    inset:50% 0 auto 0;
+    margin:0 auto !important;
+    transform:translateY(-50%);
+  }
+
+  #id-lightbox.id-gallery-overlay-ready .id-lightbox-footer {
+    padding-bottom:10px;
+  }
+
+}
 html body #id-lightbox.id-gallery-overlay-ready {
   width:92vw !important;
   height:fit-content !important;
