@@ -6149,3 +6149,142 @@ pageHtml = function(page, cms, sections) {
 };
 
 /* END – PHOTO FRAME */
+
+/* INTER DECOR – LARGER PHOTO WITH OVERLAY CONTROLS */
+
+const idCurtainsBeforePhotoOverlay = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+  const html = idCurtainsBeforePhotoOverlay(page, cms, sections);
+
+  if (page.slug !== "curtains") return html;
+
+  return html
+    .replace("</head>", () => `
+      <style>
+
+        html body #id-lightbox {
+          min-width:0;
+          max-width:94vw !important;
+          max-height:92vh !important;
+          max-height:92dvh !important;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready .id-lightbox-header {
+          display:none;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready .id-lightbox-stage {
+          grid-template-columns:minmax(0,max-content);
+          gap:0;
+          padding:8px;
+          width:fit-content;
+          max-width:100%;
+          margin:0 auto;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready .id-lightbox-picture {
+          position:relative;
+          width:auto;
+          height:auto;
+          overflow:hidden;
+          border-radius:16px;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-image {
+          width:auto !important;
+          height:auto !important;
+          max-width:min(86vw,1080px);
+          max-height:min(65vh,calc(92vh - 120px),780px);
+          max-height:min(65dvh,calc(92dvh - 120px),780px);
+          border-radius:16px;
+          object-fit:contain;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready .id-lightbox-picture > button {
+          position:absolute;
+          z-index:3;
+          width:42px;
+          height:42px;
+          background:rgba(251,250,247,.88);
+          border:1px solid rgba(216,198,168,.85);
+          color:#51483D;
+          box-shadow:0 2px 9px rgba(0,0,0,.18);
+        }
+
+        #id-lightbox.id-gallery-overlay-ready .id-lightbox-picture > button:hover {
+          background:#F4F1E9;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-close {
+          top:10px;
+          right:10px;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-prev,
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-next {
+          top:50%;
+          transform:translateY(-50%);
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-prev {
+          left:10px;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-next {
+          right:10px;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-caption {
+          margin-bottom:0;
+        }
+
+        @media(max-width:650px) {
+
+          #id-lightbox.id-gallery-overlay-ready .id-lightbox-stage {
+            padding:6px;
+          }
+
+          #id-lightbox.id-gallery-overlay-ready #id-lightbox-image {
+            max-width:88vw;
+            max-height:min(65vh,calc(92vh - 104px));
+            max-height:min(65dvh,calc(92dvh - 104px));
+          }
+
+          #id-lightbox.id-gallery-overlay-ready .id-lightbox-picture > button {
+            width:34px;
+            height:34px;
+            font-size:23px;
+          }
+
+          #id-lightbox.id-gallery-overlay-ready #id-lightbox-close {
+            top:7px;
+            right:7px;
+          }
+
+          #id-lightbox.id-gallery-overlay-ready #id-lightbox-prev {
+            left:7px;
+          }
+
+          #id-lightbox.id-gallery-overlay-ready #id-lightbox-next {
+            right:7px;
+          }
+
+        }
+
+      </style>
+      </head>
+    `)
+    .replace("  if (!viewer || !photo) return;", () => `
+      if (!viewer || !photo) return;
+
+      const overlayPicture = photo.closest(".id-lightbox-picture");
+
+      if (overlayPicture && close && previous && next) {
+        overlayPicture.append(close, previous, next);
+        viewer.classList.add("id-gallery-overlay-ready");
+      }
+    `);
+};
+
+/* END – LARGER PHOTO WITH OVERLAY CONTROLS */
