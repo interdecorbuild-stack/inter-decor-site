@@ -6241,11 +6241,30 @@ pageHtml = function(page, cms, sections) {
 
         @media(max-width:650px) {
 html body #id-lightbox.id-gallery-overlay-ready {
+  width:92vw !important;
   height:fit-content !important;
   min-height:0 !important;
-  inset:50% auto auto 50%;
-  margin:0 !important;
-  transform:translate(-50%,-50%);
+  inset:50% 0 auto 0;
+  margin:0 auto !important;
+  transform:translateY(-50%);
+}
+
+#id-lightbox.id-gallery-overlay-ready .id-lightbox-stage {
+  display:flex !important;
+  justify-content:center;
+  width:100% !important;
+}
+
+#id-lightbox.id-gallery-overlay-ready .id-lightbox-picture {
+  width:100% !important;
+  height:auto !important;
+}
+
+#id-lightbox.id-gallery-overlay-ready #id-lightbox-image {
+  width:100% !important;
+  height:auto !important;
+  max-width:100% !important;
+  object-fit:contain !important;
 }
           #id-lightbox.id-gallery-overlay-ready .id-lightbox-stage {
             padding:6px;
