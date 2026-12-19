@@ -5698,7 +5698,7 @@ pageHtml = function(page, cms, sections) {
 
   const html = idCurtainsBeforeThumbs(page, cms, sections);
 
-  if (page.slug !== "curtains") return html;
+  if (page.slug !== "curtains" && !String(page.slug || "").startsWith("blog/")) return html;
 
   const marker = "    previous.disabled = pictures.length < 2;";
 
@@ -5844,7 +5844,7 @@ pageHtml = function(page, cms, sections) {
 
   const html = idCurtainsBeforePopup(page, cms, sections);
 
-  if (page.slug !== "curtains") return html;
+  if (page.slug !== "curtains" && !String(page.slug || "").startsWith("blog/")) return html;
 
   return html.replace("</head>", () => `
 
@@ -5965,7 +5965,7 @@ pageHtml = function(page, cms, sections) {
 
   const html = idCurtainsBeforeAutoSize(page, cms, sections);
 
-  if (page.slug !== "curtains") return html;
+  if (page.slug !== "curtains" && !String(page.slug || "").startsWith("blog/")) return html;
 
   return html.replace("</head>", () => `
 
@@ -6083,7 +6083,7 @@ pageHtml = function(page, cms, sections) {
 
   const html = idCurtainsBeforePhotoFrame(page, cms, sections);
 
-  if (page.slug !== "curtains") return html;
+  if (page.slug !== "curtains" && !String(page.slug || "").startsWith("blog/")) return html;
 
   return html
     .replace("</head>", () => `
@@ -6157,7 +6157,7 @@ const idCurtainsBeforePhotoOverlay = pageHtml;
 pageHtml = function(page, cms, sections) {
   const html = idCurtainsBeforePhotoOverlay(page, cms, sections);
 
-  if (page.slug !== "curtains") return html;
+  if (page.slug !== "curtains" && !String(page.slug || "").startsWith("blog/")) return html;
 
   return html
     .replace("</head>", () => `
