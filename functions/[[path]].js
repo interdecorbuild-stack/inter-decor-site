@@ -6502,3 +6502,176 @@ blogArticleHtml = function(article, cms) {
 };
 
 /* END – PREMIUM BLOG DESIGN */
+
+/* INTER DECOR – BLOG LIST DESIGN */
+
+const idBlogListBeforeDesign = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+  const html = idBlogListBeforeDesign(page, cms, sections);
+  if (page.slug !== "blog") return html;
+
+  return html.replace("</head>", () => `
+    <style>
+      .cms-main {
+        background:#FBFAF7;
+        padding:20px 0 36px;
+      }
+
+      .cms-main > .cms-page-hero {
+        width:92%;
+        max-width:1180px;
+        margin:0 auto 30px !important;
+        padding:22px 5% !important;
+        background:#F1E9DC;
+        border:1px solid #E5DBCB;
+        border-radius:20px;
+        text-align:center;
+        min-height:0;
+      }
+
+      .cms-page-hero .cms-hero-copy {
+        align-items:center;
+        padding:0 !important;
+        min-height:0;
+      }
+
+      .cms-page-hero .cms-eyebrow {
+        margin:0 0 8px;
+      }
+
+      .cms-page-hero .cms-title {
+        font-size:clamp(34px,4vw,48px) !important;
+        margin:0 0 10px;
+      }
+
+      .cms-page-hero .cms-title::after {
+        content:"";
+        display:block;
+        width:64px;
+        height:1px;
+        background:#B39A70;
+        margin:10px auto 0;
+      }
+
+      .cms-page-hero .cms-subtitle {
+        margin:0 !important;
+        font-size:15px;
+        line-height:1.6;
+      }
+
+      .cms-main > .cms-section {
+        width:92%;
+        max-width:1180px;
+        margin:0 auto !important;
+        padding:0 !important;
+        background:transparent !important;
+      }
+
+      .cms-main > .cms-section > .cms-eyebrow {
+        display:none;
+      }
+
+      .cms-main > .cms-section > h2 {
+        font-size:clamp(25px,3vw,34px);
+        margin:0 0 18px;
+      }
+
+      .cms-main .cms-items {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:22px;
+        margin-top:0;
+        align-items:stretch;
+      }
+
+      .cms-main .cms-item {
+        display:flex;
+        flex-direction:column;
+        background:#F1E9DC;
+        border:1px solid #E5DBCB;
+        border-radius:18px;
+        overflow:hidden;
+        box-shadow:0 5px 16px rgba(81,72,61,.07);
+        transition:box-shadow .25s ease;
+      }
+
+      .cms-main .cms-item:nth-child(even) {
+        background:#E7EBE2;
+        border-color:#D5DDCE;
+      }
+
+      .cms-main .cms-item:hover {
+        box-shadow:0 9px 24px rgba(81,72,61,.14);
+      }
+
+      .cms-main .cms-item > img {
+        width:100%;
+        height:auto;
+        aspect-ratio:16/9;
+        object-fit:cover;
+        display:block;
+      }
+
+      .cms-main .cms-item-copy {
+        padding:22px;
+        flex:1;
+        display:flex;
+        flex-direction:column;
+        align-items:flex-start;
+      }
+
+      .cms-main .cms-item h3 {
+        font-size:clamp(21px,2.4vw,29px);
+        line-height:1.3;
+        margin:0 0 12px;
+      }
+
+      .cms-main .cms-item-copy p {
+        font-size:15px;
+        line-height:1.65;
+        margin:0 0 15px;
+      }
+
+      .cms-main .cms-item-copy .cms-btn {
+        margin-top:auto;
+        align-self:flex-start;
+      }
+
+      .cms-contact {
+        width:92%;
+        max-width:1180px;
+        margin:0 auto 28px;
+        padding:26px 5% !important;
+        border-radius:20px;
+      }
+
+      @media(max-width:650px) {
+        .cms-main {
+          padding:12px 0 24px;
+        }
+
+        .cms-main > .cms-page-hero {
+          padding:20px 5% !important;
+          margin-bottom:22px !important;
+          border-radius:15px;
+        }
+
+        .cms-main .cms-items {
+          grid-template-columns:1fr;
+          gap:16px;
+        }
+
+        .cms-main .cms-item {
+          border-radius:15px;
+        }
+
+        .cms-main .cms-item-copy {
+          padding:18px;
+        }
+      }
+    </style>
+    </head>
+  `);
+};
+
+/* END – BLOG LIST DESIGN */
