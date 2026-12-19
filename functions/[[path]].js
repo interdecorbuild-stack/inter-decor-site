@@ -7088,3 +7088,191 @@ pageHtml = function(page, cms, sections) {
 };
 
 /* END – PREMIUM BLINDS PAGE */
+
+/* INTER DECOR – PREMIUM CORNICES PAGE */
+
+const idCornicesBeforePremiumDesign = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+  const html = idCornicesBeforePremiumDesign(page, cms, sections);
+  if (page.slug !== "cornices") return html;
+
+  return html.replace("</head>", () => `
+    <style>
+      .cms-main {
+        background:#FBFAF7;
+        padding-bottom:12px;
+      }
+
+      .cms-breadcrumb {а
+        width:92%;
+        max-width:1320px;
+        padding:14px 0;
+      }
+
+      .cms-main > .cms-page-hero {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:0 !important;
+        border:1px solid #D8C6A8;
+        border-radius:22px;
+        overflow:hidden;
+        background:#F1E9DC;
+      }
+
+      .cms-page-hero .cms-hero-copy {
+        padding:clamp(24px,4vw,48px) !important;
+      }
+
+      .cms-page-hero .cms-title {
+        font-size:clamp(34px,4vw,54px) !important;
+        line-height:1.15;
+        margin:0 0 16px;
+      }
+
+      .cms-page-hero .cms-title::after {
+        content:"";
+        display:block;
+        width:72px;
+        height:1px;
+        background:#B39A70;
+        margin:16px 0 0;
+      }
+
+      .cms-page-hero .cms-subtitle {
+        margin:0;
+        line-height:1.7;
+      }
+
+      .cms-main > .cms-intro {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:24px 5% !important;
+        background:#F4F1E9;
+        border:1px solid #E5DBCB;
+        border-radius:18px;
+        font-size:15px;
+        line-height:1.8;
+      }
+
+      .cms-main > .cms-intro p {
+        max-width:940px;
+        margin:0 auto 12px;
+      }
+
+      .cms-main > .cms-intro p:last-child {
+        margin-bottom:0;
+      }
+
+      .cms-main > .cms-split-section,
+      .cms-main > .cms-section:has(> .id-multi-split) {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:clamp(18px,2.4vw,32px) !important;
+        border:1px solid #D8C6A8;
+        border-radius:22px;
+        box-shadow:0 5px 16px rgba(81,72,61,.05);
+      }
+
+      .cms-main .cms-split,
+      .cms-main .id-multi-split {
+        align-items:center;
+        gap:clamp(16px,2.8vw,36px);
+      }
+
+      .cms-main .cms-split-image,
+      .cms-main .id-multi-frame {
+        border-radius:16px;
+        overflow:hidden;
+        box-shadow:0 0 0 1px rgba(179,154,112,.35);
+      }
+
+      .cms-main .cms-split-copy {
+        padding:16px 8px;
+      }
+
+      .cms-main .cms-split-copy .cms-eyebrow {
+        margin-bottom:12px;
+        color:inherit;
+      }
+
+      .cms-main .cms-split-copy h2 {
+        font-size:clamp(25px,2.7vw,36px);
+        line-height:1.25;
+        margin:0 0 14px;
+      }
+
+      .cms-main .cms-split-copy h2::after {
+        content:"";
+        display:block;
+        width:64px;
+        height:1px;
+        margin-top:14px;
+        background:#B39A70;
+      }
+
+      .cms-main .cms-split-copy .cms-richtext {
+        font-size:15px;
+        line-height:1.75;
+      }
+
+      .cms-main .cms-split-copy .cms-richtext p {
+        margin:0 0 12px;
+      }
+
+      .cms-main .cms-split-copy .cms-richtext p:last-child {
+        margin-bottom:0;
+      }
+
+      .cms-main .id-multi-thumbs button {
+        border-radius:8px;
+        overflow:hidden;
+      }
+
+      .cms-contact {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:30px 5% !important;
+        border-radius:22px;
+      }
+
+      @media(max-width:650px) {
+        .cms-main > .cms-page-hero,
+        .cms-main > .cms-section,
+        .cms-contact {
+          border-radius:15px;
+        }
+
+        .cms-page-hero .cms-hero-copy {
+          padding:22px !important;
+        }
+
+        .cms-main > .cms-intro {
+          padding:20px !important;
+        }
+
+        .cms-main > .cms-split-section,
+        .cms-main > .cms-section:has(> .id-multi-split) {
+          padding:12px !important;
+          margin-bottom:18px;
+        }
+
+        .cms-main .cms-split-copy {
+          padding:12px 4px;
+        }
+
+        .cms-main .cms-split-image,
+        .cms-main .id-multi-frame {
+          border-radius:12px;
+        }
+      }
+    </style>
+    </head>
+  `);
+};
+
+/* END – PREMIUM CORNICES PAGE */
