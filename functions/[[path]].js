@@ -6870,3 +6870,221 @@ pageHtml = function(page, cms, sections) {
 
 /* END – PREMIUM CURTAINS PAGE */
 /* END – BLOG LIST DESIGN */
+
+/* INTER DECOR – PREMIUM BLINDS PAGE */
+
+const idBlindsBeforePremiumDesign = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+  const html = idBlindsBeforePremiumDesign(page, cms, sections);
+
+  /* Remove an empty image section on the curtains page. */
+  if (page.slug === "curtains") {
+    return html.replace("</head>", () => `
+      <style>
+        .cms-main > .cms-section:has(> .cms-single-image):not(:has(h2,h3,p,a,img,video,iframe,button,.cms-eyebrow)) {
+          display:none;
+        }
+      </style>
+      </head>
+    `);
+  }
+
+  if (page.slug !== "blinds") return html;
+
+  return html.replace("</head>", () => `
+    <style>
+      .cms-main {
+        background:#FBFAF7;
+        padding-bottom:12px;
+      }
+
+      .cms-breadcrumb {
+        width:92%;
+        max-width:1320px;
+        padding:14px 0;
+      }
+
+      .cms-main > .cms-page-hero {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:0 !important;
+        background:#F1E9DC;
+        border:1px solid #E5DBCB;
+        border-radius:22px;
+        overflow:hidden;
+      }
+
+      .cms-page-hero .cms-hero-copy {
+        padding:clamp(24px,4vw,48px) !important;
+      }
+
+      .cms-page-hero .cms-title {
+        font-size:clamp(34px,4vw,54px) !important;
+        margin:0 0 16px;
+      }
+
+      .cms-page-hero .cms-title::after {
+        content:"";
+        display:block;
+        width:70px;
+        height:1px;
+        background:#B39A70;
+        margin:16px 0 0;
+      }
+
+      .cms-page-hero .cms-subtitle {
+        margin:0;
+        line-height:1.7;
+      }
+
+      .cms-main > .cms-intro {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:24px 5% !important;
+        border:1px solid #E5DBCB;
+        border-radius:18px;
+        background:#F4F1E9;
+        font-size:15px;
+        line-height:1.8;
+      }
+
+      .cms-main > .cms-intro p {
+        max-width:940px;
+        margin:0 auto 12px;
+      }
+
+      .cms-main > .cms-intro p:last-child {
+        margin-bottom:0;
+      }
+
+      .cms-main > .cms-banner-section {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        border:1px solid #E5DBCB;
+        border-radius:20px;
+        overflow:hidden;
+      }
+
+      .cms-main > .cms-banner-section .cms-banner-inner:not(.with-photo) {
+        min-height:0;
+        padding:28px 5%;
+        background:transparent;
+        color:inherit;
+      }
+
+      .cms-main .cms-banner-inner h2 {
+        font-size:clamp(25px,3vw,36px);
+        margin:0 0 14px;
+      }
+
+      .cms-main .cms-banner-inner:not(.with-photo) .cms-btn {
+        background:#B39A70;
+        border-color:#B39A70;
+      }
+
+      .cms-main > .cms-section:has(> .id-multi-split),
+      .cms-main > .cms-split-section {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:clamp(18px,2.4vw,32px) !important;
+        border:1px solid #E5DBCB;
+        border-radius:22px;
+        box-shadow:0 5px 16px rgba(81,72,61,.05);
+      }
+
+      .cms-main > .cms-section:has(> .id-multi-split):not([style*="background-color:"]) {
+        background:#F4F1E9;
+      }
+
+      .cms-main .id-multi-split,
+      .cms-main .cms-split {
+        gap:clamp(14px,2vw,28px);
+      }
+
+      .cms-main .cms-split-copy {
+        padding:12px 10px;
+      }
+
+      .cms-main .cms-split-copy::before,
+      .cms-main .cms-split-copy::after {
+        display:none !important;
+        content:none !important;
+      }
+
+      .cms-main .cms-split-copy h2 {
+        font-size:clamp(25px,2.6vw,35px);
+        line-height:1.25;
+        margin:0 0 14px;
+      }
+
+      .cms-main .cms-split-copy h2::after {
+        content:"";
+        display:block;
+        width:64px;
+        height:1px;
+        background:#B39A70;
+        margin-top:14px;
+      }
+
+      .cms-main .cms-split-copy .cms-richtext {
+        font-size:15px;
+        line-height:1.75;
+      }
+
+      .cms-main .cms-split-copy .cms-richtext p {
+        margin:0 0 12px;
+      }
+
+      .cms-main .cms-split-copy .cms-richtext p:last-child {
+        margin-bottom:0;
+      }
+
+      .cms-main .id-multi-thumbs button {
+        border-radius:8px;
+        overflow:hidden;
+      }
+
+      .cms-contact {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:30px 5% !important;
+        border-radius:22px;
+      }
+
+      @media(max-width:650px) {
+        .cms-main > .cms-page-hero,
+        .cms-main > .cms-section,
+        .cms-contact {
+          border-radius:15px;
+        }
+
+        .cms-page-hero .cms-hero-copy {
+          padding:22px !important;
+        }
+
+        .cms-main > .cms-intro {
+          padding:20px !important;
+        }
+
+        .cms-main > .cms-section:has(> .id-multi-split),
+        .cms-main > .cms-split-section {
+          padding:12px !important;
+          margin-bottom:18px;
+        }
+
+        .cms-main .cms-split-copy {
+          padding:12px 4px;
+        }
+      }
+    </style>
+    </head>
+  `);
+};
+
+/* END – PREMIUM BLINDS PAGE */
