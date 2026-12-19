@@ -7643,4 +7643,271 @@ pageHtml = function(page, cms, sections) {
   `);
 };
 
+/* INTER DECOR – PREMIUM CONTACTS PAGE */
+
+const idContactsBeforePremiumDesign = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+  const html = idContactsBeforePremiumDesign(page, cms, sections);
+  if (page.slug !== "contacts") return html;
+
+  return html.replace("</head>", () => `
+    <style>
+      .cms-main {
+        background:#FBFAF7;
+        padding-bottom:24px;
+      }
+
+      .cms-breadcrumb {
+        width:92%;
+        max-width:1320px;
+        margin:auto;
+        padding:14px 0;
+      }
+
+      .cms-main > .id-contact-hero {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:30px 5% !important;
+        border:1px solid #365B64;
+        border-radius:22px;
+      }
+
+      .id-contact-hero .cms-eyebrow {
+        margin:0 0 10px;
+      }
+
+      .id-contact-hero h1 {
+        font-size:clamp(34px,4.5vw,52px) !important;
+        line-height:1.15;
+        margin:0 0 12px;
+      }
+
+      .id-contact-hero p {
+        font-size:16px;
+        margin:0 auto 6px;
+        line-height:1.65;
+      }
+
+      .id-contact-hero .cms-btn {
+        margin-top:12px;
+      }
+
+      .cms-main > .id-contact-details {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:0 !important;
+        gap:18px;
+      }
+
+      .id-contact-details .id-contact-card {
+        min-width:0;
+        padding:20px 14px !important;
+        background:#F1E9DC;
+        border:1px solid #D8C6A8;
+        border-radius:18px;
+        box-shadow:0 4px 12px rgba(81,72,61,.05);
+      }
+
+      .id-contact-card .id-contact-icon {
+        width:34px;
+        height:34px;
+        margin:0 auto 9px;
+        color:#8D7550;
+      }
+
+      .id-contact-card h3 {
+        font-size:clamp(19px,2vw,24px);
+        line-height:1.25;
+        margin:0 0 6px;
+      }
+
+      .id-contact-card p {
+        margin:0;
+      }
+
+      .id-contact-card a {
+        text-underline-offset:3px;
+      }
+
+      .cms-main > .id-contact-description {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:22px 5% !important;
+        background:#F4F1E9;
+        border:1px solid #E5DBCB;
+        border-radius:18px;
+        text-align:center;
+        font-size:15px;
+        line-height:1.75;
+      }
+
+      .id-contact-description p {
+        max-width:900px;
+        margin:0 auto;
+      }
+
+      .cms-main > .id-contact-layout {
+        width:92%;
+        max-width:1320px;
+        padding:0 !important;
+        margin:0 auto;
+        gap:22px;
+        grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+        align-items:start;
+      }
+
+      .id-contact-layout .id-contact-form {
+        min-width:0;
+        padding:clamp(20px,3vw,34px);
+        background:#F4F1E9;
+        border:1px solid #D8C6A8;
+        border-radius:22px;
+      }
+
+      .id-contact-form .cms-eyebrow {
+        margin-bottom:10px;
+      }
+
+      .id-contact-form h2,
+      .id-contact-side h2 {
+        font-size:clamp(25px,2.7vw,34px);
+        margin:0 0 12px;
+      }
+
+      .id-contact-form > p {
+        margin:0 0 18px;
+        line-height:1.65;
+      }
+
+      .id-contact-form #id-inquiry-form {
+        display:grid;
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:12px 14px;
+      }
+
+      #id-inquiry-form > * {
+        grid-column:1/-1;
+        min-width:0;
+        margin:0;
+      }
+
+      #id-inquiry-form > label:has(input[name="phone"]),
+      #id-inquiry-form > label:has(input[name="email"]) {
+        grid-column:span 1;
+      }
+
+      .id-contact-form #id-inquiry-form input:not([type="checkbox"]),
+      .id-contact-form #id-inquiry-form textarea {
+        padding:11px 12px;
+        margin-top:6px;
+        border-radius:9px;
+        font-size:16px;
+      }
+
+      .id-contact-form #id-inquiry-form textarea {
+        min-height:130px;
+      }
+
+      .id-contact-form #id-inquiry-form input[type="file"] {
+        font-size:12px;
+      }
+
+      .id-contact-form .id-consent {
+        margin:4px 0;
+      }
+
+      .id-contact-form .id-contact-submit {
+        justify-self:start;
+      }
+
+      .id-contact-form .id-contact-status:empty {
+        margin:0;
+      }
+
+      .id-contact-layout .id-contact-side {
+        min-width:0;
+        background:#E7DECB;
+        color:#494238;
+        padding:clamp(24px,3vw,40px);
+        border:1px solid #D8C6A8;
+        border-radius:22px;
+      }
+
+      .id-contact-side .id-contact-icon {
+        color:#365B64;
+        width:44px;
+        height:44px;
+        margin:0 0 16px;
+      }
+
+      .id-contact-side p {
+        font-size:15px;
+        line-height:1.75;
+        margin:0 0 12px;
+      }
+
+      .id-contact-side hr {
+        margin:18px 0;
+        border-color:#B39A70;
+      }
+
+      .id-contact-side .cms-eyebrow {
+        color:#365B64;
+        margin-bottom:8px;
+      }
+
+      .id-contact-side .id-social-link {
+        border-color:#365B64;
+        color:#365B64;
+        margin-top:6px;
+      }
+
+      @media(max-width:850px) {
+        .cms-main > .id-contact-layout {
+          grid-template-columns:1fr;
+          gap:18px;
+        }
+      }
+
+      @media(max-width:650px) {
+        .cms-main > .id-contact-details {
+          grid-template-columns:1fr;
+          gap:10px;
+        }
+
+        .cms-main > .id-contact-hero,
+        .cms-main > .id-contact-description,
+        .id-contact-details .id-contact-card,
+        .id-contact-layout .id-contact-form,
+        .id-contact-layout .id-contact-side {
+          border-radius:15px;
+        }
+
+        .cms-main > .id-contact-hero {
+          padding:24px 18px !important;
+        }
+
+        .id-contact-details .id-contact-card {
+          padding:16px !important;
+        }
+
+        .id-contact-form #id-inquiry-form {
+          grid-template-columns:1fr;
+        }
+
+        .id-contact-form .id-contact-submit {
+          width:100%;
+          justify-self:stretch;
+        }
+      }
+    </style>
+    </head>
+  `);
+};
+
+/* END – PREMIUM CONTACTS PAGE */
 /* END – PREMIUM ABOUT PAGE */
