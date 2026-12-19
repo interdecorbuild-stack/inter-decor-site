@@ -7276,3 +7276,153 @@ pageHtml = function(page, cms, sections) {
 };
 
 /* END – PREMIUM CORNICES PAGE */
+
+/* INTER DECOR – PROJECTS PORTFOLIO DESIGN */
+
+const idProjectsBeforePremiumDesign = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+  const html = idProjectsBeforePremiumDesign(page, cms, sections);
+  if (page.slug !== "projects") return html;
+
+  return html.replace("</head>", () => `
+    <style>
+      .cms-main {
+        background:#FBFAF7;
+        padding-bottom:28px;
+      }
+
+      .cms-breadcrumb {
+        width:92%;
+        max-width:1320px;
+        padding:14px 0;
+      }
+
+      .cms-main .id-projects-hero {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px !important;
+        padding:24px 5% !important;
+        border:1px solid #70434C;
+        border-radius:22px;
+      }
+
+      .cms-main .id-projects-hero h1 {
+        font-size:clamp(28px,4vw,42px) !important;
+      }
+
+      .cms-main .id-projects-hero .cms-eyebrow {
+        margin:0 0 8px;
+      }
+
+      .cms-main .id-projects-intro {
+        width:92%;
+        max-width:1320px !important;
+        margin:0 auto 24px;
+        padding:22px 5% !important;
+        background:#F4F1E9;
+        border:1px solid #E5DBCB;
+        border-radius:18px;
+        font-size:15px;
+        line-height:1.75;
+      }
+
+      .cms-main .id-projects-intro p {
+        max-width:920px;
+        margin:0 auto 10px;
+      }
+
+      .cms-main .id-projects-intro p:last-child {
+        margin-bottom:0;
+      }
+
+      .cms-main .id-projects-list {
+        width:92%;
+        max-width:1320px !important;
+        padding:0 !important;
+        margin:0 auto 12px;
+      }
+
+      .cms-main .id-projects-grid {
+        gap:18px !important;
+        align-items:stretch;
+      }
+
+      .cms-main .id-project-card {
+        display:flex;
+        flex-direction:column;
+        padding:0 !important;
+        background:#F1E9DC !important;
+        border:1px solid #D8C6A8 !important;
+        border-radius:20px !important;
+      }
+
+      .cms-main .id-project-photo {
+        aspect-ratio:4/3 !important;
+        border-radius:0 !important;
+      }
+
+      .cms-main .id-project-copy {
+        display:flex;
+        flex-direction:column;
+        align-items:flex-start;
+        flex:1;
+        padding:18px 20px !important;
+      }
+
+      .cms-main .id-project-copy h2 {
+        font-size:clamp(20px,2.1vw,25px) !important;
+        line-height:1.3;
+        margin:0 0 10px;
+      }
+
+      .cms-main .id-project-copy p {
+        font-size:14px !important;
+        line-height:1.65 !important;
+        margin:0 0 16px;
+      }
+
+      .cms-main .id-project-copy::after {
+        content:"Разгледайте проекта →";
+        display:block;
+        margin-top:auto;
+        padding-top:12px;
+        border-top:1px solid #D8C6A8;
+        color:#70434C;
+        font-size:13px;
+        font-weight:600;
+      }
+
+      .cms-main > .cms-section:has(> .cms-gallery):not(:has(.cms-gallery-photo,img,video,iframe,a,button)) {
+        display:none;
+      }
+
+      .cms-main > .cms-section:has(> .cms-gallery) {
+        width:92%;
+        max-width:1320px;
+        margin:24px auto 0;
+        padding:22px 0;
+      }
+
+      @media(max-width:650px) {
+        .cms-main .id-projects-hero,
+        .cms-main .id-projects-intro,
+        .cms-main .id-project-card {
+          border-radius:15px !important;
+        }
+
+        .cms-main .id-projects-grid {
+          grid-template-columns:1fr !important;
+          gap:16px !important;
+        }
+
+        .cms-main .id-project-copy {
+          padding:18px !important;
+        }
+      }
+    </style>
+    </head>
+  `);
+};
+
+/* END – PROJECTS PORTFOLIO DESIGN */
