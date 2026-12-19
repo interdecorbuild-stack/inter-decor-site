@@ -7426,3 +7426,221 @@ pageHtml = function(page, cms, sections) {
 };
 
 /* END – PROJECTS PORTFOLIO DESIGN */
+
+/* INTER DECOR – PREMIUM ABOUT PAGE */
+
+const idAboutBeforePremiumDesign = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+  const html = idAboutBeforePremiumDesign(page, cms, sections);
+  if (page.slug !== "about") return html;
+
+  return html.replace("</head>", () => `
+    <style>
+      .cms-main {
+        background:#FBFAF7;
+        padding-bottom:12px;
+      }
+
+      .cms-breadcrumb {
+        width:92%;
+        max-width:1320px;
+        margin:auto;
+        padding:14px 0;
+      }
+
+      .cms-main > .cms-page-hero {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:0 !important;
+        background:#F1E9DC;
+        border:1px solid #D8C6A8;
+        border-radius:22px;
+        overflow:hidden;
+      }
+
+      .cms-page-hero .cms-hero-copy {
+        padding:clamp(24px,4vw,48px) !important;
+      }
+
+      .cms-page-hero .cms-title {
+        font-size:clamp(34px,4vw,54px) !important;
+        line-height:1.15;
+        margin:0 0 16px;
+      }
+
+      .cms-page-hero .cms-subtitle {
+        margin:0;
+        line-height:1.7;
+      }
+
+      .cms-page-hero .cms-hero-image {
+        min-height:0;
+        display:flex;
+        align-items:center;
+        background:#E7DECB;
+      }
+
+      .cms-page-hero .cms-hero-image img {
+        position:relative;
+        display:block;
+        inset:auto;
+        width:100%;
+        height:auto;
+        max-height:none;
+        object-fit:contain;
+      }
+
+      .cms-main > .cms-intro {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:26px 5% !important;
+        background:#F4F1E9;
+        border:1px solid #E5DBCB;
+        border-radius:18px;
+        font-size:16px;
+        line-height:1.8;
+      }
+
+      .cms-main > .cms-intro p {
+        max-width:960px;
+        margin:0 auto 12px;
+      }
+
+      .cms-main > .cms-intro p:last-child {
+        margin-bottom:0;
+      }
+
+      .cms-main > .cms-split-section {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:clamp(16px,2.4vw,32px) !important;
+        border:1px solid #D8C6A8;
+        border-radius:22px;
+        box-shadow:0 5px 16px rgba(81,72,61,.05);
+      }
+
+      .cms-main .cms-split {
+        align-items:center;
+        gap:clamp(16px,3vw,40px);
+      }
+
+      .cms-main .cms-split-image {
+        min-height:0 !important;
+        height:auto !important;
+        border-radius:14px;
+        overflow:hidden;
+        box-shadow:0 0 0 1px rgba(179,154,112,.35);
+      }
+
+      .cms-main .cms-split-image img {
+        position:relative !important;
+        display:block;
+        inset:auto !important;
+        transform:none !important;
+        width:100% !important;
+        height:auto !important;
+        max-height:none !important;
+      }
+
+      .cms-main .cms-split-copy {
+        padding:14px 8px;
+      }
+
+      .cms-main .cms-split-copy .cms-eyebrow {
+        color:#4F624C;
+        border-bottom:1px solid #B39A70;
+        padding-bottom:9px;
+        margin-bottom:14px;
+        font-size:12px;
+        letter-spacing:.1em;
+      }
+
+      .cms-main .cms-split-copy h2 {
+        font-size:clamp(25px,2.8vw,36px);
+        line-height:1.25;
+        margin:0 0 16px;
+      }
+
+      .cms-main .cms-split-copy .cms-richtext {
+        font-size:15px;
+        line-height:1.75;
+      }
+
+      .cms-main .cms-split-copy .cms-richtext p {
+        margin:0 0 12px;
+      }
+
+      .cms-main .cms-split-copy .cms-richtext p:last-child {
+        margin-bottom:0;
+      }
+
+      .cms-contact {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:30px 5% !important;
+        background:#657461;
+        color:#FFFFFF;
+        border-radius:22px;
+      }
+
+      .cms-contact h2 {
+        font-size:clamp(26px,3vw,36px);
+        margin:0 0 12px;
+      }
+
+      @media(max-width:850px) {
+        .cms-main .cms-page-hero.has-image,
+        .cms-main .cms-split {
+          grid-template-columns:1fr;
+        }
+
+        .cms-main .cms-split-image,
+        .cms-main .cms-reverse .cms-split-image {
+          order:-1;
+        }
+
+        .cms-main .cms-reverse .cms-split-copy {
+          order:0;
+        }
+      }
+
+      @media(max-width:650px) {
+        .cms-main > .cms-page-hero,
+        .cms-main > .cms-intro,
+        .cms-main > .cms-section,
+        .cms-contact {
+          border-radius:15px;
+          margin-bottom:18px;
+        }
+
+        .cms-page-hero .cms-hero-copy {
+          padding:22px !important;
+        }
+
+        .cms-main > .cms-intro {
+          padding:20px !important;
+        }
+
+        .cms-main > .cms-split-section {
+          padding:12px !important;
+        }
+
+        .cms-main .cms-split-copy {
+          padding:10px 4px;
+        }
+
+        .cms-main .cms-split-image {
+          border-radius:12px;
+        }
+      }
+    </style>
+    </head>
+  `);
+};
+
+/* END – PREMIUM ABOUT PAGE */
