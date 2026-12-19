@@ -1991,30 +1991,130 @@ function renderEntries(type) {
     return box;
   }
 
-  /* БЛОГ – СЪЩЕСТВУВАЩО УПРАВЛЕНИЕ */
+  /* БЛОГ – СПИСЪК И ИНДИВИДУАЛЕН РЕДАКТОР */
 
   if(isBlog) {
+    const selected = list.find(item => item.id === state.selectedArticleId);
+
+    function editArticle(item) {
+      state.selectedArticleId = item.id;
+      render();
+      scrollTop();
+    }
+
+    function backToArticles() {
+      state.selectedArticleId = "";
+      render();
+      scrollTop();
+    }
+
+    function articleActions() {
+      return actions(
+        button("← Към всички статии",backToArticles,"secondary"),
+        button("Запази статията",() => run(async () => {
+          selected.slug = String(selected.slug || "").trim();
+          selected.updatedAt = Date.now();
+          await saveCMS(true);
+        }))
+      );
+    }
+
+    if(selected) {
+      root.append(
+        heading(selected.title || "Нова статия","Редактиране на публикация."),
+        articleActions(),
+        node("p","section-note","Запази промените преди да напуснеш редактора."),
+        entryEditor(selected,list.indexOf(selected)),
+        articleActions()
+      );
+      return;
+    }
+
+    state.selectedArticleId = "";
 
     root.append(
-      heading(
-        "Блог",
-        "Статии, идеи и професионални съвети."
-      ),
-
+      heading("Блог","Статии, идеи и професионални съвети."),
       button("+ Нова статия",() => {
-        list.push(newEntry());
-        render();
+        const item = newEntry();
+        list.push(item);
+        editArticle(item);
       })
     );
 
-    list.forEach((item,index) => {
-      root.append(entryEditor(item,index));
+    if(!list.length) {
+      root.append(empty("Все още няма статии."));
+    }
+
+    list.forEach(item => {
+      const card = panel("");
+      card.style.padding = "14px 18px";
+
+      const row = node("div");
+      Object.assign(row.style,{
+        display:"flex",alignItems:"center",gap:"16px",flexWrap:"wrap"
+      });
+
+      const thumb = node("div");
+      Object.assign(thumb.style,{
+        width:"110px",height:"78px",flexShrink:"0",
+        borderRadius:"8px",overflow:"hidden",background:"#E7DED0",
+        display:"grid",placeItems:"center"
+      });
+
+      const url = mediaUrl(item.image);
+      if(url) {
+        const img = node("img");
+        img.src = url;
+        img.alt = item.title || "Статия";
+        img.loading = "lazy";
+        Object.assign(img.style,{
+          width:"100%",height:"100%",objectFit:"cover"
+        });
+        thumb.append(img);
+      } else {
+        thumb.append(node("small","","Без снимка"));
+      }
+
+      const info = node("div");
+      Object.assign(info.style,{flex:"1",minWidth:"160px"});
+      const title = node("h3","",item.title || "Статия без заглавие");
+      title.style.margin = "0 0 6px";
+      const status = node("span","",
+        item.status === "published" ? "● Публикувана" : "● Чернова"
+      );
+      status.style.color = item.status === "published" ? "#657461" : "#A07835";
+      status.style.fontSize = "13px";
+      info.append(title,status);
+
+      const controls = actions(
+        button("Редактирай",() => editArticle(item),"secondary small")
+      );
+
+      if(item.status === "published" && item.slug) {
+        controls.append(button("Преглед",() => {
+          window.open("/blog/" + encodeURIComponent(item.slug) + "/",
+            "_blank","noopener,noreferrer");
+        },"outline small"));
+      }
+
+      controls.append(button("Изтрий",() => {
+        if(!confirm("Да изтрия ли статията: " + (item.title || "Без заглавие") + "?")) return;
+        const index = list.indexOf(item);
+        if(index < 0) return;
+        list.splice(index,1);
+        render();
+        toast("Статията е премахната от списъка. Запази промените.");
+      },"danger small"));
+
+      row.append(thumb,info,controls);
+      card.append(row);
+      root.append(card);
     });
 
     root.append(saveButton());
-
     return;
   }
+
 
   /* ИНДИВИДУАЛЕН РЕДАКТОР НА ПРОЕКТ */
 
