@@ -6674,4 +6674,199 @@ pageHtml = function(page, cms, sections) {
   `);
 };
 
+/* INTER DECOR – PREMIUM CURTAINS PAGE */
+
+const idCurtainsBeforePremiumDesign = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+  const html = idCurtainsBeforePremiumDesign(page, cms, sections);
+  if (page.slug !== "curtains") return html;
+
+  return html.replace("</head>", () => `
+    <style>
+      .cms-main {
+        background:#FBFAF7;а
+        padding-bottom:24px;
+      }
+
+      .cms-breadcrumb {
+        width:92%;
+        max-width:1320px;
+        padding:14px 0;
+      }
+
+      .cms-main > .cms-page-hero {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:0 !important;
+        border:1px solid #E5DBCB;
+        border-radius:22px;
+        overflow:hidden;
+        background:#F1E9DC;
+      }
+
+      .cms-page-hero .cms-hero-copy {
+        padding:clamp(24px,4vw,48px) !important;
+      }
+
+      .cms-page-hero .cms-title {
+        font-size:clamp(32px,4vw,54px) !important;
+        line-height:1.15;
+        margin:0 0 16px;
+      }
+
+      .cms-page-hero .cms-title::after {
+        content:"";
+        display:block;
+        width:70px;
+        height:1px;
+        background:#B39A70;
+        margin:18px 0 0;
+      }
+
+      .cms-page-hero .cms-subtitle {
+        margin:0 0 14px;
+      }
+
+      .cms-main > .cms-intro {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:24px 5% !important;
+        background:#F4F1E9;
+        border:1px solid #E5DBCB;
+        border-radius:18px;
+        font-size:15px;
+        line-height:1.8;
+      }
+
+      .cms-main > .cms-intro p {
+        max-width:920px;
+        margin:0 auto 12px;
+      }
+
+      .cms-main > .cms-intro p:last-child {
+        margin-bottom:0;
+      }
+
+      .cms-main > .cms-section:has(> .cms-text-block):not(:has(h2,h3,p,a,img,video,iframe,button,.cms-eyebrow)) {
+        display:none;
+      }
+
+      .cms-main > .cms-section:has(> .cms-line) {
+        width:92%;
+        padding:8px 0 !important;
+        margin:0 auto 12px;
+      }
+
+      .cms-main > .cms-section:has(.id-curtain-cards) {
+        width:92%;
+        max-width:1320px;
+        padding:24px 0 12px !important;
+        margin:0 auto 24px;
+      }
+
+      .cms-main > .cms-section:has(.id-curtain-cards) > h2 {
+        font-size:clamp(28px,3vw,38px);
+        margin:0 0 12px;
+      }
+
+      .cms-main > .cms-section:has(.id-curtain-cards) > .cms-eyebrow {
+        margin-bottom:10px;
+      }
+
+      .cms-main .id-curtain-cards {
+        gap:18px;
+        margin-top:20px;
+      }
+
+      .cms-main .id-curtain-cards .cms-item {
+        background:#F1E9DC;
+        box-shadow:0 5px 16px rgba(81,72,61,.06);
+      }
+
+      .cms-main .id-curtain-cards .cms-item:nth-child(even) {
+        background:#E7EBE2;
+        border-color:#CFD7C8;
+      }
+
+      .cms-main .id-curtain-cards .cms-item:nth-child(even) .id-curtain-label {
+        background:#DCE3D6;
+      }
+
+      .cms-main .id-curtain-cards .cms-item-copy {
+        padding:18px;
+      }
+
+      .cms-main .id-curtain-cards h3 {
+        font-size:clamp(20px,2vw,25px);
+        line-height:1.3;
+        margin-bottom:10px;
+      }
+
+      .cms-main .id-curtain-cards p {
+        line-height:1.65;
+        margin:0 0 10px;
+      }
+
+      .cms-main > .cms-split-section {
+        width:92%;
+        max-width:1320px;
+        padding:0 !important;
+        margin:0 auto 24px;
+        border:1px solid #E5DBCB;
+        border-radius:22px;
+        overflow:hidden;
+      }
+
+      .cms-main .cms-split-copy {
+        padding:clamp(24px,3vw,40px);
+      }
+
+      .cms-main .cms-split-copy h2 {
+        font-size:clamp(27px,3vw,38px);
+      }
+
+      .cms-contact {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 24px;
+        padding:30px 5% !important;
+        border-radius:22px;
+      }
+
+      @media(max-width:650px) {
+        .cms-main > .cms-page-hero,
+        .cms-main > .cms-split-section,
+        .cms-contact {
+          border-radius:15px;
+        }
+
+        .cms-page-hero .cms-hero-copy {
+          padding:22px !important;
+        }
+
+        .cms-main > .cms-intro {
+          padding:20px !important;
+        }
+
+        .cms-main .id-curtain-cards {
+          gap:12px;
+        }
+
+        .cms-main .id-curtain-cards .cms-item-copy {
+          padding:12px;
+        }
+
+        .cms-main .id-curtain-cards h3 {
+          font-size:20px;
+        }
+      }
+    </style>
+    </head>
+  `);
+};
+
+/* END – PREMIUM CURTAINS PAGE */
 /* END – BLOG LIST DESIGN */
