@@ -6329,3 +6329,176 @@ html body #id-lightbox.id-gallery-overlay-ready {
 };
 
 /* END – LARGER PHOTO WITH OVERLAY CONTROLS */
+
+/* INTER DECOR – PREMIUM BLOG DESIGN */
+
+const idBlogBeforeDesign = blogArticleHtml;
+
+blogArticleHtml = function(article, cms) {
+  const html = idBlogBeforeDesign(article, cms);
+
+  return html.replace("</head>", () => `
+    <style>
+      .cms-main {
+        background:#FBFAF7;
+        padding-bottom:1px;
+      }
+
+      .id-blog-meta {
+        width:92%;
+        max-width:1320px;
+        padding:18px 0 !important;
+        gap:10px 18px !important;
+      }
+
+      .cms-page-hero {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 30px;
+        padding:0 !important;
+        border:1px solid #E5DBCB;
+        border-radius:22px;
+        overflow:hidden;
+        background:#F1E9DC;
+      }
+
+      .cms-page-hero .cms-hero-copy {
+        padding:clamp(22px,3vw,48px) !important;
+      }
+
+      .cms-page-hero .cms-title {
+        font-size:clamp(30px,3.2vw,48px) !important;
+        line-height:1.16;
+        margin:0 0 16px;
+      }
+
+      .cms-page-hero .cms-subtitle {
+        font-size:16px;
+        line-height:1.65;
+        margin:0;
+      }
+
+      .cms-page-hero .cms-hero-image {
+        min-height:0;
+        aspect-ratio:16/10;
+      }
+
+      .cms-main > .cms-section {
+        width:92%;
+        max-width:1320px;
+        margin:0 auto 30px;
+        padding:clamp(22px,3vw,42px) 4%;
+        border-radius:20px;
+        border:1px solid #E5DBCB;
+        overflow:hidden;
+      }
+
+      .cms-main > .cms-section h2 {
+        font-size:clamp(26px,3vw,36px);
+        line-height:1.25;
+        margin-bottom:16px;
+      }
+
+      .cms-text-block {
+        max-width:880px;
+      }
+
+      .cms-text-block h2::after {
+        content:"";
+        display:block;
+        width:72px;
+        height:1px;
+        background:#B39A70;
+        margin:18px 0;
+      }
+
+      .cms-section[style*="text-align:center"] .cms-text-block h2::after {
+        margin:18px auto;
+      }
+
+      .cms-main .cms-gallery {
+        gap:14px;
+        margin-top:18px;
+      }
+
+      .cms-main .cms-gallery-photo {
+        border-radius:14px;
+        background:#F1E9DC;
+        border:1px solid #E5DBCB;
+        overflow:hidden;
+      }
+
+      .cms-main .cms-gallery-photo img {
+        width:100%;
+        height:auto;
+        aspect-ratio:16/10;
+        object-fit:contain;
+        transform:none !important;
+      }
+
+      .cms-main .id-comments {
+        width:92%;
+        max-width:820px;
+        margin:30px auto !important;
+        padding:clamp(20px,4vw,36px) !important;
+        border-radius:20px;
+      }
+
+      .cms-main .id-comments h2 {
+        font-size:clamp(25px,3vw,34px);
+      }
+
+      .cms-main .id-comments textarea {
+        min-height:110px;
+      }
+
+      .cms-main .id-comments input:not([type="checkbox"]),
+      .cms-main .id-comments textarea {
+        border-radius:9px;
+        padding:11px;
+      }
+
+      .cms-main .id-blog-bottom {
+        margin:20px auto;
+        padding:22px 4%;
+      }
+
+      @media(min-width:1001px) {
+        .cms-main .cms-section[style*="--section-columns:3"] .cms-gallery:not(.cms-slider) > .cms-gallery-photo:last-child:nth-child(3n+1) {
+          grid-column:2;
+        }
+      }
+
+      @media(max-width:650px) {
+        .cms-page-hero {
+          border-radius:15px;
+        }
+
+        .cms-page-hero .cms-hero-copy {
+          padding:22px !important;
+        }
+
+        .cms-page-hero .cms-hero-image {
+          aspect-ratio:16/10;
+        }
+
+        .cms-main > .cms-section {
+          padding:22px 5%;
+          margin-bottom:20px;
+          border-radius:15px;
+        }
+
+        .cms-main .cms-gallery {
+          gap:9px;
+        }
+
+        .cms-main .cms-gallery-photo {
+          border-radius:9px;
+        }
+      }
+    </style>
+    </head>
+  `);
+};
+
+/* END – PREMIUM BLOG DESIGN */
