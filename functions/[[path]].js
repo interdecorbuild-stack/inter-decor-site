@@ -7911,3 +7911,637 @@ pageHtml = function(page, cms, sections) {
 
 /* END – PREMIUM CONTACTS PAGE */
 /* END – PREMIUM ABOUT PAGE */
+/* INTER DECOR – SAME GALLERY VIEWER FOR PROJECTS */
+
+function idProjectGalleryThumbs(html) {
+  const marker = "    previous.disabled = pictures.length < 2;";
+
+  if (!html.includes(marker) ||
+      !html.includes('id="id-lightbox-counter"')) {
+    return html;
+  }
+
+  return html
+    .replace("</head>", () => `
+
+      <style>
+
+        #id-curtain-thumbs {
+          display:flex;
+          gap:8px;
+          overflow-x:auto;
+          padding:9px 5px;
+          margin:4px auto;
+          width:max-content;
+          max-width:100%;
+          box-sizing:border-box;
+        }
+
+        #id-curtain-thumbs[hidden] {
+          display:none!important;
+        }
+
+        #id-lightbox #id-curtain-thumbs button {
+          width:76px;
+          height:54px;
+          padding:2px;
+          border:2px solid transparent;
+          border-radius:8px;
+          overflow:hidden;
+          opacity:.65;
+        }
+
+        #id-lightbox #id-curtain-thumbs button[aria-current="true"] {
+          opacity:1;
+          border-color:#D8C6A8;
+        }
+
+        #id-curtain-thumbs img {
+          width:100%;
+          height:100%;
+          object-fit:cover;
+          border-radius:4px;
+        }
+
+        @media(max-width:650px) {
+
+          #id-lightbox #id-curtain-thumbs button {
+            width:52px;
+            height:43px;
+          }
+
+        }
+
+      </style>
+
+      </head>
+    `)
+
+    .replace('<div id="id-lightbox-caption"></div>', () => `
+
+      <div id="id-curtain-thumbs"
+        aria-label="Миниатюри" hidden></div>
+
+      <div id="id-lightbox-caption"></div>
+
+    `)
+
+    .replace(marker, () => `
+
+      const strip = document.getElementById("id-curtain-thumbs");
+
+      if (strip) {
+
+        strip.hidden = pictures.length < 2;
+
+        if (strip.galleryItems !== pictures) {
+
+          strip.galleryItems = pictures;
+          strip.replaceChildren();
+
+          pictures.forEach(function(entry, i) {
+
+            const btn = document.createElement("button");
+
+            btn.type = "button";
+            btn.setAttribute("aria-label", "Снимка " + (i + 1));
+
+            const img = document.createElement("img");
+
+            img.src = entry.src;
+            img.alt = "";
+            img.draggable = false;
+
+            btn.appendChild(img);
+
+            btn.addEventListener("click", function() {
+              showPhoto(i);
+            });
+
+            strip.appendChild(btn);
+
+          });
+
+        }
+
+        Array.from(strip.children).forEach(function(btn, i) {
+
+          btn.setAttribute("aria-current", String(i === current));
+
+        });
+
+        const active = strip.children[current];
+
+        if (active && viewer.open) {
+
+          strip.scrollTo({
+            left: active.offsetLeft - strip.offsetLeft
+              - (strip.clientWidth - active.offsetWidth) / 2,
+            behavior: "smooth"
+          });
+
+        }
+
+      }
+
+      ${marker}
+    `);
+}
+
+function idProjectGalleryPopup(html) {
+  return html.replace("</head>", () => `
+
+    <style>
+
+      html body #id-lightbox {
+        position:fixed;
+        inset:0;
+        margin:auto;
+     width:min(74vw,850px);
+height:min(76vh,650px);
+height:min(76dvh,650px);
+        max-width:94vw;
+        max-height:94vh;
+        border:1px solid #D8C6A8;
+        border-radius:24px;
+        background:#FBFAF7;
+        color:#51483D;
+        box-shadow:0 20px 70px rgba(0,0,0,.25);
+        box-sizing:border-box;
+      }
+
+  html body #id-lightbox::backdrop {
+  background:rgba(40,35,28,.15);
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+      #id-lightbox .id-lightbox-brand {
+        color:#A68B50;
+      }
+
+      html body #id-lightbox button {
+        background:#F1E9DC;
+        color:#51483D;
+        border-color:#D8C6A8;
+      }
+
+      html body #id-lightbox button:hover {
+        background:#D8C6A8;
+      }
+
+      #id-lightbox #id-lightbox-caption {
+        color:#51483D;
+      }
+
+      #id-lightbox #id-lightbox-counter {
+        color:#8D7550;
+      }
+
+      #id-lightbox .id-lightbox-picture {
+        border-radius:16px;
+      }
+#id-lightbox .id-lightbox-header {
+  padding:8px 14px;
+}
+
+#id-lightbox .id-lightbox-footer {
+  padding:5px 12px 12px;
+}
+
+#id-lightbox .id-lightbox-stage {
+  padding:4px 12px;
+  gap:10px;
+}
+    @media(max-width:650px) {
+
+  html body #id-lightbox {
+    width:92vw;
+    height:auto;
+    max-height:78vh;
+    max-height:78dvh;
+    border-radius:16px;
+    overflow-y:auto;
+  }
+
+  #id-lightbox .id-lightbox-header {
+    padding:8px 12px;
+  }
+
+  #id-lightbox .id-lightbox-stage {
+    flex:0 1 auto;
+    grid-template-columns:30px minmax(0,1fr) 30px;
+    padding:5px 8px;
+    gap:6px;
+  }
+
+  #id-lightbox .id-lightbox-picture {
+    height:auto;
+  }
+
+  #id-lightbox #id-lightbox-image {
+    width:100%;
+    height:auto;
+    max-height:48vh;
+    max-height:48dvh;
+    object-fit:contain;
+  }
+
+  #id-lightbox .id-lightbox-footer {
+    padding:6px 10px 12px;
+  }
+
+}
+
+    </style>
+
+    </head>
+  `);
+}
+
+function idProjectGalleryAutoSize(html) {
+  return html.replace("</head>", () => `
+
+    <style>
+
+      html body #id-lightbox {
+        width:fit-content !important;
+        height:auto !important;
+        min-width:min(270px,90vw);
+        max-width:90vw !important;
+        max-height:78dvh !important;
+        overflow:auto;
+      }
+
+      #id-lightbox .id-lightbox-header {
+        padding:6px 12px;
+      }
+
+      #id-lightbox .id-lightbox-stage {
+        flex:0 0 auto;
+        width:fit-content;
+        max-width:100%;
+        box-sizing:border-box;
+        grid-template-columns:34px minmax(0,max-content) 34px;
+        gap:8px;
+        padding:5px 10px;
+        margin:auto;
+      }
+
+      #id-lightbox .id-lightbox-picture {
+        width:auto;
+        height:auto;
+      }
+
+      #id-lightbox #id-lightbox-image {
+        width:auto !important;
+        height:auto !important;
+        max-width:min(62vw,590px);
+        max-height:min(49dvh,440px);
+        object-fit:contain;
+        border-radius:10px;
+      }
+
+      #id-lightbox .id-lightbox-footer {
+        contain:inline-size;
+        width:100%;
+        box-sizing:border-box;
+        padding:5px 10px 10px;
+      }
+
+      #id-lightbox-counter {
+        display:none;
+      }
+
+      @media(max-width:650px) {
+
+        #id-lightbox #id-lightbox-image {
+          max-width:64vw;
+          max-height:min(40dvh,300px);
+        }
+
+        #id-lightbox .id-lightbox-stage {
+          grid-template-columns:26px minmax(0,max-content) 26px;
+          gap:5px;
+          padding:4px;
+        }
+
+        #id-lightbox #id-lightbox-prev,
+        #id-lightbox #id-lightbox-next {
+          width:26px;
+          height:26px;
+        }
+
+      }
+#id-lightbox .id-lightbox-brand {
+  display:none;
+}
+
+#id-lightbox .id-lightbox-header {
+  justify-content:flex-end;
+  padding:6px 10px;
+  }
+  
+html body #id-lightbox,
+#id-lightbox #id-curtain-thumbs {
+  overflow-x:hidden !important;
+  overflow-y:hidden !important;
+  scrollbar-width:none !important;
+}
+
+#id-lightbox *,
+#id-lightbox {
+  scrollbar-width:none !important;
+}
+
+#id-lightbox::-webkit-scrollbar,
+#id-lightbox *::-webkit-scrollbar {
+  display:none !important;
+  width:0 !important;
+  height:0 !important;
+}
+    </style>
+
+    </head>
+  `);
+}
+
+function idProjectGalleryPhotoFrame(html) {
+  return html
+    .replace("</head>", () => `
+      <style>
+
+        html body #id-lightbox {
+          isolation:isolate;
+          overflow:hidden !important;
+          border-radius:24px;
+        }
+
+        #id-lightbox::before {
+          content:"";
+          position:absolute;
+          inset:0;
+          background-image:
+            linear-gradient(
+              rgba(30,25,20,.30),
+              rgba(30,25,20,.38)
+            ),
+            var(--id-gallery-frame, none);
+          background-size:cover;
+          background-position:center;
+          filter:blur(6px);
+          transform:scale(1.15);
+          pointer-events:none;
+          z-index:0;
+        }
+
+        #id-lightbox .id-lightbox-header,
+        #id-lightbox .id-lightbox-stage,
+        #id-lightbox .id-lightbox-footer {
+          position:relative;
+          z-index:1;
+        }
+
+        #id-lightbox .id-lightbox-picture {
+          border-radius:16px;
+          box-shadow:0 6px 24px rgba(0,0,0,.25);
+        }
+
+        #id-lightbox #id-lightbox-caption {
+          color:#FFFFFF;
+          text-shadow:0 2px 6px rgba(0,0,0,.7);
+          font-weight:500;
+        }
+
+      </style>
+      </head>
+    `)
+    .replace(
+      "photo.src = item.src;",
+      () => `
+        photo.src = item.src;
+
+        viewer.style.setProperty(
+          "--id-gallery-frame",
+          "url(" + JSON.stringify(item.src) + ")"
+        );
+      `
+    );
+}
+
+function idProjectGalleryPhotoOverlay(html) {
+  return html
+    .replace("</head>", () => `
+      <style>
+
+        html body #id-lightbox {
+          min-width:0;
+          max-width:94vw !important;
+          max-height:92vh !important;
+          max-height:92dvh !important;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready .id-lightbox-header {
+          display:none;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready .id-lightbox-stage {
+          grid-template-columns:minmax(0,max-content);
+          gap:0;
+          padding:8px;
+          width:fit-content;
+          max-width:100%;
+          margin:0 auto;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready .id-lightbox-picture {
+          position:relative;
+          width:auto;
+          height:auto;
+          overflow:hidden;
+          border-radius:16px;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-image {
+          width:auto !important;
+          height:auto !important;
+          max-width:min(86vw,1080px);
+          max-height:min(65vh,calc(92vh - 120px),780px);
+          max-height:min(65dvh,calc(92dvh - 120px),780px);
+          border-radius:16px;
+          object-fit:contain;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready .id-lightbox-picture > button {
+          position:absolute;
+          z-index:3;
+          width:42px;
+          height:42px;
+          background:rgba(251,250,247,.88);
+          border:1px solid rgba(216,198,168,.85);
+          color:#51483D;
+          box-shadow:0 2px 9px rgba(0,0,0,.18);
+        }
+
+        #id-lightbox.id-gallery-overlay-ready .id-lightbox-picture > button:hover {
+          background:#F4F1E9;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-close {
+          top:10px;
+          right:10px;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-prev,
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-next {
+          top:50%;
+          transform:translateY(-50%);
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-prev {
+          left:10px;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-next {
+          right:10px;
+        }
+
+        #id-lightbox.id-gallery-overlay-ready #id-lightbox-caption {
+          margin-bottom:0;
+        }
+
+@media(min-width:651px) {
+
+  html body #id-lightbox.id-gallery-overlay-ready {
+    height:fit-content !important;
+    min-height:0 !important;
+    inset:50% 0 auto 0;
+    margin:0 auto !important;
+    transform:translateY(-50%);
+  }
+
+  #id-lightbox.id-gallery-overlay-ready .id-lightbox-footer {
+    padding-bottom:10px;
+  }
+
+}
+
+@media(max-width:650px) {
+html body #id-lightbox.id-gallery-overlay-ready {
+  width:92vw !important;
+  height:fit-content !important;
+  min-height:0 !important;
+  inset:50% 0 auto 0;
+  margin:0 auto !important;
+  transform:translateY(-50%);
+}
+
+#id-lightbox.id-gallery-overlay-ready .id-lightbox-stage {
+  display:flex !important;
+  justify-content:center;
+  width:100% !important;
+}
+
+#id-lightbox.id-gallery-overlay-ready .id-lightbox-picture {
+  width:100% !important;
+  height:auto !important;
+}
+
+#id-lightbox.id-gallery-overlay-ready #id-lightbox-image {
+  width:100% !important;
+  height:auto !important;
+  max-width:100% !important;
+  object-fit:contain !important;
+}
+          #id-lightbox.id-gallery-overlay-ready .id-lightbox-stage {
+            padding:6px;
+          }
+
+          #id-lightbox.id-gallery-overlay-ready #id-lightbox-image {
+            max-width:88vw;
+            max-height:min(65vh,calc(92vh - 104px));
+            max-height:min(65dvh,calc(92dvh - 104px));
+          }
+
+          #id-lightbox.id-gallery-overlay-ready .id-lightbox-picture > button {
+            width:34px;
+            height:34px;
+            font-size:23px;
+          }
+
+          #id-lightbox.id-gallery-overlay-ready #id-lightbox-close {
+            top:7px;
+            right:7px;
+          }
+
+          #id-lightbox.id-gallery-overlay-ready #id-lightbox-prev {
+            left:7px;
+          }
+
+          #id-lightbox.id-gallery-overlay-ready #id-lightbox-next {
+            right:7px;
+          }
+
+        }
+
+      </style>
+      </head>
+    `)
+    .replace("  if (!viewer || !photo) return;", () => `
+      if (!viewer || !photo) return;
+
+      const overlayPicture = photo.closest(".id-lightbox-picture");
+
+      if (overlayPicture && close && previous && next) {
+        overlayPicture.append(close, previous, next);
+        viewer.classList.add("id-gallery-overlay-ready");
+      }
+    `);
+}
+
+const idProjectBeforeSharedGallery = interiorProjectDetailHtml;
+interiorProjectDetailHtml = function(project,cms) {
+  let html = idProjectBeforeSharedGallery(project,cms);
+  if (!html.includes('id="id-lightbox"')) return html;
+  if (html.includes('id="id-curtain-thumbs"')) return html;
+
+  html = idProjectGalleryThumbs(html);
+  html = idProjectGalleryPopup(html);
+  html = idProjectGalleryAutoSize(html);
+  html = idProjectGalleryPhotoFrame(html);
+  html = idProjectGalleryPhotoOverlay(html);
+
+  // The main image in the project slider opens the same viewer.
+  return html.replace('  function openFromLink(link) {', () => `
+    function openProjectSlider(trigger) {
+      const slider = trigger.closest(".id-multi-slider");
+      const buttons = slider ? Array.from(slider.querySelectorAll(".id-multi-thumbs button[data-src]")) : [];
+      const items = buttons.length ? buttons.map(function(btn) {
+        const img = btn.querySelector("img");
+        return {src:btn.dataset.src, alt:img ? img.alt : ""};
+      }) : [{src:trigger.currentSrc || trigger.src, alt:trigger.alt}];
+      const index = slider ? Number(slider.dataset.index) || 0 : 0;
+      openGallery(items, index, trigger);
+    }
+
+    document.querySelectorAll(".id-project-slider .id-multi-stage img, .id-project-slider .cms-split-image img").forEach(function(img) {
+      img.style.cursor = "zoom-in";
+      img.tabIndex = 0;
+      img.setAttribute("role","button");
+      img.setAttribute("aria-label","Разгледай снимката");
+      img.addEventListener("click",function(event) {
+        event.preventDefault();
+        openProjectSlider(img);
+      });
+      img.addEventListener("keydown",function(event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          openProjectSlider(img);
+        }
+      });
+    });
+
+    function openFromLink(link) {
+  `);
+};
+
+/* END – SAME GALLERY VIEWER FOR PROJECTS */
