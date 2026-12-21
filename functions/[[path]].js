@@ -8545,3 +8545,38 @@ interiorProjectDetailHtml = function(project,cms) {
 };
 
 /* END – SAME GALLERY VIEWER FOR PROJECTS */
+/* INTER DECOR – PROJECT THUMBNAILS */
+const idProjectBeforeThumbClick = interiorProjectDetailHtml;
+
+interiorProjectDetailHtml = function(project, cms) {
+  const html = idProjectBeforeThumbClick(project, cms);
+
+  if (!html.includes('id="id-lightbox"')) return html;
+
+  return html.replace('  function openFromLink(link) {', () => `
+    document.querySelectorAll(
+      ".id-project-slider .id-multi-thumbs button[data-src]"
+    ).forEach(function(button) {
+      button.addEventListener("click", function(event) {
+        event.preventDefault();
+
+        const slider = button.closest(".id-multi-slider");
+        const buttons = Array.from(slider.querySelectorAll(
+          ".id-multi-thumbs button[data-src]"
+        ));
+
+        const items = buttons.map(function(item) {
+          const img = item.querySelector("img");
+          return {
+            src: item.dataset.src,
+            alt: img ? img.alt : ""
+          };
+        });
+
+        openGallery(items, buttons.indexOf(button), button);
+      });
+    });
+
+    function openFromLink(link) {
+  `);
+};
