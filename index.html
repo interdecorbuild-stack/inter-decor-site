@@ -1629,79 +1629,112 @@
 </script>
 <!-- КРАЙ – СОЦИАЛНИ МРЕЖИ -->
 
-<!-- INTER DECOR – ДИНАМИЧНИ БАНЕРИ -->
+<!-- INTER DECOR – ПЛАВАЩ БАНЕР -->
 <style>
-.id-promos {
+.id-floating-banner {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 999;
+  width: 340px;
+  max-width: calc(100vw - 24px);
   display: grid;
-  gap: 24px;
-  padding: 45px 8%;
-}
-.id-promo {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-radius: 12px;
+  grid-template-columns: 105px minmax(0, 1fr);
+  background: #F2EDE4;
+  color: #39342D;
+  border: 1px solid #B29A6C;
+  border-radius: 14px;
   overflow: hidden;
-  align-items: stretch;
+  box-shadow: 0 8px 30px #29292325;
+  animation: idBannerPulse 3s ease-in-out infinite;
 }
-.id-promo-copy {
-  padding: clamp(28px, 5vw, 65px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-}
-.id-promo h2 {
-  font: 500 clamp(26px, 3vw, 42px)/1.2
-    "Playfair Display", Georgia, serif;
-  margin: 0 0 18px;
-  color: inherit;
-}
-.id-promo p {
-  font-size: 15px;
-  line-height: 1.8;
-  margin: 0 0 24px;
-  color: inherit;
-  white-space: pre-line;
-}
-.id-promo img {
+.id-floating-banner img {
   width: 100%;
   height: 100%;
-  min-height: 280px;
+  min-height: 150px;
   object-fit: cover;
   display: block;
 }
-.id-promo-btn {
+.id-floating-banner.no-photo {
+  grid-template-columns: 1fr;
+}
+.id-floating-copy {
+  padding: 18px 22px 16px 13px;
+  min-width: 0;
+}
+.id-floating-copy h2 {
+  font: 500 18px/1.2 "Playfair Display", Georgia, serif;
+  margin: 0 0 8px;
+  padding-right: 8px;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+.id-floating-copy p {
+  font-size: 11px;
+  line-height: 1.5;
+  margin: 0 0 12px;
+  color: inherit;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.id-floating-link {
   display: inline-block;
   background: #897555;
   color: #fff;
-  border-radius: 28px;
-  padding: 13px 24px;
-  font-size: 13px;
+  padding: 8px 13px;
+  border-radius: 20px;
+  font-size: 11px;
   text-decoration: none;
 }
-.id-promo-btn:hover {
-  background: #6d5b40;
+.id-floating-link:hover {
+  background: #6D5B40;
   color: #fff;
 }
-.id-promo.no-photo {
-  grid-template-columns: 1fr;
+.id-floating-close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+  font-size: 20px;
+  padding: 0;
+  line-height: 1;
+}
+@keyframes idBannerPulse {
+  0%, 100% {
+    box-shadow: 0 8px 30px #29292325;
+  }
+  50% {
+    box-shadow: 0 0 0 5px #B29A6C35,
+                0 8px 30px #29292325;
+  }
 }
 @media (max-width: 700px) {
-  .id-promos {
-    padding: 25px 5%;
+  .id-floating-banner {
+    right: 12px;
+    bottom: calc(15px + env(safe-area-inset-bottom, 0px));
+    width: 310px;
+    grid-template-columns: 90px minmax(0, 1fr);
   }
-  .id-promo {
+  .id-floating-banner.no-photo {
     grid-template-columns: 1fr;
   }
-  .id-promo img {
-    height: 240px;
-    min-height: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .id-floating-banner {
+    animation: none;
   }
 }
 </style>
 
 <script>
-(async function loadPublishedBanners() {
+(async function loadFloatingBanner() {
   try {
     const response = await fetch("/api/site", {
       cache: "no-store"
@@ -1716,26 +1749,47 @@
         b.status === "published"
       );
 
-    if (!banners.length ||
-        document.querySelector(".id-promos")) return;
+    if (!banners.length) return;
 
-    const container = document.createElement("section");
-    container.className = "id-promos";
+    const b = banners[0];
+    const storageKey = "id-banner-closed-" + b.id;
 
-    banners.forEach(b => {
-      const card = document.createElement("article");
-      card.className = "id-promo";
+    try {
+      if (sessionStorage.getItem(storageKey)) return;
+    } catch {}
 
-      card.style.backgroundColor =
-        /^#[0-9a-f]{6}$/i.test(b.background)
-        ? b.background : "#F2EDE4";
+    setTimeout(() => {
+      if (document.querySelector(".id-floating-banner")) return;
 
-      card.style.color =
-        /^#[0-9a-f]{6}$/i.test(b.textColor)
-        ? b.textColor : "#39342D";
+      const card = document.createElement("aside");
+      card.className = "id-floating-banner";
+      card.setAttribute("aria-label", "Предложение от INTER DECOR");
+
+      if (/^#[0-9a-f]{6}$/i.test(b.background)) {
+        card.style.backgroundColor = b.background;
+      }
+      if (/^#[0-9a-f]{6}$/i.test(b.textColor)) {
+        card.style.color = b.textColor;
+      }
+
+      const key = String(b.image || "")
+        .replace(/^\/media\//, "");
+
+      if (/^(projects|media)\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(key)) {
+        const img = document.createElement("img");
+        img.src = "/media/" + key;
+        img.alt = b.title || "";
+        img.onerror = () => {
+          img.remove();
+          card.classList.add("no-photo");
+        };
+        card.append(img);
+      } else {
+        card.classList.add("no-photo");
+      }
 
       const copy = document.createElement("div");
-      copy.className = "id-promo-copy";
+      copy.className = "id-floating-copy";
 
       const title = document.createElement("h2");
       title.textContent = b.title || "";
@@ -1756,53 +1810,39 @@
         !/[\u0000-\u001f]/.test(href)
       ) {
         const link = document.createElement("a");
-        link.className = "id-promo-btn";
-        link.textContent = b.buttonText;
+        link.className = "id-floating-link";
         link.href = href;
+        link.textContent = b.buttonText;
         copy.append(link);
       }
 
-      card.append(copy);
+      const close = document.createElement("button");
+      close.className = "id-floating-close";
+      close.type = "button";
+      close.textContent = "×";
+      close.setAttribute("aria-label", "Затвори банера");
 
-      const key = String(b.image || "")
-        .replace(/^\/media\//, "");
+      close.onclick = () => {
+        try {
+          sessionStorage.setItem(storageKey, "1");
+        } catch {}
+        card.remove();
+      };
 
-      if (
-        /^(projects|media)\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(key)
-      ) {
-        const img = document.createElement("img");
-        img.src = "/media/" + key;
-        img.alt = b.title || "";
-        img.loading = "lazy";
-        img.decoding = "async";
-        card.append(img);
-      } else {
-        card.classList.add("no-photo");
-      }
+      card.append(copy, close);
+      document.body.append(card);
 
-      container.append(card);
-    });
-
-    const projects = document
-      .getElementById("gallery-grid")
-      ?.closest("section");
-
-    if (projects) {
-      projects.before(container);
-    } else {
-      document.querySelector("main")?.append(container);
-    }
+    }, 3000);
 
   } catch (error) {
-    console.warn("INTER DECOR: Banners unavailable", error);
+    console.warn("INTER DECOR: Floating banner unavailable", error);
   }
 })();
 </script>
-<!-- КРАЙ – ДИНАМИЧНИ БАНЕРИ -->
+<!-- КРАЙ – ПЛАВАЩ БАНЕР -->
 
 </body>
 </html>
-
 
 
 
