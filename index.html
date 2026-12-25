@@ -1629,6 +1629,177 @@
 </script>
 <!-- КРАЙ – СОЦИАЛНИ МРЕЖИ -->
 
+<!-- INTER DECOR – ДИНАМИЧНИ БАНЕРИ -->
+<style>
+.id-promos {
+  display: grid;
+  gap: 24px;
+  padding: 45px 8%;
+}
+.id-promo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 12px;
+  overflow: hidden;
+  align-items: stretch;
+}
+.id-promo-copy {
+  padding: clamp(28px, 5vw, 65px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+.id-promo h2 {
+  font: 500 clamp(26px, 3vw, 42px)/1.2
+    "Playfair Display", Georgia, serif;
+  margin: 0 0 18px;
+  color: inherit;
+}
+.id-promo p {
+  font-size: 15px;
+  line-height: 1.8;
+  margin: 0 0 24px;
+  color: inherit;
+  white-space: pre-line;
+}
+.id-promo img {
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  object-fit: cover;
+  display: block;
+}
+.id-promo-btn {
+  display: inline-block;
+  background: #897555;
+  color: #fff;
+  border-radius: 28px;
+  padding: 13px 24px;
+  font-size: 13px;
+  text-decoration: none;
+}
+.id-promo-btn:hover {
+  background: #6d5b40;
+  color: #fff;
+}
+.id-promo.no-photo {
+  grid-template-columns: 1fr;
+}
+@media (max-width: 700px) {
+  .id-promos {
+    padding: 25px 5%;
+  }
+  .id-promo {
+    grid-template-columns: 1fr;
+  }
+  .id-promo img {
+    height: 240px;
+    min-height: 0;
+  }
+}
+</style>
+
+<script>
+(async function loadPublishedBanners() {
+  try {
+    const response = await fetch("/api/site", {
+      cache: "no-store"
+    });
+    if (!response.ok) return;
+
+    const data = await response.json();
+
+    const banners = (Array.isArray(data.banners)
+      ? data.banners : []).filter(b =>
+        b && b.visible !== false &&
+        b.status === "published"
+      );
+
+    if (!banners.length ||
+        document.querySelector(".id-promos")) return;
+
+    const container = document.createElement("section");
+    container.className = "id-promos";
+
+    banners.forEach(b => {
+      const card = document.createElement("article");
+      card.className = "id-promo";
+
+      card.style.backgroundColor =
+        /^#[0-9a-f]{6}$/i.test(b.background)
+        ? b.background : "#F2EDE4";
+
+      card.style.color =
+        /^#[0-9a-f]{6}$/i.test(b.textColor)
+        ? b.textColor : "#39342D";
+
+      const copy = document.createElement("div");
+      copy.className = "id-promo-copy";
+
+      const title = document.createElement("h2");
+      title.textContent = b.title || "";
+
+      const description = document.createElement("p");
+      description.textContent = b.content || "";
+
+      if (b.title) copy.append(title);
+      if (b.content) copy.append(description);
+
+      const href = String(b.buttonUrl || "");
+
+      if (
+        b.buttonText &&
+        href.startsWith("/") &&
+        !href.startsWith("//") &&
+        !href.includes("\\") &&
+        !/[\u0000-\u001f]/.test(href)
+      ) {
+        const link = document.createElement("a");
+        link.className = "id-promo-btn";
+        link.textContent = b.buttonText;
+        link.href = href;
+        copy.append(link);
+      }
+
+      card.append(copy);
+
+      const key = String(b.image || "")
+        .replace(/^\/media\//, "");
+
+      if (
+        /^(projects|media)\/[a-f0-9-]+\.(jpg|png|webp|avif)$/i.test(key)
+      ) {
+        const img = document.createElement("img");
+        img.src = "/media/" + key;
+        img.alt = b.title || "";
+        img.loading = "lazy";
+        img.decoding = "async";
+        card.append(img);
+      } else {
+        card.classList.add("no-photo");
+      }
+
+      container.append(card);
+    });
+
+    const projects = document
+      .getElementById("gallery-grid")
+      ?.closest("section");
+
+    if (projects) {
+      projects.before(container);
+    } else {
+      document.querySelector("main")?.append(container);
+    }
+
+  } catch (error) {
+    console.warn("INTER DECOR: Banners unavailable", error);
+  }
+})();
+</script>
+<!-- КРАЙ – ДИНАМИЧНИ БАНЕРИ -->
+
 </body>
 </html>
 
