@@ -2213,7 +2213,7 @@ pageHtml = function(page, cms, sections) {
               data-theme="light"
               data-language="bg"
               data-size="flexible"
-              data-appearance="interaction-only">
+              data-appearance="always"
             </div>
 
             <button type="submit"
