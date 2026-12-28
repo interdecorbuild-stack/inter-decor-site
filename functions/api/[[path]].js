@@ -424,54 +424,76 @@ async function uploadMedia(request,env) {
 
 // КЛИЕНТСКИ ЗАПИТВАНИЯ
 
-// Проверка на Turnstile само на сървъра, преди запис или уведомление.
+// Turnstile: проверка преди записване и изпращане на известия.
+// Диагностика: не записваме ключ, токен, IP адрес или клиентски данни.
 async function verifyInquiryTurnstile(request,env,token) {
   const secret = env.TURNSTILE_INQUIRIES_SECRET;
+  const unavailable = () => error(
+    "Проверката за сигурност временно не е достъпна. Опитайте отново.",503
+  );
+  const invalid = () => error(
+    "Проверката за сигурност не е успешна. Опитайте отново.",403
+  );
 
   if(typeof secret !== "string" || !secret.trim()) {
-    console.error("INTER DECOR: Inquiry Turnstile secret is not configured.");
-    return error("Проверката за сигурност временно не е достъпна. Опитайте отново.",503);
+    console.error("INTER DECOR Turnstile: missing inquiry secret");
+    return unavailable();
   }
 
   if(typeof token !== "string" || !token.trim() || token.length > 2048) {
-    return error("Моля, завършете проверката за сигурност.",403);
+    console.warn("INTER DECOR Turnstile: missing or malformed token");
+    return invalid();
   }
 
-  const payload = {
-    secret,
-    response:token
-  };
-
-  const ip = request.headers.get("CF-Connecting-IP");
-  if(ip) payload.remoteip = ip;
+  const payload = new URLSearchParams();
+  payload.set("secret",secret.trim());
+  payload.set("response",token);
 
   try {
     const response = await fetch(
       "https://challenges.cloudflare.com/turnstile/v0/siteverify",
       {
         method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify(payload),
+        headers:{"Content-Type":"application/x-www-form-urlencoded"},
+        body:payload.toString(),
         signal:AbortSignal.timeout(10000)
       }
     );
 
-    if(!response.ok) {
-      return error("Проверката за сигурност временно не е достъпна. Опитайте отново.",503);
+    let result;
+    try {
+      result = await response.json();
+    } catch (_) {
+      console.error("INTER DECOR Turnstile: non-JSON upstream response",response.status);
+      return unavailable();
     }
 
-    const result = await response.json();
+    const knownCodes = new Set([
+      "missing-input-secret","invalid-input-secret","missing-input-response",
+      "invalid-input-response","bad-request","timeout-or-duplicate","internal-error"
+    ]);
+    const codes = Array.isArray(result?.["error-codes"]) ?
+      result["error-codes"].filter(c => knownCodes.has(c)) : [];
 
-    if(result?.success !== true ||
-       !["interdecor.bg","www.interdecor.bg"].includes(result.hostname) ||
+    if(!response.ok || result?.success !== true) {
+      console.warn("INTER DECOR Turnstile: verification rejected",response.status,codes);
+      if(!response.ok || codes.some(c => [
+        "missing-input-secret","invalid-input-secret","internal-error","bad-request"
+      ].includes(c))) return unavailable();
+      return invalid();
+    }
+
+    if(!["interdecor.bg","www.interdecor.bg"].includes(result.hostname) ||
        result.action !== "inquiry") {
-      return error("Проверката за сигурност не е успешна. Опитайте отново.",403);
+      console.warn("INTER DECOR Turnstile: unexpected hostname or action");
+      return invalid();
     }
 
+    console.log("INTER DECOR Turnstile: inquiry token verified");
     return null;
   } catch (_) {
-    console.error("INTER DECOR: Inquiry Turnstile verification unavailable.");
-    return error("Проверката за сигурност временно не е достъпна. Опитайте отново.",503);
+    console.error("INTER DECOR Turnstile: verification request failed");
+    return unavailable();
   }
 }
 
