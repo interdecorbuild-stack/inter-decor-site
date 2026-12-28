@@ -2206,6 +2206,16 @@ pageHtml = function(page, cms, sections) {
 
             </label>
 
+            <div id="id-inquiry-turnstile"
+              class="cf-turnstile"
+              data-sitekey="0x4AAAAAAHFnzdaRitYPx4VY"
+              data-action="inquiry"
+              data-theme="light"
+              data-language="bg"
+              data-size="flexible"
+              data-appearance="interaction-only">
+            </div>
+
             <button type="submit"
               class="id-contact-submit">
               ИЗПРАТЕТЕ ЗАПИТВАНЕ
@@ -2268,6 +2278,9 @@ pageHtml = function(page, cms, sections) {
 
     </main>
 
+    <script
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+      async defer></script>
     <script>
 
       (function(){
@@ -2342,14 +2355,23 @@ pageHtml = function(page, cms, sections) {
             return;
           }
 
+          const data = new FormData(form);
+          const token = data.get("cf-turnstile-response");
+
+          if (typeof token !== "string" || !token.trim()) {
+            showMessage(
+              "Моля, изчакайте или завършете проверката за сигурност и опитайте отново.",
+              "error"
+            );
+            return;
+          }
+
           submit.disabled = true;
           submit.textContent = "ИЗПРАЩАНЕ...";
 
           showMessage("", "");
 
           try {
-
-            const data = new FormData(form);
 
             if (!file) {
               data.delete("attachment");
@@ -2385,6 +2407,14 @@ pageHtml = function(page, cms, sections) {
             );
 
           } finally {
+
+            if (window.turnstile) {
+              try {
+                window.turnstile.reset("#id-inquiry-turnstile");
+              } catch (_) {
+                // A reload will reinitialize the security widget if needed.
+              }
+            }
 
             submit.disabled = false;
             submit.textContent = "ИЗПРАТЕТЕ ЗАПИТВАНЕ";
