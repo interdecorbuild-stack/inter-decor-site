@@ -8942,6 +8942,66 @@ pageHtml = function(page, cms, sections) {
         }
       }
 
+    
+      /* The same gold ornament used in the project descriptions. */
+      .cms-main > .cms-intro::before,
+      .cms-main > .cms-intro::after,
+      .cms-main .id-process-inner > h2::after,
+      .cms-main .id-process-line {
+        background-color:transparent !important;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 60'%3E%3Cg fill='none' stroke='%23B39A70' stroke-width='1.25'%3E%3Cpath d='M10 30H90 C110 30 112 8 130 14 C146 20 132 38 122 29 C113 20 129 16 131 25 M55 35H103 C121 35 135 54 148 39 M108 30 Q137 30 155 17 M142 30 Q150 17 158 30'/%3E%3Cpath transform='translate(320 0) scale(-1 1)' d='M10 30H90 C110 30 112 8 130 14 C146 20 132 38 122 29 C113 20 129 16 131 25 M55 35H103 C121 35 135 54 148 39 M108 30 Q137 30 155 17 M142 30 Q150 17 158 30'/%3E%3C/g%3E%3Cpath fill='%23B39A70' d='M160 20L165 30 160 40 155 30Z'/%3E%3C/svg%3E") !important;
+        background-repeat:no-repeat !important;
+        background-position:center !important;
+        background-size:contain !important;
+      }
+
+      .cms-main > .cms-intro::before,
+      .cms-main > .cms-intro::after {
+        content:"";
+        display:block;
+        width:280px;
+        max-width:90%;
+        height:50px;
+        margin-left:auto;
+        margin-right:auto;
+      }
+
+      .cms-main > .cms-intro::before {
+        margin-top:0;
+        margin-bottom:18px;
+      }
+
+      .cms-main > .cms-intro::after {
+        margin-top:18px;
+        margin-bottom:0;
+      }
+
+      .cms-main .id-process-inner > h2::after {
+        width:240px;
+        max-width:90%;
+        height:42px;
+        margin:12px auto 0;
+      }
+
+      .cms-main .id-process-line {
+        width:150px;
+        max-width:85%;
+        height:26px;
+        margin:10px auto;
+      }
+
+      @media(max-width:650px) {
+        .cms-main > .cms-intro::before,
+        .cms-main > .cms-intro::after {
+          width:230px;
+          height:40px;
+        }
+        .cms-main .id-process-inner > h2::after {
+          width:200px;
+          height:36px;
+        }
+      }
+
     </style>
     </head>
   `);
