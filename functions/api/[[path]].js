@@ -428,7 +428,7 @@ async function uploadMedia(request,env) {
 // Turnstile: проверка преди записване и изпращане на известия.
 // Диагностика: не записваме ключ, токен, IP адрес или клиентски данни.
 async function verifyInquiryTurnstile(request,env,token) {
-  const secret = env.TURNSTILE_INQUIRIES_SECRET;
+const secret = env.TURNSTILE_CONTACT_SECRET;
   const unavailable = () => error(
     "Проверката за сигурност временно не е достъпна. Опитайте отново.",503
   );
