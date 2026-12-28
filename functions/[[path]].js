@@ -2208,7 +2208,7 @@ pageHtml = function(page, cms, sections) {
 
             <div id="id-inquiry-turnstile"
               class="cf-turnstile"
-              data-sitekey="0x4AAAAAAHFnzdaRitYPx4VY"
+              data-sitekey="0x4AAAAAAHFxK6A7a0sPnEBk
               data-action="inquiry"
               data-theme="light"
               data-language="bg"
