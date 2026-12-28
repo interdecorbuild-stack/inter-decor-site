@@ -424,6 +424,57 @@ async function uploadMedia(request,env) {
 
 // КЛИЕНТСКИ ЗАПИТВАНИЯ
 
+// Проверка на Turnstile само на сървъра, преди запис или уведомление.
+async function verifyInquiryTurnstile(request,env,token) {
+  const secret = env.TURNSTILE_INQUIRIES_SECRET;
+
+  if(typeof secret !== "string" || !secret.trim()) {
+    console.error("INTER DECOR: Inquiry Turnstile secret is not configured.");
+    return error("Проверката за сигурност временно не е достъпна. Опитайте отново.",503);
+  }
+
+  if(typeof token !== "string" || !token.trim() || token.length > 2048) {
+    return error("Моля, завършете проверката за сигурност.",403);
+  }
+
+  const payload = {
+    secret,
+    response:token
+  };
+
+  const ip = request.headers.get("CF-Connecting-IP");
+  if(ip) payload.remoteip = ip;
+
+  try {
+    const response = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      {
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(payload),
+        signal:AbortSignal.timeout(10000)
+      }
+    );
+
+    if(!response.ok) {
+      return error("Проверката за сигурност временно не е достъпна. Опитайте отново.",503);
+    }
+
+    const result = await response.json();
+
+    if(result?.success !== true ||
+       !["interdecor.bg","www.interdecor.bg"].includes(result.hostname) ||
+       result.action !== "inquiry") {
+      return error("Проверката за сигурност не е успешна. Опитайте отново.",403);
+    }
+
+    return null;
+  } catch (_) {
+    console.error("INTER DECOR: Inquiry Turnstile verification unavailable.");
+    return error("Проверката за сигурност временно не е достъпна. Опитайте отново.",503);
+  }
+}
+
 async function submitInquiry(request,env) {
   const form = await request.formData();
 
@@ -453,6 +504,11 @@ async function submitInquiry(request,env) {
       "Необходимо е съгласие за обработване на запитването."
     );
   }
+
+  const verificationError = await verifyInquiryTurnstile(
+    request,env,form.get("cf-turnstile-response")
+  );
+  if(verificationError) return verificationError;
 
   const id = crypto.randomUUID();
   let attachment = "";
