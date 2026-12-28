@@ -1,3 +1,4 @@
+// Refresh production Turnstile configuration
 import {
   submitComment,
   getPublicComments,
