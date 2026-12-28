@@ -8580,3 +8580,243 @@ interiorProjectDetailHtml = function(project, cms) {
     function openFromLink(link) {
   `);
 };
+
+/* INTER DECOR – SERVICES DECORATION */
+
+const idServicesBeforeDecoration = pageHtml;
+
+pageHtml = function(page, cms, sections) {
+  const html = idServicesBeforeDecoration(page, cms, sections);
+  if (page.slug !== "services") return html;
+
+  return html.replace("</head>", () => `
+    <style id="id-services-decoration">
+      body {
+        background:#FAF8F3;
+      }
+
+      .cms-main {
+        background:linear-gradient(180deg,#FAF8F3 0%,#FFFFFF 100%) !important;
+        padding-bottom:16px;
+      }
+
+      .cms-main > .cms-page-hero {
+        width:92%;
+        max-width:1320px !important;
+        padding:0 !important;
+        margin:12px auto 24px !important;
+        background:#F1E9DC !important;
+        border:1px solid #D5C2A0;
+        border-radius:20px !important;
+        overflow:hidden;
+        box-shadow:0 6px 22px rgba(81,72,61,.05);
+      }
+
+      .cms-main > .cms-page-hero .cms-hero-copy {
+        padding:clamp(25px,4vw,48px) !important;
+        background:transparent;
+        align-items:center;
+        text-align:center;
+        min-width:0;
+      }
+
+      .cms-main > .cms-page-hero.has-image {
+        grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+        align-items:stretch;
+      }
+
+      .cms-main > .cms-page-hero.has-image .cms-hero-copy {
+        align-items:flex-start;
+        text-align:left;
+      }
+
+      .cms-main > .cms-page-hero .cms-title {
+        font-size:clamp(30px,3.8vw,48px) !important;
+        margin:10px 0 0 !important;
+      }
+
+      .cms-main > .cms-page-hero .cms-title::after {
+        width:76px;
+        margin:12px auto !important;
+        background:#B39A70;
+      }
+
+      .cms-main > .cms-page-hero.has-image .cms-title::after {
+        margin:12px 0 !important;
+      }
+
+      .cms-main > .cms-page-hero .cms-subtitle {
+        max-width:440px;
+        margin:5px 0 0 !important;
+        line-height:1.75;
+        text-align:inherit;
+      }
+
+      .cms-main > .cms-page-hero .cms-hero-image {
+        min-height:0 !important;
+        position:relative;
+        display:flex;
+        align-items:center;
+        justify-content:center;
+        overflow:hidden;
+        background:#E7DED0;
+      }
+
+      .cms-main > .cms-page-hero .cms-hero-image img {
+        position:relative !important;
+        inset:auto !important;
+        width:100%;
+        height:auto !important;
+        max-height:310px;
+        display:block;
+        object-fit:contain;
+      }
+
+      .cms-main > .cms-intro {
+        width:92%;
+        max-width:1320px !important;
+        margin:0 auto 22px !important;
+        padding:24px clamp(18px,5vw,70px) !important;
+        background:#FFFFFF;
+        border:1px solid #E6DCCD;
+        border-radius:16px;
+        color:#51483D;
+        text-align:center;
+        position:relative;
+      }
+
+      .cms-main > .cms-intro::before {
+        content:"";
+        display:block;
+        width:96px;
+        height:1px;
+        margin:0 auto 17px;
+        background:linear-gradient(90deg,transparent,#B39A70,transparent);
+      }
+
+      .cms-main > .cms-intro p {
+        max-width:900px;
+        margin:0 auto 12px;
+      }
+
+      .cms-main > .cms-intro p:last-child {
+        margin-bottom:0;
+      }
+
+      .cms-main .id-process {
+        width:92%;
+        max-width:1320px;
+        padding:22px 0 30px !important;
+        background:transparent !important;
+        margin:0 auto 20px !important;
+        text-align:center !important;
+        overflow:visible !important;
+      }
+
+      .cms-main .id-process-inner > .cms-eyebrow {
+        margin:0 0 12px;
+        color:#897555;
+        text-align:center !important;
+      }
+
+      .cms-main .id-process-inner > h2 {
+        text-align:center !important;
+        margin:0 auto 14px;
+      }
+
+      .cms-main .id-process-inner > h2::after {
+        content:"";
+        display:block;
+        width:110px;
+        height:1px;
+        margin:17px auto 0;
+        background:linear-gradient(90deg,transparent,#B39A70,transparent);
+      }
+
+      .cms-main .id-process-intro {
+        text-align:center;
+      }
+
+      .cms-main .id-process-item {
+        box-shadow:0 4px 14px rgba(81,72,61,.06);
+        transition:transform .28s ease, box-shadow .28s ease;
+      }
+
+      @media(hover:hover) and (pointer:fine) {
+        .cms-main .id-process-item:hover {
+          transform:translateY(-5px);
+          box-shadow:0 13px 28px rgba(81,72,61,.13);
+        }
+      }
+
+      .cms-contact {
+        border:1px solid #B39A70 !important;
+        box-shadow:inset 0 0 0 5px #657461,
+                   inset 0 0 0 6px rgba(226,208,171,.6),
+                   0 6px 22px rgba(55,65,50,.09);
+      }
+
+      .cms-contact .cms-btn {
+        transition:background .2s ease,color .2s ease;
+      }
+
+      @media(max-width:850px) {
+        .cms-main > .cms-page-hero.has-image {
+          grid-template-columns:1fr;
+        }
+        .cms-main > .cms-page-hero.has-image .cms-hero-copy {
+          align-items:center;
+          text-align:center;
+        }
+        .cms-main > .cms-page-hero.has-image .cms-title::after {
+          margin:12px auto !important;
+        }
+        .cms-main > .cms-page-hero .cms-hero-image {
+          order:0;
+        }
+        .cms-main > .cms-page-hero .cms-hero-image img {
+          max-height:260px;
+        }
+      }
+
+      @media(max-width:650px) {
+        .cms-main > .cms-page-hero,
+        .cms-main > .cms-intro {
+          border-radius:15px !important;
+          margin-bottom:18px !important;
+        }
+        .cms-main > .cms-page-hero .cms-hero-copy {
+          padding:22px 18px !important;
+        }
+        .cms-main > .cms-intro {
+          padding:20px 16px !important;
+        }
+        .cms-main .id-process {
+          padding:18px 0 20px !important;
+        }
+        .cms-main .id-process-grid {
+          grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+        }
+      }
+
+      @media(max-width:370px) {
+        .cms-main .id-process-grid {
+          grid-template-columns:1fr !important;
+        }
+      }
+
+      @media(prefers-reduced-motion:reduce) {
+        .cms-main .id-process-item,
+        .cms-contact .cms-btn {
+          transition:none;
+        }
+        .cms-main .id-process-item:hover {
+          transform:none;
+        }
+      }
+    </style>
+    </head>
+  `);
+};
+
+/* END – SERVICES DECORATION */
